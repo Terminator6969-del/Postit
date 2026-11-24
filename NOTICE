@@ -1,0 +1,21 @@
+PostitZA — a South African fork of Postiz
+=========================================
+
+This project is a modified version of Postiz, copyright (c) Gitroom and
+contributors, licensed under the GNU Affero General Public License v3.0.
+Upstream: https://github.com/gitroomhq/postiz-app
+Forked from upstream commit: e2949f1 (18 November 2026).
+
+Summary of modifications:
+- Rebranded package scope, UI strings, assets and documentation to PostitZA.
+- Restricted product scope to South Africa, English, ZAR and three social
+  platforms (Instagram, TikTok, Facebook).
+- Replaced Stripe with Yoco one-off Checkout payments and added a subscription
+  expiry sweeper.
+- Removed upstream marketing, testimonials and unused translations.
+- Added Terms and Privacy pages and an in-app source-code link.
+
+The upstream LICENSE file is included unchanged and governs this work.
+The corresponding source of this modified version is published at the public
+repository linked from the application's Source link. TODO: replace the
+placeholder URL with the public repository URL once it is created.

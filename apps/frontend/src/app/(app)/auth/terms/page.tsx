@@ -1,0 +1,78 @@
+import Link from 'next/link';
+
+export const metadata = {
+  title: 'Terms of Service | PostitZA',
+};
+
+/**
+ * PostitZA terms. Placeholder for local development.
+ * TODO(legal): replace [LEGAL ENTITY NAME] with the registered South African
+ * company that signs the Yoco merchant agreement, and have an attorney review
+ * before accepting a single paying customer.
+ */
+export default function TermsPage() {
+  return (
+    <main className="prose prose-invert max-w-[720px] mx-auto py-[40px] px-[20px] text-white">
+      <h1>Terms of Service</h1>
+      <p className="text-sm opacity-70">Last updated: 18 November 2026</p>
+
+      <p>
+        These Terms govern your use of PostitZA, a social-media scheduling
+        service operated from South Africa by [LEGAL ENTITY NAME] (&ldquo;we&rdquo;,
+        &ldquo;us&rdquo;). By creating an account you agree to them.
+      </p>
+
+      <h2>1. Accounts</h2>
+      <p>
+        You are responsible for the accuracy of your account information and
+        for all activity under your account. You must be at least 18 years old
+        to use the service.
+      </p>
+
+      <h2>2. Your content and connected accounts</h2>
+      <p>
+        You keep ownership of the content you create. You grant us a limited
+        licence to store and transmit that content solely to publish it to the
+        platforms you connect. You are responsible for complying with each
+        platform&rsquo;s rules and for the content you publish.
+      </p>
+
+      <h2>3. Plans and payment</h2>
+      <p>
+        Plans are billed in South African rand through Yoco. Payments are
+        one-off for a defined period and do not auto-renew. A paid period ends
+        on the date shown in your billing settings; access then returns to the
+        free tier until you pay again. Prices include VAT where applicable.
+      </p>
+
+      <h2>4. Availability and changes</h2>
+      <p>
+        We aim to keep the service available but do not guarantee uninterrupted
+        operation. We may change or discontinue features with reasonable
+        notice.
+      </p>
+
+      <h2>5. Liability</h2>
+      <p>
+        To the extent permitted by South African law, we are not liable for
+        indirect or consequential loss, including lost followers or revenue,
+        arising from use of the service.
+      </p>
+
+      <h2>6. Termination</h2>
+      <p>
+        You may delete your account at any time. We may suspend or terminate
+        accounts that breach these Terms or abuse the service.
+      </p>
+
+      <h2>7. Governing law</h2>
+      <p>
+        These Terms are governed by the laws of the Republic of South Africa.
+      </p>
+
+      <p>
+        See our <Link href="/privacy" className="underline">Privacy Policy</Link>.
+      </p>
+    </main>
+  );
+}

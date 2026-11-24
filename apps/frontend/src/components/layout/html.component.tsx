@@ -1,0 +1,24 @@
+// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+'use client';
+import { FC, ReactNode, useEffect, useState } from 'react';
+import { useTranslationSettings } from '@postitza/react/translation/get.transation.service.client';
+
+export const HtmlComponent: FC = () => {
+  const settings = useTranslationSettings();
+  const [dir, setDir] = useState(settings.dir());
+
+  useEffect(() => {
+    settings.on('languageChanged', (lng) => {
+      setDir(settings.dir());
+    });
+  }, []);
+
+  useEffect(() => {
+    const htmlElement = document.querySelector('html');
+    if (htmlElement) {
+      htmlElement.setAttribute('dir', dir);
+    }
+  }, [dir]);
+
+  return null;
+};

@@ -1,0 +1,13 @@
+// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+'use client';
+
+import { StandaloneModal } from '@postitza/frontend/components/standalone-modal/standalone.modal';
+export default function Modal() {
+  return (
+    <div className="w-screen h-screen overflow-hidden bg-black">
+      <div className="text-textColor h-[calc(100vh+80px)] w-[calc(100vw+80px)] -m-[40px]">
+        <StandaloneModal />
+      </div>
+    </div>
+  );
+}

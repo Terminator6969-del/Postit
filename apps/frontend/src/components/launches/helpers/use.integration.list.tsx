@@ -1,0 +1,24 @@
+// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+'use client';
+
+import { useFetch } from '@postitza/helpers/utils/custom.fetch';
+import { useCallback } from 'react';
+import useSWR from 'swr';
+
+export const useIntegrationList = () => {
+  const fetch = useFetch();
+
+  const load = useCallback(async (path: string) => {
+    return (await (await fetch(path)).json()).integrations;
+  }, []);
+
+  return useSWR('/integrations/list', load, {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    revalidateIfStale: false,
+    revalidateOnMount: true,
+    refreshWhenHidden: false,
+    refreshWhenOffline: false,
+    fallbackData: [],
+  });
+};

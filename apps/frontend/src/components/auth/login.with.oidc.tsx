@@ -1,0 +1,32 @@
+// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+'use client';
+
+import { OauthProvider } from '@postitza/frontend/components/auth/providers/oauth.provider';
+import { useT } from '@postitza/react/translation/get.transation.service.client';
+import { useVariables } from '@postitza/react/helpers/variable.context';
+
+export const LoginWithOidc = () => {
+  const { isGeneral, genericOauth } = useVariables();
+  const t = useT();
+
+  if (!(isGeneral && genericOauth)) {
+    return null;
+  }
+
+  return (
+    <>
+      <div>
+        <h1 className="text-center text-3xl font-bold text-start mb-4 cursor-pointer">
+          {t('sign_up', 'Sign Up')}
+        </h1>
+      </div>
+      <OauthProvider />
+      <div className="h-[20px] mb-[24px] mt-[24px] relative">
+        <div className="absolute w-full h-[1px] bg-fifth top-[50%] -translate-y-[50%]" />
+        <div
+          className={`absolute z-[1] justify-center items-center w-full start-0 top-0 flex`}
+        />
+      </div>
+    </>
+  );
+};

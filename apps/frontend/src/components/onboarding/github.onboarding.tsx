@@ -1,0 +1,37 @@
+// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+import { FC, useCallback } from 'react';
+import { useFetch } from '@postitza/helpers/utils/custom.fetch';
+import useSWR from 'swr';
+import { GithubComponent } from '@postitza/frontend/components/settings/github.component';
+export const GithubOnboarding: FC = () => {
+  const fetch = useFetch();
+  const load = useCallback(async (path: string) => {
+    const { github } = await (await fetch('/settings/github')).json();
+    if (!github) {
+      return false;
+    }
+    const emptyOnes = github.find((p: { login: string }) => !p.login);
+    const { organizations } = emptyOnes
+      ? await (await fetch(`/settings/organizations/${emptyOnes.id}`)).json()
+      : {
+          organizations: [],
+        };
+    return {
+      github,
+      organizations,
+    };
+  }, []);
+  const { isLoading: isLoadingSettings, data: loadAll } = useSWR(
+    'load-all',
+    load
+  );
+  if (!loadAll) {
+    return null;
+  }
+  return (
+    <GithubComponent
+      github={loadAll.github}
+      organizations={loadAll.organizations}
+    />
+  );
+};

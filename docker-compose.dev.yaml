@@ -1,0 +1,126 @@
+# This docker-compose file is used for development purposes. It sets up the necessary services for the PostitZA application.
+# It is **not** intended for production use. For production, please refer to the official documentation.
+
+services:
+  postitza-postgres:
+    # ref: https://hub.docker.com/_/postgres
+    image: postgres:17-alpine # 17.0
+    container_name: postitza-postgres
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: postitza-local-pwd
+      POSTGRES_USER: postitza-local
+      POSTGRES_DB: postitza-db-local
+      TEMPORAL_ADDRESS: "temporal:7233"
+    volumes:
+      - postgres-volume:/var/lib/postgresql/data
+    ports:
+      - 5432:5432
+    networks:
+      - postitza-network
+  postitza-redis:
+    # ref: https://hub.docker.com/_/redis
+    image: redis:7-alpine # 7.4.0
+    container_name: postitza-redis
+    restart: always
+    ports:
+      - 6379:6379
+    networks:
+      - postitza-network
+  postitza-pg-admin:
+    # ref: https://hub.docker.com/r/dpage/pgadmin4/tags
+    image: dpage/pgadmin4:latest
+    container_name: postitza-pg-admin
+    restart: always
+    ports:
+      - 8085:80
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    networks:
+      - postitza-network
+  postitza-redisinsight:
+    # ref: https://hub.docker.com/r/redis/redisinsight
+    image: redis/redisinsight:latest
+    container_name: postitza-redisinsight
+    links:
+      - postitza-redis
+    ports:
+      - '5540:5540'
+    volumes:
+      - redisinsight:/data
+    networks:
+      - postitza-network
+    restart: always
+
+  temporal-postgresql:
+    container_name: temporal-postgresql
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: temporal
+      POSTGRES_USER: temporal
+    networks:
+      - temporal-network
+    expose:
+      - 5432
+    volumes:
+      - /var/lib/postgresql/data
+
+  temporal:
+    container_name: temporal
+    ports:
+      - "7233:7233"
+    image: temporalio/auto-setup:1.28.1
+    depends_on:
+      - temporal-postgresql
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=temporal
+      - POSTGRES_PWD=temporal
+      - POSTGRES_SEEDS=temporal-postgresql
+      - DYNAMIC_CONFIG_FILE_PATH=config/dynamicconfig/development-sql.yaml
+      - ENABLE_ES=false
+      - TEMPORAL_NAMESPACE=default
+    networks:
+      - temporal-network
+    volumes:
+      - ./dynamicconfig:/etc/temporal/config/dynamicconfig
+    labels:
+      kompose.volume.type: configMap
+
+  temporal-admin-tools:
+    container_name: temporal-admin-tools
+    image: temporalio/admin-tools:1.28.1-tctl-1.18.4-cli-1.4.1
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CLI_ADDRESS=temporal:7233
+    networks:
+      - temporal-network
+    stdin_open: true
+    depends_on:
+      - temporal
+    tty: true
+
+  temporal-ui:
+    container_name: temporal-ui
+    image: temporalio/ui:2.34.0
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://127.0.0.1:3000
+    networks:
+      - temporal-network
+    ports:
+      - "8080:8080"
+
+volumes:
+  redisinsight:
+  postgres-volume:
+    external: false
+
+networks:
+  postitza-network:
+    external: false
+  temporal-network:
+    driver: bridge
+    name: temporal-network

@@ -1,0 +1,33 @@
+name: Deploy to AWS
+
+# Asks postitza/postitza-aws to build and deploy this commit (its deploy-postitza
+# workflow). Needs the secret POSTITZA_AWS_DISPATCH_TOKEN: a fine-grained token
+# with Contents read and write on postitza/postitza-aws only.
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - '.github/**'
+      - 'apps/extension/**'
+      - 'apps/sdk/**'
+      - 'apps/commands/**'
+      - 'Jenkins/**'
+      - 'reports/**'
+
+permissions: {}
+
+jobs:
+  dispatch:
+    if: github.repository == 'postitza/postitza-app'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deploy-postitza
+        env:
+          GH_TOKEN: ${{ secrets.POSTITZA_AWS_DISPATCH_TOKEN }}
+        run: |
+          gh api repos/postitza/postitza-aws/dispatches \
+            -f event_type=deploy-postitza \
+            -f "client_payload[ref]=${{ github.sha }}"

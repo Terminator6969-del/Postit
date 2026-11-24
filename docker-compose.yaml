@@ -1,0 +1,262 @@
+services:
+  postitza:
+    image: ghcr.io/postitza/postitza-app:latest
+    container_name: postitza
+    restart: always
+    environment:
+      # === Required Settings
+      MAIN_URL: 'http://localhost:4007'
+      FRONTEND_URL: 'http://localhost:4007'
+      NEXT_PUBLIC_BACKEND_URL: 'http://localhost:4007/api'
+      JWT_SECRET: '' # generate a long random value before starting
+      DATABASE_URL: 'postgresql://postitza-user:postitza-password@postitza-postgres:5432/postitza-db-local'
+      REDIS_URL: 'redis://postitza-redis:6379'
+      BACKEND_INTERNAL_URL: 'http://localhost:3000'
+      TEMPORAL_ADDRESS: 'temporal:7233'
+      IS_GENERAL: 'true'
+      DISABLE_REGISTRATION: 'false'
+
+      # === Storage Settings
+      STORAGE_PROVIDER: 'local'
+      UPLOAD_DIRECTORY: '/uploads'
+      NEXT_PUBLIC_UPLOAD_DIRECTORY: '/uploads'
+
+      # === Cloudflare (R2) Settings
+      # STORAGE_PROVIDER: 'cloudflare'
+      # CLOUDFLARE_ACCOUNT_ID: 'your-account-id'
+      # CLOUDFLARE_ACCESS_KEY: 'your-access-key'
+      # CLOUDFLARE_SECRET_ACCESS_KEY: 'your-secret-access-key'
+      # CLOUDFLARE_BUCKETNAME: 'your-bucket-name'
+      # CLOUDFLARE_BUCKET_URL: 'https://your-bucket-url.r2.cloudflarestorage.com/'
+      # CLOUDFLARE_REGION: 'auto'
+
+      # === Social Media API Settings
+      X_URL: ''
+      X_API_KEY: ''
+      X_API_SECRET: ''
+      LINKEDIN_CLIENT_ID: ''
+      LINKEDIN_CLIENT_SECRET: ''
+      REDDIT_CLIENT_ID: ''
+      REDDIT_CLIENT_SECRET: ''
+      GITHUB_CLIENT_ID: ''
+      GITHUB_CLIENT_SECRET: ''
+      APPLE_CLIENT_ID: ''
+      APPLE_TEAM_ID: ''
+      APPLE_KEY_ID: ''
+      APPLE_PRIVATE_KEY: ''
+      BEEHIIVE_API_KEY: ''
+      BEEHIIVE_PUBLICATION_ID: ''
+      THREADS_APP_ID: ''
+      THREADS_APP_SECRET: ''
+      FACEBOOK_APP_ID: ''
+      FACEBOOK_APP_SECRET: ''
+      YOUTUBE_CLIENT_ID: ''
+      YOUTUBE_CLIENT_SECRET: ''
+      TIKTOK_CLIENT_ID: ''
+      TIKTOK_CLIENT_SECRET: ''
+      TIKTOK_BUSINESS_CLIENT_ID: ''
+      TIKTOK_BUSINESS_CLIENT_SECRET: ''
+      PINTEREST_CLIENT_ID: ''
+      PINTEREST_CLIENT_SECRET: ''
+      DRIBBBLE_CLIENT_ID: ''
+      DRIBBBLE_CLIENT_SECRET: ''
+      TUMBLR_CLIENT_ID: ''
+      TUMBLR_CLIENT_SECRET: ''
+      DISCORD_CLIENT_ID: ''
+      DISCORD_CLIENT_SECRET: ''
+      DISCORD_BOT_TOKEN_ID: ''
+      SLACK_ID: ''
+      SLACK_SECRET: ''
+      SLACK_SIGNING_SECRET: ''
+      MASTODON_URL: 'https://mastodon.social'
+      MASTODON_CLIENT_ID: ''
+      MASTODON_CLIENT_SECRET: ''
+
+      # === OAuth & Authentik Settings
+      # NEXT_PUBLIC_POSTITZA_OAUTH_DISPLAY_NAME: 'Authentik'
+      # NEXT_PUBLIC_POSTITZA_OAUTH_LOGO_URL: 'https://raw.githubusercontent.com/walkxcode/dashboard-icons/master/png/authentik.png'
+      # POSTITZA_GENERIC_OAUTH: 'false'
+      # POSTITZA_OAUTH_URL: 'https://auth.example.com'
+      # POSTITZA_OAUTH_AUTH_URL: 'https://auth.example.com/application/o/authorize'
+      # POSTITZA_OAUTH_TOKEN_URL: 'https://auth.example.com/application/o/token'
+      # POSTITZA_OAUTH_USERINFO_URL: 'https://authentik.example.com/application/o/userinfo'
+      # POSTITZA_OAUTH_CLIENT_ID: ''
+      # POSTITZA_OAUTH_CLIENT_SECRET: ''
+      # POSTITZA_OAUTH_SCOPE: "openid profile email"  # Optional: uncomment to override default scope
+
+      # === Sentry
+
+      # NEXT_PUBLIC_SENTRY_DSN: 'http://spotlight:8969/stream'
+      # SENTRY_SPOTLIGHT: '1'
+
+      # === Misc Settings
+      OPENAI_API_KEY: ''
+      # Only this OAuth client can receive verified user email claims via OIDC.
+      OPENAI_OAUTH_CLIENT_ID: ''
+      NEXT_PUBLIC_DISCORD_SUPPORT: ''
+      NEXT_PUBLIC_POLOTNO: ''
+      API_LIMIT: 30
+
+      # === Security Settings
+      # Set a real 32-byte base64 key before starting; empty stops startup.
+      ENCRYPTION_PROVIDER: 'local'
+      ENCRYPTION_KEY: ''
+
+      # === Payment Settings (Yoco)
+      BILLING_ENABLED: 'true'
+      YOCO_SECRET_KEY: ''
+      YOCO_WEBHOOK_SECRET: ''
+      NEXT_PUBLIC_SOURCE_URL: 'https://github.com/postitza/postitza'
+
+      # === Developer Settings
+      NX_ADD_PLUGINS: false
+
+      # === Short Link Service Settings (Optional - leave blank if unused)
+      # DUB_TOKEN: ""
+      # DUB_API_ENDPOINT: "https://api.dub.co"
+      # DUB_SHORT_LINK_DOMAIN: "dub.sh"
+      # SHORT_IO_SECRET_KEY: ""
+      # KUTT_API_KEY: ""
+      # KUTT_API_ENDPOINT: "https://kutt.it/api/v2"
+      # KUTT_SHORT_LINK_DOMAIN: "kutt.it"
+      # LINK_DRIP_API_KEY: ""
+      # LINK_DRIP_API_ENDPOINT: "https://api.linkdrip.com/v1/"
+      # LINK_DRIP_SHORT_LINK_DOMAIN: "dripl.ink"
+
+    volumes:
+      - postitza-config:/config/
+      - postitza-uploads:/uploads/
+    ports:
+      - '4007:5000'
+    networks:
+      - postitza-network
+      - temporal-network
+    depends_on:
+      postitza-postgres:
+        condition: service_healthy
+      postitza-redis:
+        condition: service_healthy
+
+  postitza-postgres:
+    image: postgres:17-alpine
+    container_name: postitza-postgres
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: postitza-password
+      POSTGRES_USER: postitza-user
+      POSTGRES_DB: postitza-db-local
+    volumes:
+      - postgres-volume:/var/lib/postgresql/data
+    networks:
+      - postitza-network
+    healthcheck:
+      test: pg_isready -U postitza-user -d postitza-db-local
+      interval: 10s
+      timeout: 3s
+      retries: 3
+  postitza-redis:
+    image: redis:7.2
+    container_name: postitza-redis
+    restart: always
+    healthcheck:
+      test: redis-cli ping
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    volumes:
+      - postitza-redis-data:/data
+    networks:
+      - postitza-network
+
+  # For Application Monitoring / Debugging
+  spotlight:
+    pull_policy: always
+    container_name: spotlight
+    ports:
+      - 8969:8969/tcp
+    image: ghcr.io/getsentry/spotlight:latest
+    networks:
+      - postitza-network
+
+  # -----------------------
+  # Temporal Stack (Postgres visibility; Elasticsearch intentionally omitted)
+  # -----------------------
+  temporal-postgresql:
+    container_name: temporal-postgresql
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: temporal
+      POSTGRES_USER: temporal
+    networks:
+      - temporal-network
+    expose:
+      - 5432
+    volumes:
+      - /var/lib/postgresql/data
+
+  temporal:
+    container_name: temporal
+    ports:
+      - '7233:7233'
+    image: temporalio/auto-setup:1.28.1
+    depends_on:
+      - temporal-postgresql
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=temporal
+      - POSTGRES_PWD=temporal
+      - POSTGRES_SEEDS=temporal-postgresql
+      - DYNAMIC_CONFIG_FILE_PATH=config/dynamicconfig/development-sql.yaml
+      - ENABLE_ES=false
+      - TEMPORAL_NAMESPACE=default
+    networks:
+      - temporal-network
+    volumes:
+      - ./dynamicconfig:/etc/temporal/config/dynamicconfig
+    labels:
+      kompose.volume.type: configMap
+
+  temporal-admin-tools:
+    container_name: temporal-admin-tools
+    image: temporalio/admin-tools:1.28.1-tctl-1.18.4-cli-1.4.1
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CLI_ADDRESS=temporal:7233
+    networks:
+      - temporal-network
+    stdin_open: true
+    depends_on:
+      - temporal
+    tty: true
+
+  temporal-ui:
+    container_name: temporal-ui
+    image: temporalio/ui:2.34.0
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://127.0.0.1:3000
+    networks:
+      - temporal-network
+    ports:
+      - '8080:8080'
+
+volumes:
+  postgres-volume:
+    external: false
+
+  postitza-redis-data:
+    external: false
+
+  postitza-config:
+    external: false
+
+  postitza-uploads:
+    external: false
+
+networks:
+  postitza-network:
+    external: false
+  temporal-network:
+    driver: bridge
+    name: temporal-network

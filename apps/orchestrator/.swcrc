@@ -1,0 +1,38 @@
+{
+  "jsc": {
+    "parser": {
+      "syntax": "typescript",
+      "tsx": false,
+      "decorators": true,
+      "dynamicImport": true
+    },
+    "target": "es2020",
+    "baseUrl": "/Users/nevodavid/Projects/postitza",
+    "paths": {
+      "@postitza/backend/*": ["apps/backend/src/*"],
+      "@postitza/cron/*": ["apps/cron/src/*"],
+      "@postitza/frontend/*": ["apps/frontend/src/*"],
+      "@postitza/helpers/*": ["libraries/helpers/src/*"],
+      "@postitza/nestjs-libraries/*": ["libraries/nestjs-libraries/src/*"],
+      "@postitza/react/*": ["libraries/react-shared-libraries/src/*"],
+      "@postitza/plugins/*": ["libraries/plugins/src/*"],
+      "@postitza/workers/*": ["apps/workers/src/*"],
+      "@postitza/extension/*": ["apps/extension/src/*"]
+    },
+    "keepClassNames": true,
+    "transform": {
+      "legacyDecorator": true,
+      "decoratorMetadata": true
+    },
+    "loose": true
+  },
+  "module": {
+    "type": "commonjs",
+    "strict": false,
+    "strictMode": true,
+    "lazy": false,
+    "noInterop": false
+  },
+  "sourceMaps": true,
+  "minify": false
+} 
