@@ -15,6 +15,10 @@ if (
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Next 16 defaults to Turbopack; an explicit empty config acknowledges the
+  // legacy webpack block below so builds don't fail on the default path.
+  turbopack: {},
+
   experimental: {
     proxyTimeout: 90_000,
   },
@@ -68,7 +72,17 @@ const nextConfig = {
   },
 };
 
-export default withSentryConfig(nextConfig, {
+// Sentry upload needs credentials. Without them the post-compile hook waits
+// on a network call that never resolves, so keep plain Next as the default
+// for self-hosted builds. Set SENTRY_AUTH_TOKEN to opt in.
+const sentryEnabled = !!(
+  process.env.SENTRY_AUTH_TOKEN &&
+  process.env.SENTRY_ORG &&
+  process.env.SENTRY_PROJECT
+);
+
+export default sentryEnabled
+  ? withSentryConfig(nextConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,
@@ -120,4 +134,5 @@ export default withSentryConfig(nextConfig, {
     // Don't fail the build if Sentry upload fails in monorepo context
     return;
   },
-});
+})
+  : nextConfig;
