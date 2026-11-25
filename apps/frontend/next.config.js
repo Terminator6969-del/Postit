@@ -1,6 +1,18 @@
 // @ts-check
 import { withSentryConfig } from '@sentry/nextjs';
 
+// NEXT_PUBLIC_* values are baked into the client bundle at build time. A demo
+// bypass shipped to production is a public "skip sign in" button, so refuse to
+// build rather than relying on runtime checks.
+if (
+  process.env.NODE_ENV === 'production' &&
+  process.env.NEXT_PUBLIC_DEV_AUTH_BYPASS === 'true'
+) {
+  throw new Error(
+    'NEXT_PUBLIC_DEV_AUTH_BYPASS=true is not allowed in a production build.'
+  );
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {

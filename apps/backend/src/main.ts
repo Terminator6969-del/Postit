@@ -21,6 +21,15 @@ import { HttpExceptionFilter } from '@postitza/nestjs-libraries/services/excepti
 import { ConfigurationChecker } from '@postitza/helpers/configuration/configuration.checker';
 import { startMcp } from '@postitza/nestjs-libraries/chat/start.mcp';
 
+// Fail loudly rather than shipping a public "skip sign in" button. The
+// endpoint is gated too, but that check only works if NODE_ENV is set — this
+// makes a misconfigured production deploy impossible to miss.
+if (process.env.NODE_ENV === 'production' && process.env.DEV_AUTH_BYPASS === 'true') {
+  throw new Error(
+    'DEV_AUTH_BYPASS=true is not allowed in production. Remove it from the environment.'
+  );
+}
+
 async function start() {
   const app = await NestFactory.create(AppModule, {
     rawBody: true,

@@ -7,9 +7,11 @@ uses **Yoco** for once-off ZAR payments, ships **English only**, and defaults to
 **Africa/Johannesburg** time.
 
 This is a work in progress. Production items still outstanding are listed in
-[`CHECKLIST.md`](../postiz-fork/CHECKLIST.md)
-and include the public source repository, registered legal entity, Yoco
-merchant account, HTTPS domain, token encryption and end-to-end platform QA.
+[`docs/CHECKLIST.md`](docs/CHECKLIST.md) — the short version is: approved social
+developer apps, a legal entity and Yoco merchant account, an HTTPS domain,
+production infrastructure, and end-to-end platform QA. See
+[`docs/PLAN.md`](docs/PLAN.md) for the build rationale and
+[`docs/YOCO.md`](docs/YOCO.md) for payment design caveats.
 
 ## Local development
 
@@ -43,14 +45,22 @@ The frontend runs on `http://localhost:4200`.
 ## AGPL compliance
 
 `LICENSE` is unchanged. See [`NOTICE`](./NOTICE) for upstream attribution and
-the fork date. The app carries a permanent **Source** link in its top bar that
-points at the public fork repository; update `NEXT_PUBLIC_SOURCE_URL` once the
-repository exists.
+the fork date. `NEXT_PUBLIC_SOURCE_URL` points at
+`https://github.com/Terminator6969-del/Postit`. **That repository is currently
+private — it must be made public before deploying, otherwise the in-app Source
+link cannot satisfy AGPL §13.**
 
 ## Honest status
 
-All three workspaces type-check cleanly (`tsc --noEmit`). The app has not been
-run end-to-end: this environment has no Docker daemon, so Postgres, Redis and
-Temporal were never started. Do not take payments until Yoco webhook
-verification against the live sandbox, cron scheduling, token-key rotation and
-real-account publishing tests are complete.
+All three workspaces type-check cleanly (`tsc --noEmit`). The frontend and
+backend run locally against a local Postgres, and the demo dashboard can be
+opened without OAuth credentials. Nothing has been proven end-to-end with real
+social accounts: all seven platforms' OAuth credentials are unset, Temporal is
+not running locally, and no post has been published to a live account.
+
+Production builds refuse to start if `DEV_AUTH_BYPASS` or
+`NEXT_PUBLIC_DEV_AUTH_BYPASS` is set. Do not take payments until a Yoco merchant
+account exists, webhook verification is tested against the sandbox, the
+subscription-expiry sweeper is running on cron, and real-account publishing has
+been verified for each platform. The source repository must be public for
+AGPL §13 compliance — see `docs/CHECKLIST.md`.
