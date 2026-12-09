@@ -17,6 +17,7 @@ if (
 const nextConfig = {
   experimental: {
     proxyTimeout: 90_000,
+    agentUpgrade: 'security',
   },
   // Document-Policy header for browser profiling
   async headers() {
