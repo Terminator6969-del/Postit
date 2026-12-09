@@ -12,7 +12,7 @@ import {
   AnalyticsData,
   SocialProvider,
 } from '@postitza/nestjs-libraries/integrations/social/social.integrations.interface';
-import { Integration, Organization } from '@prisma/client';
+import { Integration, Organization, Prisma } from '@prisma/client';
 import { NotificationService } from '@postitza/nestjs-libraries/database/prisma/notifications/notification.service';
 import dayjs from 'dayjs';
 import { timer } from '@postitza/helpers/utils/timer';
@@ -158,8 +158,8 @@ export class IntegrationService {
     return this._integrationRepository.updateOnCustomerName(org, id, name);
   }
 
-  getIntegrationsList(org: string) {
-    return this._integrationRepository.getIntegrationsList(org);
+  getIntegrationsList(org: string, tx?: Prisma.TransactionClient) {
+    return this._integrationRepository.getIntegrationsList(org, tx);
   }
 
   getChannelHealth(org: string, includeDeleted = false) {
@@ -411,12 +411,12 @@ export class IntegrationService {
     return this._integrationRepository.deleteChannel(org, id);
   }
 
-  async disableIntegrations(org: string, totalChannels: number) {
-    return this._integrationRepository.disableIntegrations(org, totalChannels);
+  async disableIntegrations(org: string, totalChannels: number, tx?: Prisma.TransactionClient) {
+    return this._integrationRepository.disableIntegrations(org, totalChannels, tx);
   }
 
-  async enableAllIntegrations(org: string) {
-    return this._integrationRepository.enableAllIntegrations(org);
+  async enableAllIntegrations(org: string, tx?: Prisma.TransactionClient) {
+    return this._integrationRepository.enableAllIntegrations(org, tx);
   }
 
   async checkForDeletedOnceAndUpdate(org: string, page: string) {

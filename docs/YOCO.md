@@ -62,18 +62,24 @@ The sweeper. Queries `subscription` where `provider = 'yoco' AND deletedAt IS NU
 
 ## What's left
 
-1. **Frontend pricing** — the billing page renders the USD `pricing` table. Point it at `getPackages()` or the ZAR table, or South Africans see dollars.
-2. **Success page** — `/billing/success` must read the checkout id from the query string and call `POST /billing/check` so the plan activates even if the webhook is delayed. Yoco appends the id to the success URL; confirm the exact parameter name in the sandbox.
+1. ~~**Frontend pricing**~~ — done: both billing screens render the ZAR
+   catalogue from `pricing.za.ts`.
+2. ~~**Success page**~~ — done: `/billing/success` takes the checkout id from
+   the query string or from the attempt this tab saved before redirecting, then
+   polls `GET /billing/check/:id`. `/billing/cancel` and `/billing/failure`
+   exist, and the FREE-plan paywall no longer replaces those return pages.
+   Still confirm the exact success-URL parameter name in the sandbox.
 3. **Cron** — `expire-subscriptions` must run hourly or plans never end:
    ```
    0 * * * *  pnpm --filter ./apps/commands run start expire-subscriptions
    ```
-4. **Remove Stripe** (optional but you said Yoco only) — delete `stripe.service.ts`, `stripe.controller.ts`, the Stripe branches in `billing.controller.ts`, and the `STRIPE_*` env vars. Note the `@PaymentProvider` decorator registers at import time, so removing it from the providers array alone is not enough.
+4. ~~**Remove Stripe**~~ — done: Yoco is the only web provider.
 5. **Confirm three things in the Yoco sandbox** — marked `VERIFY` in my head, not in code:
    - exact success-URL query parameter name
    - whether `metadata` is echoed back on the webhook payment object
    - the webhook signature header casing
-6. **POPIA** — you're storing creator social tokens. Encrypt `Integration.token` before your first paying customer.
+6. ~~**POPIA**~~ — done: `Integration.token` / `refreshToken` are encrypted, and
+   a production backend now refuses to start without a usable encryption key.
 
 ## After that: trim the providers
 

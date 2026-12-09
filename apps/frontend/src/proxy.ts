@@ -103,12 +103,10 @@ export async function proxy(request: NextRequest) {
 
   const org = nextUrl.searchParams.get('org');
   const url = new URL(nextUrl).search;
-  // The marketing page at / is public; only the app behind it needs auth.
-  if (
-    !nextUrl.pathname.startsWith('/auth') &&
-    nextUrl.pathname !== '/' &&
-    !authCookie
-  ) {
+  // The marketing pages at / and /pricing are public; only the app behind them
+  // needs auth.
+  const publicPage = nextUrl.pathname === '/' || nextUrl.pathname === '/pricing';
+  if (!nextUrl.pathname.startsWith('/auth') && !publicPage && !authCookie) {
     const providers = ['google', 'settings'];
     const findIndex = providers.find((p) => nextUrl.href.indexOf(p) > -1);
     const additional = !findIndex

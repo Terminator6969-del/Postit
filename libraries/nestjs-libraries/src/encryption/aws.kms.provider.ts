@@ -29,15 +29,28 @@ export class AwsKmsProvider implements EncryptionInterface {
   // CiphertextBlob of generate-data-key-without-plaintext), so the key itself
   // is never stored anywhere and only KMS can give it back
   async getKey() {
-    const { Plaintext } = await kms.send(
-      new DecryptCommand({
-        CiphertextBlob: Buffer.from(
-          process.env.ENCRYPTION_KMS_DATA_KEY || '',
-          'base64'
-        ),
-      })
-    );
+    let key: Buffer;
+    try {
+      const { Plaintext } = await kms.send(
+        new DecryptCommand({
+          CiphertextBlob: Buffer.from(
+            process.env.ENCRYPTION_KMS_DATA_KEY || '',
+            'base64'
+          ),
+        })
+      );
 
-    return Buffer.from(Plaintext!);
+      key = Buffer.from(Plaintext || []);
+    } catch {
+      // AWS errors may include request or credential details; don't log them at startup.
+      throw new Error(
+        'AWS KMS could not decrypt ENCRYPTION_KMS_DATA_KEY. Check ENCRYPTION_KMS_REGION, credentials and kms:Decrypt permissions.'
+      );
+    }
+
+    if (key.length !== 32) {
+      throw new Error('ENCRYPTION_KMS_DATA_KEY must decrypt to 32 bytes');
+    }
+    return key;
   }
 }

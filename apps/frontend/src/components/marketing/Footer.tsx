@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 const TOOLS = [
   { label: "Channels", href: "/#channels" },
   { label: "Features", href: "/#features" },
+  { label: "Pricing", href: "/pricing" },
   { label: "FAQ", href: "/#faq" },
   { label: "Sign in", href: "/auth/login" },
 ];

@@ -62,6 +62,21 @@ CLOUDFLARE_BUCKET_URL, CLOUDFLARE_REGION
 `NODE_ENV=production` must be set in the container. The backend refuses to
 start with the dev bypass if it is.
 
+The backend also **exits before it listens** when a POPIA-critical secret is
+missing or malformed. With `NODE_ENV=production`:
+
+- `ENCRYPTION_PROVIDER` must be set, and its key material must be valid —
+  `ENCRYPTION_KEY` must decode from base64 to exactly 32 bytes for `local`;
+  `ENCRYPTION_KMS_REGION` and `ENCRYPTION_KMS_DATA_KEY` are required for
+  `aws-kms`.
+- When `BILLING_ENABLED` has any non-empty value, `YOCO_SECRET_KEY` must be a
+  Yoco checkout secret key (`sk_test_…` or `sk_live_…`) and
+  `YOCO_WEBHOOK_SECRET` must be the base64 `whsec_…` value Yoco shows once.
+
+The error names the offending variables and never prints their values. Other
+findings stay warnings so a missing OAuth app only disables that platform. In
+development every finding is a warning.
+
 Startup command (from the repo root inside the container):
 
 ```
@@ -91,13 +106,10 @@ Vercel build settings: root directory `apps/frontend`, build command `npm run
 build` (or `pnpm build`), output `.next`. `vercel.json` in the repo root pins
 the framework and ignores the backend paths.
 
-Two build fixes are already in `next.config.js`:
-
-- `turbopack: {}` is declared explicitly. Next 16 uses Turbopack by default
-  and rejects a legacy `webpack` config with no matching Turbopack config.
-- Sentry upload is opt-in — it only wraps the config when `SENTRY_AUTH_TOKEN`,
-  `SENTRY_ORG` and `SENTRY_PROJECT` are all set. Without them the post-compile
-  hook hung waiting on a network call that never resolved.
+Next 16 uses Turbopack by default. Production builds do not generate browser
+source maps unless Sentry upload is configured. Set `SENTRY_AUTH_TOKEN`,
+`SENTRY_ORG` and `SENTRY_PROJECT` together to opt in; the Sentry integration
+uploads the maps and is configured to delete them from the build output.
 
 A production build with the bypass off was verified end-to-end locally: it
 compiled, ran TypeScript, generated static pages and listed all routes.
@@ -116,13 +128,35 @@ compiled, ran TypeScript, generated static pages and listed all routes.
 6. If billing is on: make a sandbox payment, confirm the plan activates, then
    manually set `cancelAt` in the past and confirm the expiry sweeper downgrades
    the org.
+7. Follow the sandbox checkout through to the return page. Confirm
+   `/billing/success` reaches "Payment confirmed" even when Yoco omits the
+   checkout id from the query string (the tab keeps the id in session storage),
+   and that the back/cancel link reaches `/billing/cancel` instead of a 404.
+8. Confirm the billing page shows no trial, portal or card-on-file action for
+   the prepaid plan: only "Renew plan", the paid-period end date and the ZAR
+   prices.
+
+## Billing schema upgrade
+
+Before deploying the Yoco replay protection, apply the additive Prisma schema
+change to the target database (`pnpm run prisma-db-push` for deployments using
+this repository's schema-push flow). The new `SubscriptionPayment` table keeps
+payment IDs even after the active subscription expires. Keep the table on
+rollback; deleting its rows would let previously recorded payments be replayed.
+Drain or expire old Yoco checkout links before the cutover and deploy all API
+replicas and the expiry worker together. New checkouts include versioned
+metadata. The current subscription's stored checkout or payment ID is
+recognized on its first matching replay, but an unmatched pre-upgrade checkout
+is not provisioned automatically. Reconcile any in-flight payments against
+Yoco before granting access manually; older payments cannot be reconstructed
+from the active subscription table alone.
 
 ## Cron
 
 With Yoco one-time payments, plans **never expire** unless the sweeper runs:
 
 ```
-0 * * * * cd /srv/postitza && node apps/commands/dist/apps/command/src/main.js expire-subscriptions
+0 * * * * cd /srv/postitza && node apps/commands/dist/apps/commands/src/main.js expire-subscriptions
 ```
 
 Verify the compiled path against `apps/commands/package.json` before relying on

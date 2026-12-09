@@ -39,6 +39,9 @@ export default function Header() {
               <a href="/#features">Features</a>
             </li>
             <li className="text-[16px] leading-[20.83px] hover:text-pink transition-all">
+              <a href="/pricing">Pricing</a>
+            </li>
+            <li className="text-[16px] leading-[20.83px] hover:text-pink transition-all">
               <a href="/#faq">FAQ</a>
             </li>
           </ul>
@@ -70,6 +73,7 @@ export default function Header() {
               
                 <a href="/#channels" className="block text-[18px] hover:text-pink" onClick={() => setMobile(false)}>Channels</a>
                 <a href="/#features" className="block text-[18px] hover:text-pink" onClick={() => setMobile(false)}>Features</a>
+                <a href="/pricing" className="block text-[18px] hover:text-pink" onClick={() => setMobile(false)}>Pricing</a>
                 <a href="/#faq" className="block text-[18px] hover:text-pink" onClick={() => setMobile(false)}>FAQ</a>
                 <div className="flex flex-col gap-3 pt-4">
                   <a

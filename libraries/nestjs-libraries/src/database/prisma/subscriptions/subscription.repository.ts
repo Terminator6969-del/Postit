@@ -1,20 +1,23 @@
 // Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   PrismaRepository,
   PrismaTransaction,
 } from '@postitza/nestjs-libraries/database/prisma/prisma.service';
 import dayjs from 'dayjs';
-import { Organization } from '@prisma/client';
+import { Organization, Prisma } from '@prisma/client';
 
 @Injectable()
 export class SubscriptionRepository {
+  private readonly logger = new Logger(SubscriptionRepository.name);
+
   constructor(
     private readonly _subscription: PrismaRepository<'subscription'>,
     private readonly _organization: PrismaRepository<'organization'>,
     private readonly _user: PrismaRepository<'user'>,
     private readonly _credits: PrismaRepository<'credits'>,
-    private _usedCodes: PrismaRepository<'usedCodes'>
+    private _usedCodes: PrismaRepository<'usedCodes'>,
+    private readonly _transaction: PrismaTransaction
   ) {}
 
   getUserAccount(userId: string) {
@@ -100,8 +103,12 @@ export class SubscriptionRepository {
     });
   }
 
-  deleteSubscriptionByOrgId(organizationId: string, provider: string) {
-    return this._subscription.model.subscription.deleteMany({
+  deleteSubscriptionByOrgId(
+    organizationId: string,
+    provider: string,
+    tx?: Prisma.TransactionClient
+  ) {
+    return (tx ?? this._subscription.model).subscription.deleteMany({
       where: {
         organizationId,
         provider,
@@ -132,8 +139,8 @@ export class SubscriptionRepository {
     });
   }
 
-  async getSubscriptionByOrgId(orgId: string) {
-    return this._subscription.model.subscription.findFirst({
+  async getSubscriptionByOrgId(orgId: string, tx?: Prisma.TransactionClient) {
+    return (tx ?? this._subscription.model).subscription.findFirst({
       where: {
         organizationId: orgId,
       },
@@ -158,17 +165,88 @@ export class SubscriptionRepository {
     });
   }
 
+  async expireSubscription(
+    organizationId: string,
+    provider: string,
+    before: Date,
+    downgrade: (tx: Prisma.TransactionClient) => Promise<boolean>
+  ) {
+    return this._transaction.model.$transaction(
+      async (tx) => {
+        const current = await this.getSubscriptionByOrgId(organizationId, tx);
+        if (
+          !current ||
+          current.provider !== provider ||
+          current.isLifetime ||
+          current.deletedAt ||
+          !current.cancelAt ||
+          current.cancelAt >= before
+        ) {
+          return false;
+        }
+        if (!(await downgrade(tx))) return false;
+        await this.deleteSubscriptionByOrgId(organizationId, provider, tx);
+        return true;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    );
+  }
+
+  async applySubscriptionPayment(
+    provider: string,
+    paymentId: string,
+    organizationId: string,
+    apply: (tx: Prisma.TransactionClient) => Promise<boolean>
+  ) {
+    // Serializable conflicts can occur when two distinct payments renew the
+    // same organization concurrently. Re-read its period on each retry.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this._transaction.model.$transaction(
+          async (tx) => {
+            const where = { provider_paymentId: { provider, paymentId } };
+            const prior = await tx.subscriptionPayment.findUnique({ where });
+            if (prior) return prior.organizationId === organizationId;
+
+            const applied = await apply(tx);
+            if (applied) {
+              await tx.subscriptionPayment.create({
+                data: { provider, paymentId, organizationId },
+              });
+            }
+            return applied;
+          },
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+        );
+      } catch (error) {
+        // P2002 can occur on a concurrent first insert; a retry sees the winner.
+        if (
+          attempt >= 2 ||
+          !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+          !['P2034', 'P2002'].includes(error.code)
+        ) {
+          this.logger.error(
+            `Failed to apply ${provider} payment for org ${organizationId}`,
+            error
+          );
+          return false;
+        }
+      }
+    }
+  }
+
   async createOrUpdateSubscription(
     provider: string,
     isTrailing: boolean,
     identifier: string,
     customerId: string,
     totalChannels: number,
-    billing: 'STANDARD' | 'TEAM' | 'PRO' | 'ULTIMATE',
+    billing: 'STANDARD' | 'PRO' | 'ULTIMATE',
     period: 'MONTHLY' | 'YEARLY',
     cancelAt: number | null,
     code?: string,
-    org?: { id: string }
+    org?: { id: string },
+    tx?: Prisma.TransactionClient
   ) {
     const findOrg =
       org || (await this.getOrganizationByCustomerId(customerId))!;
@@ -177,7 +255,7 @@ export class SubscriptionRepository {
       return;
     }
 
-    await this._subscription.model.subscription.upsert({
+    await (tx ?? this._subscription.model).subscription.upsert({
       where: {
         organizationId: findOrg.id,
         ...(!code && customerId
@@ -211,7 +289,7 @@ export class SubscriptionRepository {
       },
     });
 
-    await this._organization.model.organization.update({
+    await (tx ?? this._organization.model).organization.update({
       where: {
         id: findOrg.id,
       },
@@ -255,13 +333,13 @@ export class SubscriptionRepository {
   async getCreditsFrom(
     organizationId: string,
     from: dayjs.Dayjs,
-    type = 'ai_images'
+    type?: string
   ) {
     const load = await this._credits.model.credits.groupBy({
       by: ['organizationId'],
       where: {
         organizationId,
-        type,
+        ...(type ? { type } : {}),
         createdAt: {
           gte: from.toDate(),
         },
@@ -277,12 +355,13 @@ export class SubscriptionRepository {
   async useCredit<T>(
     org: Organization,
     type = 'ai_images',
-    func: () => Promise<T>
+    func: () => Promise<T>,
+    credits = 1
   ) {
     const data = await this._credits.model.credits.create({
       data: {
         organizationId: org.id,
-        credits: 1,
+        credits,
         type,
       },
     });

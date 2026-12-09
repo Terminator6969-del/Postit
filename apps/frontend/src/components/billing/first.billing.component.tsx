@@ -4,23 +4,30 @@
 import React, { FC, useCallback, useMemo, useState } from 'react';
 import { useSWRConfig } from 'swr';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
-import { pricingZa } from '@postitza/nestjs-libraries/services/payment/pricing.za';
+import {
+  pricingZa,
+  yearlySavingPercent,
+  zaPriceFor,
+  zaTiers,
+  type PricingFeatures,
+  type ZaTier,
+} from '@postitza/nestjs-libraries/services/payment/pricing.za';
 import { OrganizationSelector } from '@postitza/frontend/components/layout/organization.selector';
 import { AttachToFeedbackIcon } from '@postitza/frontend/components/new-layout/sentry.feedback.component';
 import dynamic from 'next/dynamic';
 import { LogoTextComponent } from '@postitza/frontend/components/ui/logo-text.component';
-import { pricing } from '@postitza/nestjs-libraries/database/prisma/subscriptions/pricing';
 import { capitalize } from 'lodash';
 import clsx from 'clsx';
-import {
-  FAQComponent,
-  FAQSection,
-} from '@postitza/frontend/components/billing/faq.component';
+import { FAQComponent } from '@postitza/frontend/components/billing/faq.component';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
 import { useUser } from '@postitza/frontend/components/layout/user.context';
 import { LogoutComponent } from '@postitza/frontend/components/layout/logout.component';
 import { DeveloperIconComponent } from '@postitza/frontend/components/developer/developer.icon.component';
 import { InvoicesComponent } from '@postitza/frontend/components/layout/invoices.component';
+import {
+  loadCheckoutBillingBaseline,
+  saveCheckoutSession,
+} from '@postitza/frontend/components/billing/checkout.session';
 
 const ModeComponent = dynamic(
   () => import('@postitza/frontend/components/layout/mode.component'),
@@ -31,7 +38,7 @@ const ModeComponent = dynamic(
 
 export const FirstBillingComponent = () => {
   const user = useUser();
-  const [tier, setTier] = useState<keyof typeof pricingZa>('STANDARD');
+  const [tier, setTier] = useState<ZaTier>('STANDARD');
   const [period, setPeriod] = useState<'MONTHLY' | 'YEARLY'>('MONTHLY');
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
@@ -43,6 +50,9 @@ export const FirstBillingComponent = () => {
     setCheckoutLoading(true);
     setCheckoutError('');
     try {
+      // Snapshot the plan before payment so the return page can tell a real
+      // activation from a subscription that was already there.
+      const baseline = await loadCheckoutBillingBaseline(fetch, user?.orgId);
       const response = await fetch('/billing/subscribe', {
         method: 'POST',
         body: JSON.stringify({ billing: tier, period }),
@@ -58,18 +68,20 @@ export const FirstBillingComponent = () => {
       if (!data?.url) {
         throw new Error('Payment provider did not return a checkout URL');
       }
+      saveCheckoutSession({
+        orgId: user?.orgId,
+        checkoutId: data.id,
+        tier,
+        period,
+        baseline,
+      });
       window.location.href = data.url;
     } catch (err: any) {
       setCheckoutError(err?.message || 'Could not start checkout');
     } finally {
       setCheckoutLoading(false);
     }
-  }, [fetch, mutate, period, tier]);
-
-  const price = useMemo(
-    () => Object.entries(pricingZa) as [keyof typeof pricingZa, { month: number; year: number }][],
-    []
-  );
+  }, [fetch, mutate, period, tier, user?.orgId]);
 
   const JoinOver = () => {
     return (
@@ -123,10 +135,7 @@ export const FirstBillingComponent = () => {
           </div>
           <div className="mt-[24px] flex flex-col gap-[16px] max-w-[520px]">
             <div className="text-[18px] font-[500]">
-              {capitalize(tier)} · R
-              {period === 'MONTHLY'
-                ? pricingZa[tier].month
-                : pricingZa[tier].year}
+              {capitalize(tier)} · R{zaPriceFor(tier, period)}
               {period === 'MONTHLY'
                 ? t('billing_per_month', ' / month')
                 : t('billing_per_year', ' / year')}
@@ -186,45 +195,44 @@ export const FirstBillingComponent = () => {
                 >
                   <div>{t('billing_yearly', 'Yearly')}</div>
                   <div className="bg-[#AA0FA4] text-[white] px-[8px] rounded-[4px] mobile:hidden">
-                    {t('billing_20_percent_off', '20% Off')}
+                    {t('billing_yearly_saving', 'Save {{percent}}%', {
+                      percent: yearlySavingPercent(tier),
+                    })}
                   </div>
                 </div>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-[8px] mobile:!grid-cols-2 tablet:grid-cols-4">
-              {price.map(
-                ([key, value]) => (
-                  <div
-                    onClick={() => setTier(key)}
-                    key={key}
-                    className={clsx(
-                      'cursor-pointer select-none w-[266px] h-[138px] tablet:w-full tablet:h-[124px] p-[24px] tablet:p-[15px] rounded-[20px] flex flex-col',
-                      key === tier
-                        ? 'border-[1.5px] border-[#618DFF]'
-                        : 'border-[1.5px] border-newColColor'
-                    )}
-                  >
-                    <div className="text-[20px] mobile:text-[18px] font-[500]">
-                      {capitalize(key)}
-                    </div>
-                    <div className="text-[24px] mobile:text-[18px] font-[400]">
-                      <span className="text-[44px] mobile:text-[30px] font-[600]">
-                        R{value[period === 'MONTHLY' ? 'month' : 'year']}
-                      </span>{' '}
-                      {period === 'MONTHLY'
-                        ? t('billing_per_month', '/ month')
-                        : t('billing_per_year', '/ year')}
-                    </div>
+              {zaTiers.map((key) => (
+                <div
+                  onClick={() => setTier(key)}
+                  key={key}
+                  className={clsx(
+                    'cursor-pointer select-none w-[266px] h-[138px] tablet:w-full tablet:h-[124px] p-[24px] tablet:p-[15px] rounded-[20px] flex flex-col',
+                    key === tier
+                      ? 'border-[1.5px] border-[#618DFF]'
+                      : 'border-[1.5px] border-newColColor'
+                  )}
+                >
+                  <div className="text-[20px] mobile:text-[18px] font-[500]">
+                    {capitalize(key)}
                   </div>
-                ),
-                []
-              )}
+                  <div className="text-[24px] mobile:text-[18px] font-[400]">
+                    <span className="text-[44px] mobile:text-[30px] font-[600]">
+                      R{zaPriceFor(key, period)}
+                    </span>{' '}
+                    {period === 'MONTHLY'
+                      ? t('billing_per_month', '/ month')
+                      : t('billing_per_year', '/ year')}
+                  </div>
+                </div>
+              ))}
             </div>
             <div className="flex flex-col mt-[54px] gap-[24px] tablet:mt-[40px]">
               <div className="text-[24px] font-[700]">
                 {t('billing_features', 'Features')}
               </div>
-              <BillingFeatures tier={tier} />
+              <BillingFeatures features={pricingZa[tier].features} />
             </div>
             <div className="flex flex-col mobile:hidden tablet:hidden">
               {/*<div>asd</div>*/}
@@ -243,10 +251,9 @@ type FeatureItem = {
   prefix?: string | number;
 };
 
-export const useBillingFeatures = (tier: string) => {
+export const useBillingFeatures = (currentPricing: PricingFeatures) => {
   const t = useT();
   const features = useMemo(() => {
-    const currentPricing = pricing[tier];
     const channelsOr = currentPricing.channel;
     const list: FeatureItem[] = [];
 
@@ -288,27 +295,13 @@ export const useBillingFeatures = (tier: string) => {
     });
     if (currentPricing?.image_generator) {
       list.push({
-        key: 'billing_ai_images_per_month',
-        defaultValue: 'AI Images per month',
-        prefix: currentPricing?.image_generation_count,
-      });
-    }
-    if (currentPricing?.generate_videos) {
-      list.push({
-        key: 'billing_ai_videos_per_month',
-        defaultValue: 'AI Videos per month',
-        prefix: currentPricing?.generate_videos,
-      });
-    }
-    if (currentPricing?.clipping_minutes) {
-      list.push({
-        key: 'billing_clipping_minutes_per_month',
-        defaultValue: 'minutes of AI video clipping per month',
-        prefix: currentPricing?.clipping_minutes,
+        key: 'billing_ai_credits_per_month',
+        defaultValue: 'AI credits a month (posts, images, clipping)',
+        prefix: currentPricing.credits,
       });
     }
     return list;
-  }, [tier]);
+  }, [currentPricing]);
 
   const renderFeature = (feature: FeatureItem) => {
     const translatedText = t(feature.key, feature.defaultValue);
@@ -327,8 +320,8 @@ export const useBillingFeatures = (tier: string) => {
   }));
 };
 
-export const BillingFeatures: FC<{ tier: string }> = ({ tier }) => {
-  const features = useBillingFeatures(tier);
+export const BillingFeatures: FC<{ features: PricingFeatures }> = (props) => {
+  const features = useBillingFeatures(props.features);
 
   return (
     <div className="grid grid-cols-2 mobile:grid-cols-1 gap-y-[8px] gap-x-[32px]">

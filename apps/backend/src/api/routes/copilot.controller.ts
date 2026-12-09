@@ -34,11 +34,24 @@ export type ChannelsContext = {
 const copilotCors = () => ({
   origin: [
     process.env.FRONTEND_URL,
-    'http://localhost:6274',
+    ...(process.env.NODE_ENV !== 'production'
+      ? ['http://localhost:6274']
+      : []),
     ...(process.env.MAIN_URL ? [process.env.MAIN_URL] : []),
   ],
-  credentials: !process.env.NOT_SECURED,
+  // CopilotKit calls with credentials; the origin list above is explicit.
+  credentials: true,
 });
+
+// Without a model key the runtime cannot answer. Ending the request with a
+// status tells the client immediately; returning without a response leaves the
+// request open until the browser times out.
+const notConfigured = (res: Response) => {
+  Logger.warn('OpenAI API key not set, chat functionality will not work');
+  res.status(503).json({
+    error: 'The AI assistant is not configured on this server.',
+  });
+};
 
 @Controller('/copilot')
 export class CopilotController {
@@ -48,12 +61,8 @@ export class CopilotController {
   ) {}
   @Post('/chat')
   chatAgent(@Req() req: Request, @Res() res: Response) {
-    if (
-      process.env.OPENAI_API_KEY === undefined ||
-      process.env.OPENAI_API_KEY === ''
-    ) {
-      Logger.warn('OpenAI API key not set, chat functionality will not work');
-      return;
+    if (!process.env.OPENAI_API_KEY) {
+      return notConfigured(res);
     }
 
     const copilotRuntimeHandler = copilotRuntimeNodeHttpEndpoint({
@@ -75,12 +84,8 @@ export class CopilotController {
     @Res() res: Response,
     @GetOrgFromRequest() organization: Organization
   ) {
-    if (
-      process.env.OPENAI_API_KEY === undefined ||
-      process.env.OPENAI_API_KEY === ''
-    ) {
-      Logger.warn('OpenAI API key not set, chat functionality will not work');
-      return;
+    if (!process.env.OPENAI_API_KEY) {
+      return notConfigured(res);
     }
     const mastra = await this._mastraService.mastra();
     const requestContext = new RequestContext<ChannelsContext>();
@@ -117,13 +122,10 @@ export class CopilotController {
   @Get('/credits')
   calculateCredits(
     @GetOrgFromRequest() organization: Organization,
-    @Query('type')
-    type: 'ai_images' | 'ai_videos' | 'clipping_minutes'
+    @Query('type') type?: string
   ) {
-    return this._subscriptionService.checkCredits(
-      organization,
-      type || 'ai_images'
-    );
+    // `type` is ignored: every AI action draws on the same monthly pool.
+    return this._subscriptionService.checkCredits(organization, type);
   }
 
   @Get('/:thread/list')

@@ -3,52 +3,46 @@
 
 import { FC, ReactNode, useCallback, useState } from 'react';
 import clsx from 'clsx';
-import { useVariables } from '@postitza/react/helpers/variable.context';
 import { useUser } from '@postitza/frontend/components/layout/user.context';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
 import DeleteAccountComponent from '@postitza/frontend/components/settings/delete-account.component';
+
 const useFaqList = () => {
-  const { isGeneral } = useVariables();
   const user = useUser();
   const t = useT();
   return [
-    ...(user?.allowTrial
-      ? [
-          {
-            title: t(
-              'faq_am_i_going_to_be_charged_by_postitza',
-              'Am I going to be charged by PostitZA?'
-            ),
-            description: t(
-              'faq_to_confirm_credit_card_information_postitza_will_hold',
-              'To confirm credit card information PostitZA will hold $2 and release it immediately, you can cancel your subscription anytime from settings without talking to a person'
-            ),
-          },
-        ]
-      : []),
     {
-      title: t(
-        'faq_can_i_trust_postitza_postitza',
-        `Can I trust ${isGeneral ? 'PostitZA' : 'PostitZA'}?`
-      ),
+      title: t('faq_how_does_billing_work', 'How does billing work?'),
       description: t(
-        'faq_postitza_postitza_is_proudly_open_source',
-        `${
-          isGeneral ? 'PostitZA' : 'PostitZA'
-        } is proudly open-source! We believe in an ethical and transparent culture, meaning that ${
-          isGeneral ? 'PostitZA' : 'PostitZA'
-        } will live forever. You can check out the entire code or use it for personal projects. To view the open-source repository, <a href="https://github.com/postitza/postitza-app" target="_blank" style="text-decoration: underline;">click here</a>.`
+        'faq_prepaid_billing_description',
+        'Pay upfront in South African rand (ZAR) for a month or a year. There are no free trials, card verification holds, or automatic renewals. Renew manually to keep your paid plan active.'
+      ),
+    },
+    {
+      title: t('faq_where_is_the_source_code', 'Where is the source code?'),
+      description: t(
+        'faq_source_description',
+        'PostitZA is an open-source fork of Postiz, licensed under AGPL-3.0.'
+      ),
+      content: (
+        <a
+          href={
+            process.env.NEXT_PUBLIC_SOURCE_URL ||
+            'https://github.com/Terminator6969-del/Postit'
+          }
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
+          {t('faq_source_link', 'Source code (AGPL-3.0)')}
+        </a>
       ),
     },
     {
       title: t('faq_what_are_channels', 'What are channels?'),
       description: t(
         'faq_postitza_postitza_allows_you_to_schedule_posts',
-        `${
-          isGeneral ? 'PostitZA' : 'PostitZA'
-        } allows you to schedule your posts between different channels.
-A channel is a publishing platform where you can schedule your posts.
-For example, you can schedule your posts on X, Facebook, Instagram, TikTok, YouTube, Reddit, Linkedin, Dribbble, Threads and Pinterest.`
+        'A channel is a connected account or page you can schedule posts to. PostitZA supports Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, and Pinterest.'
       ),
     },
     {
@@ -67,9 +61,7 @@ For example, you can schedule your posts on X, Facebook, Instagram, TikTok, YouT
             ),
             description: t(
               'faq_delete_account_description',
-              `If you don't want to continue using ${
-                isGeneral ? 'PostitZA' : 'PostitZA'
-              }, you can delete your account, including all your organizations, channels and posts. This action cannot be undone.`
+              "If you don't want to continue using PostitZA, you can delete your account, including all your organizations, channels and posts. This action cannot be undone."
             ),
             content: <DeleteAccountComponent isLink={true} />,
           },
@@ -139,10 +131,9 @@ export const FAQSection: FC<{
             e.stopPropagation();
           }}
           className={`mt-[16px] w-full text-wrap font-[400] text-[16px] text-customColor17 select-text max-w-[450px]`}
-          dangerouslySetInnerHTML={{
-            __html: description,
-          }}
-        />
+        >
+          {description}
+        </div>
         {content && (
           <div
             onClick={(e) => {

@@ -2,9 +2,23 @@ import { readFileSync, existsSync } from 'fs';
 import * as dotenv from 'dotenv';
 import { resolve } from 'path';
 
+// Node's decoder silently drops invalid characters. Compare against the
+// canonical encoding, allowing omitted padding, before trusting the bytes.
+function decodeBase64(value: string): Buffer | undefined {
+  const decoded = Buffer.from(value, 'base64');
+  const encoded = decoded.toString('base64');
+  if (
+    decoded.length &&
+    (value === encoded || value === encoded.replace(/=+$/, ''))
+  ) {
+    return decoded;
+  }
+}
+
 export class ConfigurationChecker {
   cfg: dotenv.DotenvParseOutput;
   issues: string[] = [];
+  private criticalIssues: string[] = [];
 
   readEnvFromFile() {
     const envFile = resolve(__dirname, '../../../.env');
@@ -24,13 +38,20 @@ export class ConfigurationChecker {
   }
 
   check() {
+    this.issues = [];
     this.checkDatabaseServers();
     this.checkNonEmpty('JWT_SECRET');
-    this.checkIsValidUrl('MAIN_URL');
-    this.checkIsValidUrl('FRONTEND_URL');
-    this.checkIsValidUrl('NEXT_PUBLIC_BACKEND_URL');
-    this.checkIsValidUrl('BACKEND_INTERNAL_URL');
+    for (const key of [
+      'MAIN_URL',
+      'FRONTEND_URL',
+      'NEXT_PUBLIC_BACKEND_URL',
+      'BACKEND_INTERNAL_URL',
+    ]) {
+      this.checkIsValidUrl(key, { protocols: ['http:', 'https:'] });
+    }
     this.checkNonEmpty('STORAGE_PROVIDER', 'Needed to setup storage.');
+    this.criticalIssues = [...this.checkEncryption(), ...this.checkYoco()];
+    this.issues.push(...this.criticalIssues);
   }
 
   checkNonEmpty(key: string, description?: string): boolean {
@@ -63,37 +84,147 @@ export class ConfigurationChecker {
   }
 
   checkRedis() {
-    if (!this.cfg.REDIS_URL) {
+    if (!this.get('REDIS_URL')) {
       this.issues.push('REDIS_URL not set');
+      return;
     }
 
-    try {
-      const redisUrl = new URL(this.cfg.REDIS_URL);
-
-      if (redisUrl.protocol !== 'redis:') {
-        this.issues.push('REDIS_URL must start with redis://');
-      }
-    } catch (error) {
-      this.issues.push('REDIS_URL is not a valid URL');
-    }
+    this.checkIsValidUrl('REDIS_URL', {
+      protocols: ['redis:', 'rediss:'],
+      allowTrailingSlash: true,
+    });
   }
 
-  checkIsValidUrl(key: string) {
+  checkIsValidUrl(
+    key: string,
+    {
+      protocols,
+      allowTrailingSlash = false,
+    }: { protocols?: string[]; allowTrailingSlash?: boolean } = {}
+  ) {
     if (!this.checkNonEmpty(key)) {
       return;
     }
 
     const urlString = this.get(key);
-
+    let url: URL;
     try {
-      new URL(urlString);
-    } catch (error) {
+      url = new URL(urlString);
+    } catch {
       this.issues.push(key + ' is not a valid URL');
+      return;
     }
 
-    if (urlString.endsWith('/')) {
+    if (protocols) {
+      if (!protocols.includes(url.protocol)) {
+        const schemes = protocols
+          .map((protocol) => `${protocol}//`)
+          .join(' or ');
+        this.issues.push(`${key} must start with ${schemes}`);
+        return;
+      }
+
+      // URL normalizes the prefix, but ioredis uses the raw `rediss://` prefix to enable TLS.
+      if (!url.hostname || !urlString.startsWith(`${url.protocol}//`)) {
+        this.issues.push(key + ' is not a valid URL');
+        return;
+      }
+    }
+
+    if (!allowTrailingSlash && urlString.endsWith('/')) {
       this.issues.push(key + ' should not end with /');
     }
+  }
+
+  private checkEncryption(): string[] {
+    const issues: string[] = [];
+    switch (this.get('ENCRYPTION_PROVIDER')) {
+      case 'local': {
+        const key = this.get('ENCRYPTION_KEY');
+        if (!key?.trim()) {
+          issues.push('ENCRYPTION_KEY not set.');
+        } else if (decodeBase64(key)?.length !== 32) {
+          issues.push('ENCRYPTION_KEY must decode to 32 bytes from base64');
+        }
+        break;
+      }
+      case 'aws-kms': {
+        const region = this.get('ENCRYPTION_KMS_REGION');
+        const dataKey = this.get('ENCRYPTION_KMS_DATA_KEY');
+        if (!region?.trim()) {
+          issues.push('ENCRYPTION_KMS_REGION not set.');
+        } else if (/[^a-z0-9-]/.test(region)) {
+          issues.push('ENCRYPTION_KMS_REGION is not a valid region identifier');
+        }
+        if (!dataKey?.trim()) {
+          issues.push('ENCRYPTION_KMS_DATA_KEY not set.');
+        } else if (!decodeBase64(dataKey)) {
+          issues.push('ENCRYPTION_KMS_DATA_KEY must be base64');
+        }
+
+        // With neither explicit credential, the AWS default credential chain is used.
+        const accessKey = this.get('ENCRYPTION_KMS_ACCESS_KEY');
+        const secretKey = this.get('ENCRYPTION_KMS_SECRET_ACCESS_KEY');
+        if (accessKey || secretKey) {
+          for (const [key, value] of [
+            ['ENCRYPTION_KMS_ACCESS_KEY', accessKey],
+            ['ENCRYPTION_KMS_SECRET_ACCESS_KEY', secretKey],
+          ]) {
+            if (!value?.trim()) {
+              issues.push(`${key} not set.`);
+            } else if (/\s/.test(value)) {
+              issues.push(`${key} must not contain whitespace`);
+            }
+          }
+        }
+        break;
+      }
+      case undefined:
+      case '':
+        if (this.get('NODE_ENV') === 'production') {
+          issues.push(
+            'ENCRYPTION_PROVIDER must be set to local or aws-kms in production'
+          );
+        }
+        break;
+      default:
+        issues.push('ENCRYPTION_PROVIDER must be local or aws-kms when set');
+    }
+    return issues;
+  }
+
+  private checkYoco(): string[] {
+    // The application enables billing for any non-empty value.
+    if (!this.get('BILLING_ENABLED')) {
+      return [];
+    }
+
+    const issues: string[] = [];
+    const secretKey = this.get('YOCO_SECRET_KEY');
+    if (!secretKey?.trim()) {
+      issues.push('YOCO_SECRET_KEY not set.');
+    } else if (
+      /\s/.test(secretKey) ||
+      !/^sk_(?:live|test)_[A-Za-z0-9_-]+$/.test(secretKey)
+    ) {
+      issues.push(
+        'YOCO_SECRET_KEY must be a Yoco checkout secret key (sk_live_ or sk_test_)'
+      );
+    }
+
+    const webhookSecret = this.get('YOCO_WEBHOOK_SECRET');
+    if (!webhookSecret?.trim()) {
+      issues.push('YOCO_WEBHOOK_SECRET not set.');
+    } else if (!decodeBase64(webhookSecret.replace(/^whsec_/, ''))) {
+      issues.push(
+        'YOCO_WEBHOOK_SECRET must be base64, optionally prefixed with whsec_'
+      );
+    }
+    return issues;
+  }
+
+  getCriticalIssues() {
+    return this.criticalIssues;
   }
 
   hasIssues() {

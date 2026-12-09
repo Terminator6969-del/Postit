@@ -1,6 +1,6 @@
 // Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
 import { PrismaRepository } from '@postitza/nestjs-libraries/database/prisma/prisma.service';
-import { Role, ShortLinkPreference, SubscriptionTier } from '@prisma/client';
+import { Prisma, Role, ShortLinkPreference, SubscriptionTier } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import { AuthService } from '@postitza/helpers/auth/auth.service';
 import { CreateOrgUserDto } from '@postitza/nestjs-libraries/dtos/auth/create.org.user.dto';
@@ -676,8 +676,8 @@ export class OrganizationRepository {
     });
   }
 
-  disableOrEnableNonSuperAdminUsers(orgId: string, disable: boolean) {
-    return this._userOrg.model.userOrganization.updateMany({
+  disableOrEnableNonSuperAdminUsers(orgId: string, disable: boolean, tx?: Prisma.TransactionClient) {
+    return (tx ?? this._userOrg.model).userOrganization.updateMany({
       where: {
         organizationId: orgId,
         role: {

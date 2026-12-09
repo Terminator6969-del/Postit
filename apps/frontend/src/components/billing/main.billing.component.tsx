@@ -11,7 +11,15 @@ import { useToaster } from '@postitza/react/toaster/toaster';
 import clsx from 'clsx';
 import { capitalize } from 'lodash';
 import { pricing } from '@postitza/nestjs-libraries/database/prisma/subscriptions/pricing';
-import { pricingZa } from '@postitza/nestjs-libraries/services/payment/pricing.za';
+import {
+  isZaTier,
+  pricingZa,
+  ZA_CURRENCY,
+  zaPriceFor,
+  zaTiers,
+  yearlySavingPercent,
+  type ZaTier,
+} from '@postitza/nestjs-libraries/services/payment/pricing.za';
 import { FAQComponent } from '@postitza/frontend/components/billing/faq.component';
 import { useBillingFeatures } from '@postitza/frontend/components/billing/first.billing.component';
 import { BillingHistory } from '@postitza/frontend/components/billing/billing.history.component';
@@ -30,35 +38,48 @@ import { fromUtc } from '@postitza/frontend/components/layout/set.timezone';
 import { timer } from '@postitza/helpers/utils/timer';
 import { useDubClickId } from '@postitza/frontend/components/layout/dubAnalytics';
 import { LogoutComponent } from '@postitza/frontend/components/layout/logout.component';
+import type { PaymentCapabilities } from '@postitza/nestjs-libraries/services/payment/payment.provider.interface';
+import {
+  loadCheckoutBillingBaseline,
+  saveCheckoutSession,
+} from '@postitza/frontend/components/billing/checkout.session';
 import useCookie from 'react-use-cookie';
 
 type SubscriptionWithPlatform = Subscription & {
   platform?: 'web' | 'mobile';
 };
 
-const creditTypes = ['ai_images', 'ai_videos', 'clipping_minutes'] as const;
+type BillingTier = 'FREE' | ZaTier;
 
-const useLoadCredits = () => {
+// Keep the existing upgrade/downgrade order, including the free plan.
+const billingTiers = Object.keys(pricing).filter(
+  (tier): tier is BillingTier => tier === 'FREE' || isZaTier(tier)
+);
+
+const planFeatures = (tier: string) =>
+  isZaTier(tier) ? pricingZa[tier].features : pricing.FREE;
+
+// The database enum still carries the retired TEAM tier. A row written before
+// the tier was removed is shown as PRO, which is the closest surviving plan.
+const asBillingTier = (tier: string | null | undefined): BillingTier =>
+  tier === 'FREE' || isZaTier(tier) ? tier : tier === 'TEAM' ? 'PRO' : 'FREE';
+
+// Advertise the smallest yearly discount, so the badge never overstates one.
+const minYearlySaving = Math.min(...zaTiers.map(yearlySavingPercent));
+
+// One balance for every AI action: the endpoint ignores `type`, this key just
+// keeps the SWR cache name stable.
+const useCredits = () => {
   const fetch = useFetch();
-  return useCallback(
-    async (
-      type: (typeof creditTypes)[number]
-    ): Promise<{ credits: number }> => {
-      const response = await fetch(`/copilot/credits?type=${type}`);
+  return useSWR<{ credits: number; total?: number; used?: number }>(
+    '/copilot/credits',
+    async () => {
+      const response = await fetch('/copilot/credits');
       if (!response.ok) {
         throw new Error('Failed to load credits');
       }
       return response.json();
     },
-    []
-  );
-};
-
-const useCredits = (type: (typeof creditTypes)[number]) => {
-  const loadCredits = useLoadCredits();
-  return useSWR<{ credits: number }>(
-    `/copilot/credits?type=${type}`,
-    () => loadCredits(type),
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
@@ -84,32 +105,42 @@ const useRenewal = () => {
   );
 };
 
+// What this organization's payment provider can do. Every Stripe-only action
+// below is gated on these flags, so no provider needs a special case here.
+export const useBillingCapabilities = () => {
+  const fetch = useFetch();
+  return useSWR<PaymentCapabilities>(
+    '/billing/capabilities',
+    async () => {
+      const response = await fetch('/billing/capabilities');
+      if (!response.ok) {
+        throw new Error('Failed to load billing capabilities');
+      }
+      return response.json();
+    },
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+    }
+  );
+};
+
 const BillingCycle: FC<{
-  tier: string;
+  tier: BillingTier;
   canceled: boolean;
+  autoRenews?: boolean;
 }> = (props) => {
-  const { tier, canceled } = props;
+  const { tier, canceled, autoRenews } = props;
+  const features = planFeatures(tier);
   const t = useT();
   const { data: renewal } = useRenewal();
-  const { data: images } = useCredits('ai_images');
-  const { data: videos } = useCredits('ai_videos');
-  const { data: clipping } = useCredits('clipping_minutes');
+  const { data: credits } = useCredits();
 
   const usage = [
     {
-      label: t('billing_ai_images', 'AI images'),
-      total: pricing[tier]?.image_generation_count,
-      left: images?.credits,
-    },
-    {
-      label: t('billing_ai_videos', 'AI videos'),
-      total: pricing[tier]?.generate_videos,
-      left: videos?.credits,
-    },
-    {
-      label: t('billing_clipping_minutes', 'Clipping minutes'),
-      total: pricing[tier]?.clipping_minutes,
-      left: clipping?.credits,
+      label: t('billing_ai_credits', 'AI credits'),
+      total: features.credits,
+      left: credits?.credits,
     },
   ].filter((p) => p.total);
 
@@ -136,13 +167,17 @@ const BillingCycle: FC<{
           {t('billing_cycle', 'Billing cycle')}
         </div>
         <div className="text-[14px] text-textItemBlur">
-          {!canceled && !!renewal?.renewsAt && (
+          {/* A prepaid plan always carries an end date, so it still has a date
+              to show even though `canceled` is true. */}
+          {(!canceled || autoRenews === false) && !!renewal?.renewsAt && (
             <>
               {renewal.trialing
                 ? t(
                     'billing_trial_ends_on',
                     'Your free trial ends and your first payment is charged on'
                   )
+                : autoRenews === false
+                ? t('billing_paid_period_ends_on', 'Your paid period ends on')
                 : t('billing_renews_on', 'Your plan renews on')}{' '}
               <bdi className="font-[600] text-newTextColor">
                 {fromUtc(renewal.renewsAt * 1000).format('D MMM, YYYY')}
@@ -192,7 +227,7 @@ const planButton = {
 };
 
 const PlanCard: FC<{
-  name: string;
+  name: BillingTier;
   price: number;
   yearly: boolean;
   current: boolean;
@@ -204,7 +239,7 @@ const PlanCard: FC<{
   const { name, price, yearly, current, action, loading, disabled, note } =
     props;
   const t = useT();
-  const features = useBillingFeatures(name);
+  const features = useBillingFeatures(planFeatures(name));
 
   return (
     <div
@@ -400,9 +435,17 @@ export const MainBillingComponent: FC<{
   const track = useTrack();
   const t = useT();
   const queryParams = useSearchParams();
+  const { data: capabilities } = useBillingCapabilities();
   const [finishTrial, setFinishTrial] = useState(
     !!queryParams.get('finishTrial')
   );
+
+  // Nothing to finish on a prepaid plan: the payment was taken at checkout.
+  useEffect(() => {
+    if (capabilities && !capabilities.supportsTrials) {
+      setFinishTrial(false);
+    }
+  }, [capabilities]);
 
   const finishTrialNow = useCallback(async () => {
     if (
@@ -431,6 +474,8 @@ export const MainBillingComponent: FC<{
   const [monthlyOrYearly, setMonthlyOrYearly] = useState<'on' | 'off'>(
     period === 'MONTHLY' ? 'off' : 'on'
   );
+  const yearly = monthlyOrYearly === 'on';
+  const checkoutPeriod = yearly ? 'YEARLY' : 'MONTHLY';
   const [initialChannels, setInitialChannels] = useState(
     sub?.totalChannels || 1
   );
@@ -446,8 +491,7 @@ export const MainBillingComponent: FC<{
     }
     setSubscription(sub);
   }, [sub]);
-  const loadCredits = useLoadCredits();
-  // credits follow the plan stored by the Stripe webhook: wait for it, then
+  // credits follow the plan the provider's webhook wrote: wait for it, then
   // show the new plan's totals and credits together
   const showConfirmedPlan = useCallback(
     async (billing: string, period: string, attempt = 0) => {
@@ -463,12 +507,7 @@ export const MainBillingComponent: FC<{
           }
           return;
         }
-        const credits = await Promise.all(creditTypes.map(loadCredits));
-        creditTypes.forEach((type, index) =>
-          mutate(`/copilot/credits?type=${type}`, credits[index], {
-            revalidate: false,
-          })
-        );
+        mutate('/copilot/credits');
         mutate('/user/subscription', current, { revalidate: false });
       } catch (err) {}
     },
@@ -491,11 +530,11 @@ export const MainBillingComponent: FC<{
     return subscription?.subscriptionTier;
   }, [subscription, initialChannels, monthlyOrYearly, period]);
   const moveToCheckout = useCallback(
-    (billing: 'STANDARD' | 'PRO' | 'FREE', reactivate = false) =>
+    (billing: BillingTier, reactivate = false) =>
       async () => {
         if (reactivate) {
           setLoading(true);
-          const { cancel_at } = await (
+          const { cancelAt } = await (
             await fetch('/billing/cancel', {
               method: 'POST',
               body: JSON.stringify({ cancel: false }),
@@ -503,11 +542,11 @@ export const MainBillingComponent: FC<{
           ).json();
           setSubscription((subs) => ({
             ...subs!,
-            cancelAt: cancel_at,
+            cancelAt,
           }));
 
           toast.show(
-            cancel_at
+            cancelAt
               ? 'Your subscription was already active, so it is now set to cancel. Click Reactivate subscription again to keep it.'
               : 'Subscription reactivated successfully'
           );
@@ -517,8 +556,9 @@ export const MainBillingComponent: FC<{
 
         const messages = [];
         if (
-          !pricing[billing].team_members &&
-          pricing[subscription?.subscriptionTier!]?.team_members
+          !planFeatures(billing).team_members &&
+          subscription &&
+          planFeatures(subscription.subscriptionTier).team_members
         ) {
           let hasMembers = true;
           try {
@@ -591,13 +631,13 @@ export const MainBillingComponent: FC<{
               if (!response.ok) {
                 throw new Error(`status ${response.status}`);
               }
-              const { cancel_at } = await response.json();
+              const { cancelAt } = await response.json();
               setSubscription((subs) => ({
                 ...subs!,
-                cancelAt: cancel_at,
+                cancelAt,
               }));
               toast.show(
-                cancel_at
+                cancelAt
                   ? 'Subscription set to canceled successfully'
                   : 'Your subscription was already set to cancel, so it has been reactivated. Click Cancel subscription again to cancel it.'
               );
@@ -621,11 +661,14 @@ export const MainBillingComponent: FC<{
           return;
         }
         setLoading(true);
-        const { url, blocked } = await (
+        // Snapshot the plan before payment so the return page can tell a real
+        // activation from a subscription that was already there.
+        const baseline = await loadCheckoutBillingBaseline(fetch, user?.orgId);
+        const { url, id, blocked } = await (
           await fetch('/billing/subscribe', {
             method: 'POST',
             body: JSON.stringify({
-              period: monthlyOrYearly === 'on' ? 'YEARLY' : 'MONTHLY',
+              period: checkoutPeriod,
               utm,
               billing,
               ...(dub ? { dub } : {}),
@@ -647,11 +690,18 @@ export const MainBillingComponent: FC<{
           return;
         }
         if (url) {
-          const za = pricingZa[billing as keyof typeof pricingZa];
+          // Yoco may not append the checkout id to the success URL, so keep it
+          // for the return page in this tab.
+          saveCheckoutSession({
+            orgId: user?.orgId,
+            checkoutId: id,
+            tier: billing,
+            period: checkoutPeriod,
+            baseline,
+          });
           await track(TrackEnum.InitiateCheckout, {
-            value:
-              (monthlyOrYearly === 'on' ? za?.year : za?.month) ?? 0,
-            currency: 'ZAR',
+            value: zaPriceFor(billing, checkoutPeriod),
+            currency: ZA_CURRENCY,
           });
           window.location.href = url;
           return;
@@ -665,7 +715,7 @@ export const MainBillingComponent: FC<{
         );
         setLoading(false);
       },
-    [monthlyOrYearly, subscription, user, utm]
+    [checkoutPeriod, subscription, user, utm]
   );
   if (user?.isLifetime) {
     router.replace('/');
@@ -695,13 +745,12 @@ export const MainBillingComponent: FC<{
       </div>
     );
   }
-  const yearly = monthlyOrYearly === 'on';
-  const tiers = Object.keys(pricing);
-  const currentTier = subscription?.subscriptionTier || 'FREE';
-  const plans = tiers.filter((name) => !isGeneral || name !== 'FREE');
+  const currentTier = asBillingTier(subscription?.subscriptionTier);
+  const plans = billingTiers.filter((name) => !isGeneral || name !== 'FREE');
 
-  const planAction = (name: string): PlanAction => {
-    if (currentPackage === name && subscription?.cancelAt) {
+  const planAction = (name: BillingTier): PlanAction => {
+    const canCancel = !!capabilities?.supportsCancellation;
+    if (canCancel && currentPackage === name && subscription?.cancelAt) {
       return {
         label: t('reactivate_subscription', 'Reactivate subscription'),
         onClick: moveToCheckout('FREE', true),
@@ -716,6 +765,19 @@ export const MainBillingComponent: FC<{
       };
     }
     if (name === 'FREE') {
+      if (!canCancel) {
+        // Prepaid plans have nothing to cancel: access simply ends when the
+        // paid period does.
+        return {
+          label: subscription?.cancelAt
+            ? t('billing_ends_on', 'Ends on {{date}}', {
+                date: fromUtc(subscription.cancelAt).format('D MMM, YYYY'),
+              })
+            : t('billing_free_plan', 'Free plan'),
+          disabled: true,
+          variant: 'current',
+        };
+      }
       return {
         label: subscription?.cancelAt
           ? t('billing_downgrade_on', 'Downgrade on {{date}}', {
@@ -727,10 +789,13 @@ export const MainBillingComponent: FC<{
         variant: 'danger',
       };
     }
-    const direction = tiers.indexOf(name) - tiers.indexOf(currentTier);
+    const direction =
+      billingTiers.indexOf(name) - billingTiers.indexOf(currentTier);
     return {
       label: !subscription
-        ? user?.tier?.current === 'FREE' && user.allowTrial
+        ? capabilities?.supportsTrials &&
+          user?.tier?.current === 'FREE' &&
+          user.allowTrial
           ? t('start_7_days_free_trial', 'Start 7 days free trial')
           : t('billing_purchase', 'Purchase')
         : direction > 0
@@ -740,7 +805,7 @@ export const MainBillingComponent: FC<{
         : yearly
         ? t('billing_switch_to_yearly', 'Switch to yearly')
         : t('billing_switch_to_monthly', 'Switch to monthly'),
-      onClick: moveToCheckout(name as 'STANDARD' | 'PRO'),
+      onClick: moveToCheckout(name),
       variant: !!subscription && direction < 0 ? 'simple' : 'primary',
     };
   };
@@ -788,12 +853,14 @@ export const MainBillingComponent: FC<{
           >
             {t('billing_yearly', 'Yearly')}
             <div className="bg-[#AA0FA4] text-white text-[12px] px-[6px] rounded-[4px]">
-              {t('billing_20_percent_off', '20% Off')}
+              {t('billing_yearly_saving', 'Save {{percent}}%', {
+                percent: minYearlySaving,
+              })}
             </div>
           </div>
         </div>
       </div>
-      {subscription?.cancelAt && isGeneral && (
+      {subscription?.cancelAt && isGeneral && capabilities?.autoRenews && (
         <div className="flex items-center gap-[12px] rounded-[12px] border border-[#FFAC30]/30 bg-[#FFAC30]/10 px-[16px] py-[12px] text-[14px]">
           <div className="w-[8px] h-[8px] rounded-full bg-[#FFAC30] shrink-0" />
           <div>
@@ -812,17 +879,35 @@ export const MainBillingComponent: FC<{
           </div>
         </div>
       )}
+      {subscription?.cancelAt && capabilities && !capabilities.autoRenews && (
+        <div className="flex items-center gap-[12px] rounded-[12px] border border-newColColor bg-newBgColorInner px-[16px] py-[12px] text-[14px]">
+          <div className="w-[8px] h-[8px] rounded-full bg-[#32D583] shrink-0" />
+          <div>
+            {t(
+              'billing_prepaid_access_until',
+              'Your paid access runs until'
+            )}{' '}
+            <bdi className="font-[600]">
+              {fromUtc(subscription.cancelAt).format('D MMM, YYYY')}
+            </bdi>
+            {'. '}
+            {t(
+              'billing_prepaid_no_auto_renewal',
+              'Nothing is charged automatically — renew before then to keep publishing.'
+            )}
+          </div>
+        </div>
+      )}
       <div
         className={clsx(
           'grid gap-[16px] tablet:grid-cols-2 mobile:!grid-cols-1',
-          plans.length > 4 ? 'grid-cols-5' : 'grid-cols-4'
+          plans.length >= 4 ? 'grid-cols-4' : 'grid-cols-3'
         )}
       >
         {plans.map((name) => {
           const action = planAction(name);
-          const zaTier = name as keyof typeof pricingZa;
           const amount =
-            pricingZa[zaTier]?.[yearly ? 'year' : 'month'] ?? 0;
+            name === 'FREE' ? 0 : zaPriceFor(name, checkoutPeriod);
           return (
             <PlanCard
               key={name}
@@ -846,8 +931,9 @@ export const MainBillingComponent: FC<{
       </div>
       {!!subscription?.id && (
         <BillingCycle
-          tier={sub?.subscriptionTier || subscription.subscriptionTier}
+          tier={asBillingTier(sub?.subscriptionTier || subscription.subscriptionTier)}
           canceled={!!subscription.cancelAt}
+          autoRenews={capabilities?.autoRenews}
         />
       )}
       {!!subscription?.id && (
@@ -870,27 +956,67 @@ export const MainBillingComponent: FC<{
           </div>
           <div className="flex-1 flex flex-col gap-[4px]">
             <div className="text-[16px] font-[600]">
-              {t('billing_payment_method', 'Payment method')}
+              {capabilities?.autoRenews === false
+                ? t('billing_prepaid_plan', 'Prepaid plan')
+                : t('billing_payment_method', 'Payment method')}
             </div>
             <div className="text-[14px] text-textItemBlur">
-              {t(
-                'billing_payment_method_description',
-                'Update your card, billing address and tax details in the secure billing portal'
-              )}
+              {capabilities?.autoRenews === false
+                ? t(
+                    'billing_prepaid_plan_description',
+                    'No card is stored on your account. Each period is paid once at checkout, so nothing is charged automatically.'
+                  )
+                : t(
+                    'billing_payment_method_description',
+                    'Update your card, billing address and tax details in the secure billing portal'
+                  )}
             </div>
           </div>
           <div className="flex items-center gap-[8px] mobile:flex-col-reverse mobile:items-stretch">
-            {isGeneral && !subscription?.cancelAt && (
+            {capabilities?.supportsCancellation &&
+              isGeneral &&
+              !subscription?.cancelAt && (
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => {
+                    setClicked('CANCEL');
+                    moveToCheckout('FREE')();
+                  }}
+                  className="h-[44px] px-[16px] rounded-[8px] border border-red-500/40 text-red-500 text-[14px] font-[500] flex items-center justify-center hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                >
+                  {loading && clicked === 'CANCEL' ? (
+                    <ReactLoading
+                      type="spin"
+                      color="currentColor"
+                      width={18}
+                      height={18}
+                    />
+                  ) : (
+                    t('cancel_subscription_1', 'Cancel subscription')
+                  )}
+                </button>
+              )}
+            {capabilities?.supportsPortal && (
+              <button
+                type="button"
+                onClick={updatePayment}
+                className="h-[44px] px-[16px] rounded-[8px] bg-btnSimple text-btnText text-[14px] font-[500] hover:opacity-80 transition-opacity"
+              >
+                {t('billing_update_payment_method', 'Update payment method')}
+              </button>
+            )}
+            {capabilities?.autoRenews === false && isZaTier(currentTier) && (
               <button
                 type="button"
                 disabled={loading}
                 onClick={() => {
-                  setClicked('CANCEL');
-                  moveToCheckout('FREE')();
+                  setClicked('RENEW');
+                  moveToCheckout(currentTier)();
                 }}
-                className="h-[44px] px-[16px] rounded-[8px] border border-red-500/40 text-red-500 text-[14px] font-[500] flex items-center justify-center hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                className="h-[44px] px-[16px] rounded-[8px] bg-btnPrimary text-white text-[14px] font-[500] flex items-center justify-center hover:bg-[#5023b8] transition-colors disabled:opacity-50"
               >
-                {loading && clicked === 'CANCEL' ? (
+                {loading && clicked === 'RENEW' ? (
                   <ReactLoading
                     type="spin"
                     color="currentColor"
@@ -898,30 +1024,27 @@ export const MainBillingComponent: FC<{
                     height={18}
                   />
                 ) : (
-                  t('cancel_subscription_1', 'Cancel subscription')
+                  t('billing_renew_plan', 'Renew plan')
                 )}
               </button>
             )}
-            <button
-              type="button"
-              onClick={updatePayment}
-              className="h-[44px] px-[16px] rounded-[8px] bg-btnSimple text-btnText text-[14px] font-[500] hover:opacity-80 transition-opacity"
-            >
-              {t('billing_update_payment_method', 'Update payment method')}
-            </button>
-            {user?.isTrailing && !subscription?.cancelAt && (
-              <button
-                type="button"
-                onClick={finishTrialNow}
-                className="h-[44px] px-[16px] rounded-[8px] bg-btnSimple text-btnText text-[14px] font-[500] hover:opacity-80 transition-opacity"
-              >
-                {t('finish_trial_charge_me_now', 'End trial and pay now')}
-              </button>
-            )}
+            {capabilities?.supportsTrials &&
+              user?.isTrailing &&
+              !subscription?.cancelAt && (
+                <button
+                  type="button"
+                  onClick={finishTrialNow}
+                  className="h-[44px] px-[16px] rounded-[8px] bg-btnSimple text-btnText text-[14px] font-[500] hover:opacity-80 transition-opacity"
+                >
+                  {t('finish_trial_charge_me_now', 'End trial and pay now')}
+                </button>
+              )}
           </div>
         </div>
       )}
-      {!!subscription?.id && <BillingHistory />}
+      {!!subscription?.id && capabilities?.supportsInvoices && (
+        <BillingHistory />
+      )}
       <FAQComponent />
       <div className="flex justify-center mt-[20px]">
         <LogoutComponent />

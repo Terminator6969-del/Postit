@@ -1,22 +1,112 @@
 // Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
-import { pricing } from '@postitza/nestjs-libraries/database/prisma/subscriptions/pricing';
+export type ZaTier = 'STANDARD' | 'PRO' | 'ULTIMATE';
 
-// South African retail catalogue, in ZAR, VAT-inclusive.
-//
-// Kept separate from `pricing` (USD) so the ZA catalogue can move without
-// touching the upstream table. Channel limits are deliberately NOT duplicated
-// here — they come from `pricing` so the two can never drift apart.
-//
-// Consumer-facing prices in South Africa must be shown VAT-inclusive (VAT Act
-// s65), so these are the gross amounts the customer pays and the amount Yoco
-// is asked to charge.
-export type ZaTier = 'STANDARD' | 'PRO' | 'TEAM' | 'ULTIMATE';
+export interface PricingFeatures {
+  channel?: number;
+  posts_per_month: number;
+  team_members: boolean;
+  community_features: boolean;
+  featured_by_postitza: boolean;
+  ai: boolean;
+  import_from_channels: boolean;
+  image_generator?: boolean;
+  // One pool for every AI action. See CREDIT_PRICES for what each action costs.
+  credits: number;
+  public_api: boolean;
+  webhooks: number;
+  autoPost: boolean;
+}
 
-export const pricingZa: Record<ZaTier, { month: number; year: number }> = {
-  STANDARD: { month: 199, year: 1990 },
-  PRO: { month: 349, year: 3490 },
-  TEAM: { month: 299, year: 2990 },
-  ULTIMATE: { month: 699, year: 6990 },
+// What one AI action costs, in credits. One credit is roughly R0.09 of
+// provider spend, so these are "cost / 0.09" rounded up: text is cheap, an
+// image is ~R0.19, a clipped minute is ffmpeg plus a transcription call.
+// Publishing, scheduling and cross-posting are never charged.
+export const CREDIT_PRICES = {
+  ai_text: 1,
+  ai_text_variants: 3,
+  ai_image: 2,
+  ai_image_expanded: 3,
+  clipping_minute: 1,
+  agent_message: 2,
+  agent_tool_step: 1,
+  // Not sold in any plan: a render costs R5-15 upstream, so it is metered at
+  // cost whenever the video endpoint is reachable.
+  ai_video: 60,
+} as const;
+
+export type CreditAction = keyof typeof CREDIT_PRICES;
+
+export const creditsFor = (action: CreditAction) => CREDIT_PRICES[action];
+
+interface ZaPlan {
+  month: number;
+  year: number;
+  features: PricingFeatures & { channel: number };
+}
+
+// South African retail catalogue. Amounts are in ZAR, VAT-inclusive: they
+// are what customers see and what Yoco charges. The paid entitlements are
+// shared with the legacy USD pricing view, not duplicated there.
+//
+// Three plans only. The old TEAM tier was retired before launch: it sat R50
+// under PRO while offering a third of its channels, which made the step-up
+// hard to explain. Subscriptions already stored as TEAM (none in production)
+// keep their row; the enum value stays in Prisma for historical data.
+export const pricingZa: Record<ZaTier, ZaPlan> = {
+  STANDARD: {
+    month: 199,
+    year: 1990,
+    features: {
+      channel: 5,
+      posts_per_month: 1000000,
+      credits: 350,
+      team_members: false,
+      ai: true,
+      community_features: false,
+      featured_by_postitza: false,
+      import_from_channels: true,
+      image_generator: true,
+      public_api: true,
+      webhooks: 2,
+      autoPost: false,
+    },
+  },
+  PRO: {
+    month: 349,
+    year: 3490,
+    features: {
+      channel: 30,
+      posts_per_month: 1000000,
+      credits: 600,
+      community_features: true,
+      team_members: true,
+      featured_by_postitza: true,
+      ai: true,
+      import_from_channels: true,
+      image_generator: true,
+      public_api: true,
+      webhooks: 30,
+      autoPost: true,
+    },
+  },
+  ULTIMATE: {
+    month: 699,
+    year: 6990,
+    features: {
+      channel: 100,
+      posts_per_month: 1000000,
+      credits: 1200,
+      community_features: true,
+      team_members: true,
+      featured_by_postitza: true,
+      ai: true,
+      import_from_channels: true,
+      image_generator: true,
+      public_api: true,
+      webhooks: 10000,
+      autoPost: true,
+    },
+  },
 };
 
 export const ZA_CURRENCY = 'ZAR';
@@ -24,8 +114,18 @@ export const ZA_CURRENCY = 'ZAR';
 // ZAR is a 2-decimal currency; Yoco takes the amount in cents.
 export const toCents = (rand: number) => Math.round(rand * 100);
 
-// Channel allowance stays owned by the upstream pricing table.
-export const channelsFor = (tier: ZaTier) => pricing[tier].channel!;
+export const channelsFor = (tier: ZaTier) => pricingZa[tier].features.channel;
 
 export const isZaTier = (value: unknown): value is ZaTier =>
-  typeof value === 'string' && Object.prototype.hasOwnProperty.call(pricingZa, value);
+  typeof value === 'string' &&
+  Object.prototype.hasOwnProperty.call(pricingZa, value);
+
+export const zaTiers = Object.keys(pricingZa).filter(isZaTier);
+
+export const zaPriceFor = (tier: ZaTier, period: 'MONTHLY' | 'YEARLY') =>
+  pricingZa[tier][period === 'YEARLY' ? 'year' : 'month'];
+
+// What paying for a year saves against twelve monthly payments, rounded to a
+// whole percent. Never hardcode this in a badge: the catalogue is the source.
+export const yearlySavingPercent = (tier: ZaTier) =>
+  Math.round((1 - pricingZa[tier].year / (pricingZa[tier].month * 12)) * 100);

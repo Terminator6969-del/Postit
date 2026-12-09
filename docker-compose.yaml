@@ -106,7 +106,7 @@ services:
       BILLING_ENABLED: 'true'
       YOCO_SECRET_KEY: ''
       YOCO_WEBHOOK_SECRET: ''
-      NEXT_PUBLIC_SOURCE_URL: 'https://github.com/postitza/postitza'
+      NEXT_PUBLIC_SOURCE_URL: 'https://github.com/Terminator6969-del/Postit'
 
       # === Developer Settings
       NX_ADD_PLUGINS: false

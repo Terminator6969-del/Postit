@@ -2,6 +2,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
   HttpException,
   Param,
@@ -200,6 +201,12 @@ export class BillingController {
     return (await this.provider(org)).getRenewalDate(org.id);
   }
 
+  @Get('/capabilities')
+  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])
+  async getCapabilities(@GetOrgFromRequest() org: Organization) {
+    return this._paymentService.getCapabilities(org.id, 'web');
+  }
+
   @Get('/')
   getCurrentBilling(@GetOrgFromRequest() org: Organization) {
     return this._paymentService.getSubscription(org.id);
@@ -216,22 +223,23 @@ export class BillingController {
     const result = await (
       await this.provider(org)
     ).setToCancel(org.id, body.cancel);
+    const cancelAt = result.cancelAt;
     console.log('billing_cancel_done', {
       organization_id: org.id,
-      cancel_at: result.cancel_at,
+      cancel_at: cancelAt,
     });
 
     if (
       !result.unchanged &&
-      result.cancel_at &&
-      dayjs(result.cancel_at).isAfter(dayjs())
+      cancelAt &&
+      dayjs(cancelAt).isAfter(dayjs())
     ) {
       try {
         await this._notificationService.sendEmail(
           user.email,
           'Your PostitZA subscription is set to cancel',
           `Your subscription is pending cancellation and will end on ${dayjs(
-            result.cancel_at
+            cancelAt
           ).format(
             'D MMM, YYYY'
           )} (UTC), the end of your current billing cycle. Until then you can keep using PostitZA as usual. Changed your mind? You can reactivate at any time from the <a href="${
@@ -241,7 +249,7 @@ export class BillingController {
       } catch (err) {}
     }
 
-    return result;
+    return { cancelAt };
   }
 
   @Post('/prorate')
@@ -259,7 +267,7 @@ export class BillingController {
     @GetOrgFromRequest() org: Organization
   ) {
     if (!user.isSuperAdmin) {
-      throw new HttpException('Unauthorized', 400);
+      throw new ForbiddenException();
     }
 
     return (await this.provider(org)).getCharges(org.id);
@@ -272,7 +280,7 @@ export class BillingController {
     @Body() body: { chargeIds: string[] }
   ) {
     if (!user.isSuperAdmin) {
-      throw new HttpException('Unauthorized', 400);
+      throw new ForbiddenException();
     }
 
     return (await this.provider(org)).refundCharges(org.id, body.chargeIds);
@@ -284,7 +292,7 @@ export class BillingController {
     @GetOrgFromRequest() org: Organization
   ) {
     if (!user.isSuperAdmin) {
-      throw new HttpException('Unauthorized', 400);
+      throw new ForbiddenException();
     }
 
     return (await this.provider(org)).cancelSubscription(org.id);
@@ -296,7 +304,7 @@ export class BillingController {
     @GetOrgFromRequest() org: Organization
   ) {
     if (!user.isSuperAdmin) {
-      throw new HttpException('Unauthorized', 400);
+      throw new ForbiddenException();
     }
 
     return (await this.provider(org)).getCouponInfo(org.id);
@@ -309,7 +317,7 @@ export class BillingController {
     @Body() body: AdminApplyCouponDto
   ) {
     if (!user.isSuperAdmin) {
-      throw new HttpException('Unauthorized', 400);
+      throw new ForbiddenException();
     }
 
     return (await this.provider(org)).applyCoupon(org.id, body);
@@ -321,7 +329,7 @@ export class BillingController {
     @GetOrgFromRequest() org: Organization
   ) {
     if (!user.isSuperAdmin) {
-      throw new HttpException('Unauthorized', 400);
+      throw new ForbiddenException();
     }
 
     return (await this.provider(org)).cancelCoupon(org.id);
@@ -360,7 +368,7 @@ export class BillingController {
     @GetOrgFromRequest() org: Organization
   ) {
     if (!user.isSuperAdmin) {
-      throw new Error('Unauthorized');
+      throw new ForbiddenException();
     }
 
     await this._subscriptionService.addSubscription(

@@ -4,7 +4,7 @@ import { pricing } from '@postitza/nestjs-libraries/database/prisma/subscription
 import { SubscriptionRepository } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.repository';
 import { IntegrationService } from '@postitza/nestjs-libraries/database/prisma/integrations/integration.service';
 import { OrganizationService } from '@postitza/nestjs-libraries/database/prisma/organizations/organization.service';
-import { Organization } from '@prisma/client';
+import { Organization, Prisma } from '@prisma/client';
 import dayjs from 'dayjs';
 import { makeId } from '@postitza/nestjs-libraries/services/make.is';
 
@@ -25,9 +25,15 @@ export class SubscriptionService {
   useCredit<T>(
     organization: Organization,
     type = 'ai_images',
-    func: () => Promise<T>
+    func: () => Promise<T>,
+    credits = 1
   ): Promise<T> {
-    return this._subscriptionRepository.useCredit(organization, type, func);
+    return this._subscriptionRepository.useCredit(
+      organization,
+      type,
+      func,
+      credits
+    );
   }
 
   getCode(code: string) {
@@ -78,6 +84,24 @@ export class SubscriptionService {
     );
   }
 
+  async expireSubscriptionByOrgId(
+    organizationId: string,
+    provider: string,
+    before: Date
+  ) {
+    const expired = await this._subscriptionRepository.expireSubscription(
+      organizationId,
+      provider,
+      before,
+      (tx) =>
+        this.modifySubscriptionByOrg(organizationId, pricing.FREE.channel || 0, 'FREE', tx)
+    );
+    if (expired) {
+      await this._integrationService.changeActiveCron(organizationId);
+    }
+    return expired;
+  }
+
   updateCustomerId(organizationId: string, customerId: string) {
     return this._subscriptionRepository.updateCustomerId(
       organizationId,
@@ -102,7 +126,8 @@ export class SubscriptionService {
   async modifySubscriptionByOrg(
     organizationId: string,
     totalChannels: number,
-    billing: 'FREE' | 'STANDARD' | 'TEAM' | 'PRO' | 'ULTIMATE'
+    billing: 'FREE' | 'STANDARD' | 'PRO' | 'ULTIMATE',
+    tx?: Prisma.TransactionClient
   ) {
     if (!organizationId) {
       return false;
@@ -110,21 +135,24 @@ export class SubscriptionService {
 
     const getCurrentSubscription =
       (await this._subscriptionRepository.getSubscriptionByOrgId(
-        organizationId
+        organizationId,
+        tx
       ))!;
 
     const from = pricing[getCurrentSubscription?.subscriptionTier || 'FREE'];
     const to = pricing[billing];
 
     const allChannels = await this._integrationService.getIntegrationsList(
-      organizationId
+      organizationId,
+      tx
     );
     const currentTotalChannels = allChannels.filter((f) => !f.disabled);
 
     if (currentTotalChannels.length > totalChannels) {
       await this._integrationService.disableIntegrations(
         organizationId,
-        currentTotalChannels.length - totalChannels
+        currentTotalChannels.length - totalChannels,
+        tx
       );
     }
 
@@ -138,31 +166,34 @@ export class SubscriptionService {
       allChannels.length <= totalChannels &&
       totalChannels > (getCurrentSubscription?.totalChannels || 0)
     ) {
-      try {
-        await this._integrationService.enableAllIntegrations(organizationId);
-      } catch (err) {
-        console.error(
-          'Error enabling channels after subscription change:',
-          err
-        );
+      if (tx) {
+        await this._integrationService.enableAllIntegrations(organizationId, tx);
+      } else {
+        try {
+          await this._integrationService.enableAllIntegrations(organizationId);
+        } catch (err) {
+          console.error('Error enabling channels after subscription change:', err);
+        }
       }
     }
 
     if (from.team_members && !to.team_members) {
       await this._organizationService.disableOrEnableNonSuperAdminUsers(
         organizationId,
-        true
+        true,
+        tx
       );
     }
 
     if (!from.team_members && to.team_members) {
       await this._organizationService.disableOrEnableNonSuperAdminUsers(
         organizationId,
-        false
+        false,
+        tx
       );
     }
 
-    if (billing === 'FREE') {
+    if (billing === 'FREE' && !tx) {
       await this._integrationService.changeActiveCron(organizationId);
     }
 
@@ -172,7 +203,7 @@ export class SubscriptionService {
   async modifySubscription(
     customerId: string,
     totalChannels: number,
-    billing: 'FREE' | 'STANDARD' | 'TEAM' | 'PRO' | 'ULTIMATE'
+    billing: 'FREE' | 'STANDARD' | 'PRO' | 'ULTIMATE'
   ) {
     if (!customerId) {
       return false;
@@ -259,7 +290,7 @@ export class SubscriptionService {
     identifier: string,
     customerId: string,
     totalChannels: number,
-    billing: 'STANDARD' | 'TEAM' | 'PRO' | 'ULTIMATE',
+    billing: 'STANDARD' | 'PRO' | 'ULTIMATE',
     period: 'MONTHLY' | 'YEARLY',
     cancelAt: number | null,
     code?: string,
@@ -297,13 +328,88 @@ export class SubscriptionService {
     );
   }
 
+  applyPaidPeriod({
+    organizationId,
+    provider,
+    paymentId,
+    checkoutId,
+    identifier,
+    allowNewPeriod,
+    totalChannels,
+    tier,
+    period,
+  }: {
+    organizationId: string;
+    provider: string;
+    paymentId: string;
+    checkoutId?: string;
+    identifier: string;
+    allowNewPeriod: boolean;
+    totalChannels: number;
+    tier: 'STANDARD' | 'PRO' | 'ULTIMATE';
+    period: 'MONTHLY' | 'YEARLY';
+  }) {
+    return this._subscriptionRepository.applySubscriptionPayment(
+      provider,
+      paymentId,
+      organizationId,
+      async (tx) => {
+        const current = await this._subscriptionRepository.getSubscriptionByOrgId(
+          organizationId,
+          tx
+        );
+        if (current && (current.isLifetime || current.provider !== provider)) {
+          return false;
+        }
+        // Existing rows may have been written by the webhook (payment ID) or
+        // the browser poll (checkout ID) before the payment ledger existed.
+        if (
+          current?.identifier &&
+          (current.identifier === paymentId || current.identifier === checkoutId)
+        ) {
+          return true;
+        }
+        // Legacy checkouts without a matching row cannot be distinguished
+        // from previously applied payments whose subscription is gone.
+        if (!allowNewPeriod) return false;
+
+        const now = dayjs();
+        const from =
+          current?.cancelAt && dayjs(current.cancelAt).isAfter(now)
+            ? dayjs(current.cancelAt)
+            : now;
+        const periodEnd = from.add(1, period === 'YEARLY' ? 'year' : 'month');
+
+        if (
+          !(await this.modifySubscriptionByOrg(organizationId, totalChannels, tier, tx))
+        ) {
+          return false;
+        }
+        await this._subscriptionRepository.createOrUpdateSubscription(
+          provider,
+          false,
+          identifier,
+          '',
+          totalChannels,
+          tier,
+          period,
+          periodEnd.unix(),
+          undefined,
+          { id: organizationId },
+          tx
+        );
+        return true;
+      }
+    );
+  }
+
   async createOrUpdateSubscriptionByOrg(
     isTrailing: boolean,
     organizationId: string,
     provider: string,
     identifier: string,
     totalChannels: number,
-    billing: 'STANDARD' | 'TEAM' | 'PRO' | 'ULTIMATE',
+    billing: 'STANDARD' | 'PRO' | 'ULTIMATE',
     period: 'MONTHLY' | 'YEARLY',
     cancelAt: number | null
   ) {
@@ -398,7 +504,9 @@ export class SubscriptionService {
     return { deleted: count };
   }
 
-  async checkCredits(organization: Organization, checkType = 'ai_images') {
+  // AI usage is one pool: text calls, images and clipped minutes all draw on
+  // the tier's `credits`, so the balance is the sum of every metered type.
+  async checkCredits(organization: Organization, _checkType?: string) {
     // @ts-ignore
     const type = organization?.subscription?.subscriptionTier || 'FREE';
 
@@ -410,21 +518,16 @@ export class SubscriptionService {
       // @ts-ignore
       organization.subscription.createdAt
     );
-    const imageGenerationCount =
-      checkType === 'ai_images'
-        ? pricing[type].image_generation_count
-        : checkType === 'clipping_minutes'
-        ? pricing[type].clipping_minutes
-        : pricing[type].generate_videos;
 
     const totalUse = await this._subscriptionRepository.getCreditsFrom(
       organization.id,
-      checkFromMonth,
-      checkType
+      checkFromMonth
     );
 
     return {
-      credits: imageGenerationCount - totalUse,
+      credits: Math.max(0, (pricing[type]?.credits || 0) - totalUse),
+      total: pricing[type]?.credits || 0,
+      used: totalUse,
     };
   }
 

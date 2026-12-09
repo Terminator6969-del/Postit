@@ -68,7 +68,9 @@ export class EncryptionService implements OnModuleInit {
       default:
         // a typo must not silently store everything plain
         if (provider) {
-          throw new Error(`Unknown encryption provider: ${provider}`);
+          throw new Error(
+            'ENCRYPTION_PROVIDER must be local or aws-kms when set'
+          );
         }
         return new EmptyProvider();
     }

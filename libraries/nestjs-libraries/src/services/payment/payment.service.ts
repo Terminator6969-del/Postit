@@ -2,7 +2,10 @@
 import { HttpException, Injectable } from '@nestjs/common';
 import { PaymentProviderManager } from '@postitza/nestjs-libraries/services/payment/payment.provider.manager';
 import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
-import { PaymentPlatform } from '@postitza/nestjs-libraries/services/payment/payment.provider.interface';
+import {
+  PaymentCapabilities,
+  PaymentPlatform,
+} from '@postitza/nestjs-libraries/services/payment/payment.provider.interface';
 
 @Injectable()
 export class PaymentService {
@@ -33,6 +36,22 @@ export class PaymentService {
 
   getDefaultProviderName(platform: PaymentPlatform) {
     return this._paymentProviderManager.getDefaultProvider(platform).name;
+  }
+
+  // What the billing screens may offer for this organization. A subscription
+  // managed on another platform must not break the page, so fall back to the
+  // platform default instead of throwing.
+  async getCapabilities(
+    organizationId: string,
+    platform: PaymentPlatform
+  ): Promise<PaymentCapabilities> {
+    try {
+      return (await this.getProviderForOrganization(organizationId, platform))
+        .capabilities;
+    } catch (err) {
+      return this._paymentProviderManager.getDefaultProvider(platform).provider
+        .capabilities;
+    }
   }
 
   // Subscription row + the platform (web / mobile) of the provider that owns it,

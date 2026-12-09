@@ -6,6 +6,30 @@ import { AdminApplyCouponDto } from '@postitza/nestjs-libraries/dtos/billing/adm
 
 export type PaymentPlatform = 'web' | 'mobile';
 
+// What the UI may offer for this provider. The billing screens render from
+// these flags instead of asking which provider is in use, so a provider that
+// cannot do something never renders a button that would fail.
+export interface PaymentCapabilities {
+  // Charges a stored payment method automatically when a period ends.
+  autoRenews: boolean;
+  // Hosted portal to change the card, billing address and tax details.
+  supportsPortal: boolean;
+  // Free trial before the first charge.
+  supportsTrials: boolean;
+  // Cancel / reactivate at period end.
+  supportsCancellation: boolean;
+  // Billing history can be listed from the provider.
+  supportsInvoices: boolean;
+}
+
+// Returned by setToCancel so callers do not have to know the provider's shape.
+export interface PaymentCancellation {
+  // Unix seconds the paid access ends, null when nothing is scheduled.
+  cancelAt: number | null;
+  // The request asked for the state that already applied, so nothing changed.
+  unchanged?: boolean;
+}
+
 // One row of the billing history, in a provider neutral shape
 export interface PaymentInvoice {
   id: string;
@@ -42,6 +66,17 @@ export abstract class PaymentProviderAbstract {
 
   // Apply a validated webhook event to our subscriptions
   abstract processWebhook(event: any): Promise<any>;
+
+  // Providers that differ from a full recurring gateway declare their own.
+  get capabilities(): PaymentCapabilities {
+    return {
+      autoRenews: true,
+      supportsPortal: true,
+      supportsTrials: true,
+      supportsCancellation: true,
+      supportsInvoices: true,
+    };
+  }
 
   protected notSupported(): never {
     throw new HttpException(
@@ -89,7 +124,10 @@ export abstract class PaymentProviderAbstract {
   }
 
   // Set (cancel true) or remove (cancel false) cancel-at-period-end; toggles when cancel is not given
-  async setToCancel(organizationId: string, cancel?: boolean): Promise<any> {
+  async setToCancel(
+    organizationId: string,
+    cancel?: boolean
+  ): Promise<PaymentCancellation> {
     return this.notSupported();
   }
 

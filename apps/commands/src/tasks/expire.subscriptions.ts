@@ -47,13 +47,17 @@ export class ExpireSubscriptions {
       },
     });
 
+    let expiredCount = 0;
     for (const subscription of expired) {
       try {
-        await this._subscriptionService.deleteSubscriptionByOrgId(
+        const expired = await this._subscriptionService.expireSubscriptionByOrgId(
           subscription.organizationId,
-          YOCO_PROVIDER
+          YOCO_PROVIDER,
+          now
         );
+        if (!expired) continue;
 
+        expiredCount++;
         this._logger.log(
           `Expired ${subscription.subscriptionTier} for org ${
             subscription.organizationId
@@ -69,7 +73,7 @@ export class ExpireSubscriptions {
     }
 
     this._logger.log(
-      `expire-subscriptions: ${expired.length} plan(s) expired`
+      `expire-subscriptions: ${expiredCount} plan(s) expired`
     );
 
     return true;

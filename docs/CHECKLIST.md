@@ -138,7 +138,7 @@ Already built in this session — see `docs/YOCO.md` for the reasoning.
 - [x] **Wire the success page** — `/billing/success` must read the checkout id from the query and call `POST /billing/check` so a delayed webhook can't leave a paying customer unprovisioned.
 - [ ] **Cron the sweeper** — hourly, or plans never end:
   ```
-  0 * * * * cd /srv/<app> && node apps/commands/dist/apps/command/src/main.js expire-subscriptions
+  0 * * * * cd /srv/<app> && node apps/commands/dist/apps/commands/src/main.js expire-subscriptions
   ```
   ⚠️ Verify the path against `apps/commands/package.json` (`start` = `node ./dist/apps/command/src/main.js`).
 - [x] **Replace the USD pricing UI.** `apps/frontend/src/components/billing/main.billing.component.tsx` + `billing.component.tsx` read the upstream `pricing` table ($29/$39/$49/$99). Point them at the ZAR catalogue or South Africans see dollars.

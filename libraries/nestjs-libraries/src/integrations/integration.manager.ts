@@ -41,13 +41,12 @@ import { MeweProvider } from '@postitza/nestjs-libraries/integrations/social/mew
 import { TumblrProvider } from '@postitza/nestjs-libraries/integrations/social/tumblr.provider';
 
 /**
- * PostitZA supports these seven platforms. All 36 upstream provider modules
- * stay registered below so their icons, editor shapes and migration mappings
- * keep working, but nothing outside this set is offered to users or accepted
- * by the allowlist checks. Verify identifiers against each provider file when
- * upstream is merged.
- *
- * LinkedIn has two variants (profile and Page), as do Instagram and TikTok.
+ * Ten provider identifiers cover seven supported publishing platforms:
+ * Instagram, TikTok and LinkedIn each have two connection variants.
+ * Other upstream providers stay registered for their icons, editor shapes
+ * and migration mappings, but the allowlist keeps them out of the supported
+ * catalogue. Verify these identifiers against the provider files after
+ * merging upstream changes.
  */
 export const ALLOWED_PLATFORMS: ReadonlySet<string> = new Set([
   'instagram',

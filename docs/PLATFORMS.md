@@ -36,6 +36,13 @@ fewer will break publishing or analytics; requesting more triggers extra review.
 - **Review:** App Review for `instagram_content_publish` and
   `pages_manage_posts` before non-developer accounts can use it.
 
+**Instagram Standalone (`instagram-standalone`):**
+- **Provider file:** `instagram.standalone.provider.ts`
+- **Redirect URI:** `{FRONTEND_URL}/integrations/social/instagram-standalone`
+- **Env keys:** `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`
+- **Scopes:** `instagram_business_basic`, `instagram_business_content_publish`,
+  `instagram_business_manage_comments`, `instagram_business_manage_insights`
+
 ### 2. Facebook Pages
 - **Provider file:** `facebook.provider.ts`, identifier `facebook`
 - **Redirect URI:** `{FRONTEND_URL}/integrations/social/facebook`
@@ -57,17 +64,23 @@ fewer will break publishing or analytics; requesting more triggers extra review.
 - **Review:** Threads content-publishing access is review-gated.
 
 ### 4. TikTok
-- **Provider file:** `tiktok.provider.ts`, identifiers `tiktok` and
-  `tiktok-business`
+- **Provider file:** `tiktok.provider.ts`, identifier `tiktok`
 - **Redirect URI:** `{FRONTEND_URL}/integrations/social/tiktok`
 - **Portal:** https://developers.tiktok.com/
 - **Scopes:** `video.list`, `user.info.basic`, `video.publish`, `video.upload`,
   `user.info.profile`, `user.info.stats`
-- **Env keys:** `TIKTOK_CLIENT_ID`, `TIKTOK_CLIENT_SECRET`; the business variant
-  uses `TIKTOK_BUSINESS_CLIENT_ID` and `TIKTOK_BUSINESS_CLIENT_SECRET`
+- **Env keys:** `TIKTOK_CLIENT_ID`, `TIKTOK_CLIENT_SECRET`
 - **Review:** Content Posting API access must be requested and approved.
   Publishing is asynchronous (`video.publish`) — this repo handles the pending
   flow, but test it with a real account.
+
+**TikTok Business (`tiktok-business`):**
+- **Provider file:** `tiktok.business.provider.ts`
+- **Redirect URI:** `{FRONTEND_URL}/integrations/social/tiktok-business/`
+  (the trailing slash is required).
+- **Env keys:** `TIKTOK_BUSINESS_CLIENT_ID`, `TIKTOK_BUSINESS_CLIENT_SECRET`
+- **Scopes:** `user.info.basic`, `user.info.username`, `user.info.stats`,
+  `video.list`, `video.upload`, `video.publish`
 
 ### 5. YouTube
 - **Provider file:** `youtube.provider.ts`, identifier `youtube`
@@ -128,5 +141,6 @@ fewer will break publishing or analytics; requesting more triggers extra review.
   confirm the destination before submitting an application.
 - Env variable names in this doc were cross-checked against `.env.example` and
   the provider source.
-- This document describes the seven platforms in `ALLOWED_PLATFORMS`. The
-  other provider modules remain in the repo but are not exposed.
+- `ALLOWED_PLATFORMS` lists ten provider identifiers across seven platforms.
+  Instagram, TikTok and LinkedIn each have two connection variants. Other
+  provider modules remain in the repo but are not offered for new connections.

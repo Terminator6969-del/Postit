@@ -9,7 +9,7 @@ import { pricing } from '@postitza/nestjs-libraries/database/prisma/subscription
 import { AuthService } from '@postitza/helpers/auth/auth.service';
 import dayjs from 'dayjs';
 import { makeId } from '@postitza/nestjs-libraries/services/make.is';
-import { Organization, ShortLinkPreference, User } from '@prisma/client';
+import { Organization, Prisma, ShortLinkPreference, User } from '@prisma/client';
 import { AutopostService } from '@postitza/nestjs-libraries/database/prisma/autopost/autopost.service';
 
 @Injectable()
@@ -203,10 +203,11 @@ export class OrganizationService {
     return this._organizationRepository.deleteTeamMember(org.id, userId);
   }
 
-  disableOrEnableNonSuperAdminUsers(orgId: string, disable: boolean) {
+  disableOrEnableNonSuperAdminUsers(orgId: string, disable: boolean, tx?: Prisma.TransactionClient) {
     return this._organizationRepository.disableOrEnableNonSuperAdminUsers(
       orgId,
-      disable
+      disable,
+      tx
     );
   }
 

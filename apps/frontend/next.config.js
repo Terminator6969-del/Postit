@@ -15,10 +15,6 @@ if (
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Next 16 defaults to Turbopack; an explicit empty config acknowledges the
-  // legacy webpack block below so builds don't fail on the default path.
-  turbopack: {},
-
   experimental: {
     proxyTimeout: 90_000,
   },
@@ -36,19 +32,11 @@ const nextConfig = {
       },
     ];
   },
+  // Keep disabled until the social OAuth callback can safely replay its
+  // single-use code exchange in development.
   reactStrictMode: false,
-  // Enable production sourcemaps for Sentry
-  productionBrowserSourceMaps: true,
-
-  // Custom webpack config to ensure sourcemaps are generated properly
-  webpack: (config, { buildId, dev, isServer, defaultLoaders }) => {
-    // Enable sourcemaps for both client and server in production
-    if (!dev) {
-      config.devtool = isServer ? 'source-map' : 'hidden-source-map';
-    }
-
-    return config;
-  },
+  // Leave production browser source maps off by default. When configured,
+  // Sentry manages their generation, upload and deletion.
   async redirects() {
     return [
       {

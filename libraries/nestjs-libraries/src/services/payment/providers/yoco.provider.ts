@@ -1,8 +1,10 @@
 // Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
-import { HttpException } from '@nestjs/common';
+import { HttpException, Logger } from '@nestjs/common';
 import { createHmac, timingSafeEqual } from 'crypto';
 import dayjs from 'dayjs';
 import {
+  PaymentCancellation,
+  PaymentCapabilities,
   PaymentInvoice,
   PaymentPlatform,
   PaymentProvider,
@@ -16,11 +18,13 @@ import {
   isZaTier,
   pricingZa,
   toCents,
+  zaPriceFor,
   ZaTier,
   ZA_CURRENCY,
 } from '@postitza/nestjs-libraries/services/payment/pricing.za';
 
 const YOCO_CHECKOUT_URL = 'https://payments.yoco.com/api/checkouts';
+const PAYMENT_LEDGER_VERSION = '1';
 
 // Yoco follows the Standard Webhooks spec: `webhook-id`, `webhook-timestamp`
 // and `webhook-signature` headers, with the signature computed as
@@ -69,7 +73,21 @@ const FAILED_STATUSES = new Set([
  */
 @PaymentProvider({ provider: YOCO_PROVIDER })
 export class YocoProvider extends PaymentProviderAbstract {
+  private readonly logger = new Logger(YocoProvider.name);
   platform: PaymentPlatform = 'web';
+
+  // Prepaid period billing: nothing is charged automatically and Yoco keeps no
+  // card on file, so there is no portal, no trial and nothing to cancel - the
+  // paid period simply runs out. Yoco also cannot list our invoices.
+  get capabilities(): PaymentCapabilities {
+    return {
+      autoRenews: false,
+      supportsPortal: false,
+      supportsTrials: false,
+      supportsCancellation: false,
+      supportsInvoices: false,
+    };
+  }
 
   constructor(private _subscriptionService: SubscriptionService) {
     super();
@@ -137,7 +155,7 @@ export class YocoProvider extends PaymentProviderAbstract {
 
     // Only payment events can activate a plan. Refunds are handled out of band
     // by support — the paid period is honoured, the plan simply does not renew.
-    if (eventType && !/^payment\./i.test(eventType)) {
+    if (eventType !== 'payment.succeeded') {
       return { ok: true };
     }
 
@@ -146,27 +164,50 @@ export class YocoProvider extends PaymentProviderAbstract {
       return { ok: true };
     }
 
-    const metadata = payload.metadata ?? {};
-    const organizationId = metadata.organizationId;
-    const tier = metadata.tier;
-    const period = metadata.period;
+    const paymentId = payload.id;
+    if (typeof paymentId !== 'string' || !paymentId.trim()) {
+      return { ok: true };
+    }
 
-    // Never trust the amount — activate only from metadata we wrote ourselves.
-    if (!organizationId || !isZaTier(tier)) {
+    let metadata = payload.metadata ?? {};
+    const checkoutId = metadata.checkoutId;
+    // Some notifications only carry the checkout ID. Read the Checkout API's
+    // metadata and verify it belongs to this successful payment before use.
+    if (
+      metadata.paymentLedgerVersion !== PAYMENT_LEDGER_VERSION &&
+      typeof checkoutId === 'string' &&
+      checkoutId
+    ) {
+      try {
+        const checkout = await this.fetchCheckout(checkoutId);
+        if (!checkout || checkout.paymentId !== paymentId) return { ok: false };
+        metadata = checkout.metadata ?? {};
+      } catch (error) {
+        this.logger.error(
+          'Failed to load Yoco Checkout for payment notification',
+          error
+        );
+        return { ok: false };
+      }
+    }
+
+    const { organizationId, tier, period } = metadata;
+    if (typeof organizationId !== 'string' || !organizationId || !isZaTier(tier)) {
       return { ok: true };
     }
     if (period !== 'MONTHLY' && period !== 'YEARLY') {
       return { ok: true };
     }
 
-    await this.activate(
+    const ok = await this.activate(
       organizationId,
-      String(payload.id ?? metadata.checkoutId ?? ''),
+      paymentId,
       tier,
-      period
+      period,
+      metadata.paymentLedgerVersion === PAYMENT_LEDGER_VERSION,
+      typeof checkoutId === 'string' ? checkoutId : undefined
     );
-
-    return { ok: true };
+    return { ok };
   }
 
   // --- checkout ---------------------------------------------------------
@@ -192,10 +233,7 @@ export class YocoProvider extends PaymentProviderAbstract {
       throw new HttpException(`Unknown plan ${tier}`, 400);
     }
 
-    const gross =
-      body.period === 'YEARLY'
-        ? pricingZa[tier].year
-        : pricingZa[tier].month;
+    const gross = zaPriceFor(tier, body.period);
 
     const response = await fetch(YOCO_CHECKOUT_URL, {
       method: 'POST',
@@ -214,6 +252,7 @@ export class YocoProvider extends PaymentProviderAbstract {
           userId,
           tier,
           period: body.period,
+          paymentLedgerVersion: PAYMENT_LEDGER_VERSION,
           uniqueId,
         },
       }),
@@ -238,22 +277,9 @@ export class YocoProvider extends PaymentProviderAbstract {
     subscriptionId: string
   ): Promise<number> {
     // Numeric statuses are the contract the frontend's CheckPayment flow
-    // expects: 0 = still pending, 1 = failed, 2 = paid and provisioned.
-    const secret = process.env.YOCO_SECRET_KEY;
-    if (!secret) {
-      return 0;
-    }
-
-    const response = await fetch(
-      `${YOCO_CHECKOUT_URL}/${encodeURIComponent(subscriptionId)}`,
-      { headers: { Authorization: `Bearer ${secret}` } }
-    );
-
-    if (!response.ok) {
-      return 0;
-    }
-
-    const checkout = await response.json();
+    // expects: 0 = pending or not provisioned, 1 = failed, 2 = payment applied.
+    const checkout = await this.fetchCheckout(subscriptionId);
+    if (!checkout) return 0;
     const status = String(checkout.status ?? '').toLowerCase();
     if (FAILED_STATUSES.has(status)) {
       return 1;
@@ -273,23 +299,34 @@ export class YocoProvider extends PaymentProviderAbstract {
       return 0;
     }
 
-    await this.activate(
+    // The webhook payload ID and Checkout API paymentId identify the same
+    // payment; the Checkout API id identifies the session, not the payment.
+    if (typeof checkout.paymentId !== 'string' || !checkout.paymentId.trim()) {
+      return 0;
+    }
+    const applied = await this.activate(
       organizationId,
-      String(checkout.id ?? subscriptionId),
+      checkout.paymentId,
       metadata.tier,
-      metadata.period
+      metadata.period,
+      metadata.paymentLedgerVersion === PAYMENT_LEDGER_VERSION,
+      checkout.id ?? subscriptionId,
+      checkout.id ?? subscriptionId
     );
 
-    return 2;
+    return applied ? 2 : 0;
   }
 
   // --- lifecycle --------------------------------------------------------
 
   // There is no stored card to cancel upstream. Ending a plan means letting the
   // paid period run out, which the expiry sweeper does from `cancelAt`.
-  override async setToCancel(organizationId: string, cancel?: boolean) {
+  override async setToCancel(
+    organizationId: string,
+    cancel?: boolean
+  ): Promise<PaymentCancellation> {
     const renewsAt = await this.getRenewalDate(organizationId);
-    return { cancelAt: renewsAt.renewsAt };
+    return { cancelAt: renewsAt.renewsAt, unchanged: true };
   }
 
   override async cancelAllSubscriptions(organizationId: string) {
@@ -333,37 +370,40 @@ export class YocoProvider extends PaymentProviderAbstract {
 
   // --- internals --------------------------------------------------------
 
-  // Grant (or extend) a paid period. Renewing early stacks onto the current
-  // period instead of throwing away the remaining days.
-  private async activate(
+  private async fetchCheckout(checkoutId: string) {
+    const secret = process.env.YOCO_SECRET_KEY;
+    if (!secret) return null;
+
+    const response = await fetch(
+      `${YOCO_CHECKOUT_URL}/${encodeURIComponent(checkoutId)}`,
+      {
+        headers: { Authorization: `Bearer ${secret}` },
+        signal: AbortSignal.timeout(8000),
+      }
+    );
+    return response.ok ? response.json() : null;
+  }
+
+  private activate(
     organizationId: string,
-    identifier: string,
+    paymentId: string,
     tier: ZaTier,
-    period: 'MONTHLY' | 'YEARLY'
+    period: 'MONTHLY' | 'YEARLY',
+    allowNewPeriod: boolean,
+    checkoutId?: string,
+    identifier = paymentId
   ) {
-    const current =
-      await this._subscriptionService.getSubscriptionByOrganizationId(
-        organizationId
-      );
-
-    const now = dayjs();
-    const from =
-      current?.cancelAt && dayjs(current.cancelAt).isAfter(now)
-        ? dayjs(current.cancelAt)
-        : now;
-
-    const periodEnd = from.add(1, period === 'YEARLY' ? 'year' : 'month');
-
-    await this._subscriptionService.createOrUpdateSubscriptionByOrg(
-      false,
+    return this._subscriptionService.applyPaidPeriod({
       organizationId,
-      YOCO_PROVIDER,
+      provider: YOCO_PROVIDER,
+      paymentId,
+      checkoutId,
       identifier,
-      channelsFor(tier),
+      allowNewPeriod,
+      totalChannels: channelsFor(tier),
       tier,
       period,
-      periodEnd.unix()
-    );
+    });
   }
 
   private header(

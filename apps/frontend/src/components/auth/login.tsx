@@ -77,7 +77,13 @@ export function Login() {
       }
       window.location.href = '/launches';
     } catch (e: any) {
-      setDevError(e?.message || 'Could not open the demo dashboard');
+      // A stopped API shows up as a network TypeError. Name the service that
+      // is down instead of leaving the browser's "Failed to fetch" on screen.
+      setDevError(
+        e instanceof TypeError
+          ? `Can't reach the API at ${backendUrl}. Start the backend and try again.`
+          : e?.message || 'Could not open the demo dashboard'
+      );
       setDevLoading(false);
     }
   };

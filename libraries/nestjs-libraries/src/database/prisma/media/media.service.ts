@@ -4,6 +4,7 @@ import { MediaRepository } from '@postitza/nestjs-libraries/database/prisma/medi
 import { OpenaiService } from '@postitza/nestjs-libraries/openai/openai.service';
 import { generationError } from '@postitza/nestjs-libraries/openai/generation.error';
 import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
+import { creditsFor } from '@postitza/nestjs-libraries/services/payment/pricing.za';
 import { Organization } from '@prisma/client';
 import { SaveMediaInformationDto } from '@postitza/nestjs-libraries/dtos/media/save.media.information.dto';
 import { VideoManager } from '@postitza/nestjs-libraries/videos/video.manager';
@@ -118,7 +119,9 @@ export class MediaService {
             console.log('Prompt:', prompt);
           }
           return this._openAi.generateImage(prompt);
-        }
+        },
+        // Flash render is 2 credits; expanding the prompt is one more call.
+        generatePromptFirst ? creditsFor('ai_image_expanded') : creditsFor('ai_image')
       );
 
       return generating;
@@ -521,12 +524,9 @@ export class MediaService {
   }
 
   private async validateVideoRequest(org: Organization, body: VideoDto) {
-    const totalCredits = await this._subscriptionService.checkCredits(
-      org,
-      'ai_videos'
-    );
+    const totalCredits = await this._subscriptionService.checkCredits(org);
 
-    if (totalCredits.credits <= 0) {
+    if (totalCredits.credits < creditsFor('ai_video')) {
       throw new SubscriptionException({
         action: AuthorizationActions.Create,
         section: Sections.VIDEOS_PER_MONTH,
@@ -564,7 +564,8 @@ export class MediaService {
 
           const file = await this.storage.uploadSimple(loadedData);
           return this.saveFile(org.id, file.split('/').pop(), file);
-        }
+        },
+        creditsFor('ai_video')
       );
     } catch (err) {
       throw generationError(err);

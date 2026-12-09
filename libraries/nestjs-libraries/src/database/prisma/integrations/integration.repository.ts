@@ -674,8 +674,8 @@ export class IntegrationRepository {
   // Without the tokens: nothing that lists the channels uses them, and a list
   // that never decrypts can never fail on a token (it is also read while a
   // payment webhook changes a subscription)
-  getIntegrationsList(org: string) {
-    return this._integration.model.integration.findMany({
+  getIntegrationsList(org: string, tx?: Prisma.TransactionClient) {
+    return (tx ?? this._integration.model).integration.findMany({
       where: {
         organizationId: org,
         deletedAt: null,
@@ -950,8 +950,9 @@ export class IntegrationRepository {
     });
   }
 
-  async disableIntegrations(org: string, totalChannels: number) {
-    const getChannels = await this._integration.model.integration.findMany({
+  async disableIntegrations(org: string, totalChannels: number, tx?: Prisma.TransactionClient) {
+    const integration = (tx ?? this._integration.model).integration;
+    const getChannels = await integration.findMany({
       where: {
         organizationId: org,
         disabled: false,
@@ -964,19 +965,20 @@ export class IntegrationRepository {
     });
 
     for (const channel of getChannels) {
-      await this._integration.model.integration.update({
+      await integration.update({
         where: {
           id: channel.id,
         },
         data: {
           disabled: true,
         },
+        select: { id: true },
       });
     }
   }
 
-  enableAllIntegrations(org: string) {
-    return this._integration.model.integration.updateMany({
+  enableAllIntegrations(org: string, tx?: Prisma.TransactionClient) {
+    return (tx ?? this._integration.model).integration.updateMany({
       where: {
         organizationId: org,
         disabled: true,

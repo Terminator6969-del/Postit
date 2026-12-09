@@ -4,6 +4,7 @@
 // we use the static copy shipped in data.ts (the same fallback upstream uses).
 import Header from '@postitza/frontend/components/marketing/Header';
 import Hero from '@postitza/frontend/components/marketing/Hero';
+import Pricing from '@postitza/frontend/components/marketing/Pricing';
 import FaqSection from '@postitza/frontend/components/marketing/Faq';
 import Footer from '@postitza/frontend/components/marketing/Footer';
 import {
@@ -33,6 +34,7 @@ export default function MarketingPage() {
           <AgenticGrid />
           <Features />
           <Channels />
+          <Pricing />
           <CtaBanner />
           <WallOfLove />
           <FaqSection faqs={FAQS} />
