@@ -11,9 +11,9 @@ export const metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <main className="prose prose-invert max-w-[720px] mx-auto py-[40px] px-[20px] text-white">
+    <main className="max-w-[720px] mx-auto py-[40px] px-[20px] text-white [&_h1]:text-[32px] [&_h1]:font-bold [&_h1]:mb-[10px] [&_h2]:text-[20px] [&_h2]:font-semibold [&_h2]:mt-[28px] [&_h2]:mb-[8px] [&_p]:text-[15px] [&_p]:leading-[26px] [&_p]:text-white/80 [&_p]:mb-[12px] [&_ul]:list-disc [&_ul]:pl-[22px] [&_ul]:mb-[14px] [&_li]:text-[15px] [&_li]:leading-[26px] [&_li]:text-white/80 [&_li]:mb-[6px] [&_strong]:text-white [&_a]:underline">
       <h1>Privacy Policy</h1>
-      <p className="text-sm opacity-70">Last updated: 18 November 2026</p>
+      <p className="text-sm opacity-70">Last updated: 11 December 2026</p>
 
       <p>
         PostitZA is operated from South Africa by [LEGAL ENTITY NAME]. We
@@ -44,17 +44,61 @@ export default function PrivacyPage() {
 
       <h2>Storage and security</h2>
       <p>
-        Data is stored on infrastructure serving the service. Social tokens
-        are sensitive credentials; they must be encrypted at rest before the
-        service accepts paying customers. Access is limited to what is needed
-        to operate the service.
+        Social-platform access tokens are encrypted at rest. Access to personal
+        information is limited to what is needed to operate the service, and we
+        keep audit logs of administrative actions.
       </p>
 
-      <h2>Retention and deletion</h2>
+      <h2>Who else processes your information</h2>
       <p>
-        We keep account data while your account is active. You can request
-        deletion from your account settings; deletion removes your content and
-        connected-account records, subject to records we must retain by law.
+        We use a small number of service providers, each of which processes
+        personal information only on our instructions:
+      </p>
+      <ul>
+        <li>
+          <strong>Yoco</strong> — card payments and payment status. We never see
+          or store full card numbers.
+        </li>
+        <li>
+          <strong>Vercel</strong> — hosting of the application and the AI gateway
+          used for caption and image generation.
+        </li>
+        <li>
+          <strong>Meta, OpenAI and Black Forest Labs</strong> — model providers
+          behind the AI features, used only when you request an AI action.
+        </li>
+        <li>
+          <strong>Resend</strong> — delivery of transactional email (activation,
+          password reset, reminders).
+        </li>
+        <li>
+          <strong>Cloudflare</strong> — file storage and content delivery, when
+          object storage is enabled.
+        </li>
+      </ul>
+      <p>
+        Some of these providers process information outside South Africa. Where
+        that happens we rely on the provider&rsquo;s contractual safeguards and
+        keep the list above current, as POPIA requires for cross-border
+        transfers.
+      </p>
+
+      <h2 id="deletion">Deleting your data</h2>
+      <p>
+        You can delete your account from the account settings at any time. That
+        removes your profile, your scheduled content and your connected-account
+        records, and it disconnects every platform we publish to. If you cannot
+        sign in, email our Information Officer at [INFORMATION OFFICER EMAIL]
+        and we will delete the account for you within 30 days. We keep only what
+        tax and accounting law requires us to keep, and we tell you what that is
+        when you ask.
+      </p>
+
+      <h2>Retention</h2>
+      <p>
+        We keep account data while your account is active. After deletion we
+        retain only the invoices and payment records that tax law requires, for
+        the period it requires.
       </p>
 
       <h2>Your rights</h2>

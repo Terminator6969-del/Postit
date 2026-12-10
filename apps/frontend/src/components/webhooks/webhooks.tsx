@@ -17,6 +17,66 @@ import { useToaster } from '@postitza/react/toaster/toaster';
 import clsx from 'clsx';
 import { deleteDialog } from '@postitza/react/helpers/delete.dialog';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
+import {
+  useWebhookDeliveries,
+  WebhookDelivery,
+} from '@postitza/frontend/components/webhooks/use.webhook.deliveries';
+
+
+const Deliveries: FC<{ id: string }> = ({ id }) => {
+  const t = useT();
+  const { data, isLoading } = useWebhookDeliveries(id);
+
+  if (isLoading) {
+    return <div className="text-customColor18">{t('loading', 'Loading...')}</div>;
+  }
+
+  if (!data?.length) {
+    return (
+      <div className="text-customColor18">
+        {t(
+          'no_deliveries_yet',
+          'Nothing sent yet. Use “Send test” to check the endpoint.'
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-[10px] max-h-[400px] overflow-auto">
+      {data.map((delivery: WebhookDelivery) => (
+        <div
+          key={delivery.id}
+          className="bg-sixth border-fifth border rounded-[4px] p-[12px] flex flex-col gap-[4px]"
+        >
+          <div className="flex items-center justify-between gap-[10px]">
+            <div className="flex items-center gap-[8px]">
+              <span
+                className={clsx(
+                  'w-[8px] h-[8px] rounded-full',
+                  delivery.ok ? 'bg-[#2f9e44]' : 'bg-[#e03131]'
+                )}
+              />
+              <span>{delivery.event}</span>
+              <span className="text-customColor18">
+                {delivery.statusCode ?? '—'}
+              </span>
+            </div>
+            <span className="text-customColor18">
+              {new Date(delivery.createdAt).toLocaleString()}
+              {delivery.durationMs != null ? ` · ${delivery.durationMs}ms` : ''}
+            </span>
+          </div>
+          {delivery.error && (
+            <div className="text-[13px] text-customColor18 break-words">
+              {delivery.error}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};
 
 export const Webhooks: FC = () => {
   const fetch = useFetch();
@@ -58,6 +118,16 @@ export const Webhooks: FC = () => {
     },
     []
   );
+  const openDeliveries = useCallback(
+    (webhook: any) => () => {
+      modal.openModal({
+        title: t('webhook_deliveries', 'Recent deliveries'),
+        withCloseButton: true,
+        children: <Deliveries id={webhook.id} />,
+      });
+    },
+    [t]
+  );
 
   return (
     <div className="flex flex-col">
@@ -90,7 +160,10 @@ export const Webhooks: FC = () => {
                     </div>
                   </div>
                   <div className="flex flex-col justify-center">
-                    <div>
+                    <div className="flex gap-[8px]">
+                      <Button onClick={openDeliveries(p)}>
+                        {t('deliveries', 'Deliveries')}
+                      </Button>
                       <Button onClick={deleteHook(p)}>
                         {t('delete', 'Delete')}
                       </Button>

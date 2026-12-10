@@ -1,0 +1,135 @@
+# Getting a channel approved (start with Meta)
+
+No channel can connect until a platform approves your app. Meta is the longest
+queue and unlocks Instagram + Facebook, so it goes first. This file is the
+submission kit: exactly what to click, what to paste, and what reviewers check.
+
+Plan on **2–6 weeks** for Meta. Start it before the domain, before Yoco, before
+anything else.
+
+## 0. What you need before you begin
+
+- A Facebook account you control (use a business account, not a personal
+  throwaway — reviewers dislike new accounts).
+- The domain live over HTTPS with the app reachable (Meta checks that the URLs
+  resolve). A `coming soon` page is not enough for review, but it is enough to
+  create the app.
+- A privacy policy URL and a data-deletion URL on that domain.
+
+## 1. Create the app
+
+1. developers.facebook.com → **My Apps** → **Create App**.
+2. Use case: **Other** → type **Business**.
+3. Name: `PostitZA`. Contact email: yours. Business portfolio: create one if you
+   have none.
+4. App settings → Basic:
+   - **App Domains**: `postitza.co.za`
+   - **Privacy Policy URL**: `https://postitza.co.za/privacy`
+   - **Terms of Service URL**: `https://postitza.co.za/terms`
+   - **Data Deletion Instructions URL**: `https://postitza.co.za/privacy#deletion`
+   - **Category**: Business and pages
+
+## 2. Add the products
+
+- **Facebook Login for Business** (Settings → Valid OAuth Redirect URIs)
+- **Instagram** (Basic Display is NOT enough — you need Instagram Graph API
+  through Facebook Login)
+
+## 3. Redirect URIs to whitelist
+
+Exact paths, matching what the code sends:
+
+```
+https://postitza.co.za/integrations/social/facebook
+https://postitza.co.za/integrations/social/instagram
+```
+
+If you later add Threads or LinkedIn the pattern is the same:
+`https://<domain>/integrations/social/<provider>`. The full set of providers
+this build supports: facebook, instagram, tiktok, tiktok-business, youtube,
+linkedin, linkedin-page, pinterest, threads, mastodon, bluesky, and the rest in
+`libraries/nestjs-libraries/src/integrations/social/`.
+
+## 4. Permissions to request, with the justification text
+
+Reviewers reject vague justifications. Use these, adjusted to your wording but
+keeping the specificity:
+
+| Permission | Justification to paste |
+|---|---|
+| `pages_show_list` | “PostitZA lists the Facebook Pages a customer administers so they can choose which Page to schedule posts to.” |
+| `pages_manage_posts` | “PostitZA publishes the posts a customer schedules to their own Facebook Page, at the time they chose.” |
+| `pages_read_engagement` | “PostitZA shows the customer the engagement (likes, comments) of the posts it published for them, in their analytics screen.” |
+| `instagram_basic` | “PostitZA shows the customer which Instagram Business accounts are linked to their Facebook Page so they can connect one.” |
+| `instagram_content_publish` | “PostitZA publishes the Instagram posts and reels the customer schedules to their own account.” |
+| `instagram_manage_insights` | “PostitZA displays reach and engagement for the customer's own posts in their analytics screen.” |
+| `business_management` (only if needed) | “PostitZA reads the customer's business portfolio to list Pages and Instagram accounts they administer.” |
+
+Ask for the minimum. Every extra permission is another thing to justify.
+
+## 5. The screencast (2–3 minutes, one take, no cuts)
+
+Reviewers reject submissions where the video does not show the actual
+permission being used. Record exactly this, in this order:
+
+1. **Show the URL bar** — `https://postitza.co.za` — so the app is tied to the domain.
+2. Register or sign in, land on the calendar.
+3. Click **Add channel** → **Facebook** → the Facebook consent screen appears:
+   pause 2 seconds so every permission is readable, then **Continue**.
+4. Choose a Page, come back to PostitZA, show the channel listed with its name
+   and avatar.
+5. **Create a post**: write text, attach an image, pick the Page, schedule it one
+   minute ahead.
+6. Show the calendar entry, then the published post: open Facebook in another
+   tab and show the post live on the Page.
+7. Repeat quickly for **Instagram** (`instagram_content_publish`) with a single
+   image post.
+8. Open **Analytics** and show engagement coming back for that post.
+9. End on **Settings → Webhooks** so the reviewer sees data leaving the platform
+   only where the customer asked.
+
+Keep the cursor visible, do not speed the video up, do not use a test user that
+looks like a fake account.
+
+## 6. Business verification
+
+Meta will ask for company documents: CIPC registration certificate, proof of
+address, and a matching bank statement. This is where the company registration
+you are waiting on becomes mandatory — submit it in the same week the app goes
+in, because verification can take as long as the review.
+
+## 7. Common rejection reasons
+
+| Reason | Fix |
+|---|---|
+| “We could not reproduce the use case” | The video must show the permission used end to end, not a slide deck |
+| “The app does not have a privacy policy covering this data” | The privacy page must name Facebook/Instagram data, retention, and deletion |
+| “Screencast does not show the app's URL” | Show the browser address bar in the first 5 seconds |
+| “Requested permissions not used in the video” | Drop the permission, or film it being used |
+| “Test user could not log in” | Provide working credentials in the review notes, and keep them alive for 30 days |
+
+## 8. After approval
+
+1. Copy the App ID and App Secret into `.env`:
+   ```
+   FACEBOOK_APP_ID=""
+   FACEBOOK_APP_SECRET=""
+   ```
+2. Restart the API.
+3. Connect the first real channel and publish one post.
+4. Only then enable billing for the public — a customer who cannot connect a
+   channel will refund.
+
+## Order of operations for the other platforms
+
+| Platform | When | Why |
+|---|---|---|
+| Meta (Facebook + Instagram) | now | longest review, biggest market |
+| TikTok | same week | review is quick but content-policy checks are strict |
+| YouTube (Google) | same week | OAuth verification takes weeks for upload scope |
+| LinkedIn | week 2 | needs a company page |
+| Pinterest | week 2 | simple, low volume |
+| Threads | after Meta | same app, extra product |
+
+Everything except Meta can start while Meta is in review — the OAuth apps do not
+depend on each other.
