@@ -85,10 +85,16 @@ docker compose -f deploy/docker-compose.prod.yaml logs -f caddy
 ## 6. Verify
 
 ```bash
+curl -fsS https://<domain>/api/health              # {"ok":true, checks…}
 curl -fsS https://<domain>/api/auth/can-register   # 200
 curl -fsS https://<domain>/pricing | grep R199     # the pricing page
 docker compose -f deploy/docker-compose.prod.yaml ps
 ```
+
+`/api/health` is the one to watch: it returns **503** the moment the database,
+Redis or Temporal stops answering, and names which one. Point an uptime monitor
+(BetterStack free tier, or `curl` from another box) at it — a scheduler that
+silently stops firing is worse than one that is down.
 
 Then in the browser: register an account, activate it from the email, sign in.
 

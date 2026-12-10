@@ -37,6 +37,7 @@ import { AutopostController } from '@postitza/backend/api/routes/autopost.contro
 import { SetsController } from '@postitza/backend/api/routes/sets.controller';
 import { ThirdPartyController } from '@postitza/backend/api/routes/third-party.controller';
 import { MonitorController } from '@postitza/backend/api/routes/monitor.controller';
+import { HealthController } from '@postitza/backend/api/routes/health.controller';
 import { NoAuthIntegrationsController } from '@postitza/backend/api/routes/no.auth.integrations.controller';
 import { EnterpriseController } from '@postitza/backend/api/routes/enterprise.controller';
 import { OAuthAppController } from '@postitza/backend/api/routes/oauth-app.controller';
@@ -92,6 +93,7 @@ const authenticatedController = [
         AuthController,
         PublicController,
         MonitorController,
+        HealthController,
         EnterpriseController,
         NoAuthIntegrationsController,
         OAuthController,
