@@ -234,6 +234,7 @@ const PlanCard: FC<{
   action: PlanAction;
   loading: boolean;
   disabled: boolean;
+  highlighted?: boolean;
   note?: React.ReactNode;
 }> = (props) => {
   const { name, price, yearly, current, action, loading, disabled, note } =
@@ -247,6 +248,8 @@ const PlanCard: FC<{
         'relative flex flex-col gap-[20px] rounded-[12px] border p-[24px] mobile:p-[20px]',
         current
           ? 'border-transparent bg-gradient-to-b from-seventh to-btnPrimary text-white shadow-lg shadow-purple-500/25'
+          : props.highlighted
+          ? 'border-newTableBorder bg-newBgColorInner shadow-previewShadow ring-2 ring-[#C9A9FF]'
           : 'border-newTableBorder bg-newBgColorInner shadow-previewShadow'
       )}
     >
@@ -435,6 +438,9 @@ export const MainBillingComponent: FC<{
   const track = useTrack();
   const t = useT();
   const queryParams = useSearchParams();
+  // Arriving from /pricing?plan=PRO: make the chosen card obvious instead of
+  // leaving the customer to find it again.
+  const requestedPlan = (queryParams.get('plan') || '').toUpperCase();
   const { data: capabilities } = useBillingCapabilities();
   const [finishTrial, setFinishTrial] = useState(
     !!queryParams.get('finishTrial')
@@ -915,6 +921,7 @@ export const MainBillingComponent: FC<{
               price={amount}
               yearly={yearly}
               current={currentPackage === name}
+              highlighted={requestedPlan === name && currentPackage !== name}
               action={{
                 ...action,
                 onClick: () => {

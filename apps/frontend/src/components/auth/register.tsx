@@ -11,6 +11,10 @@ import { classValidatorResolver } from '@hookform/resolvers/class-validator';
 import { CreateOrgUserDto } from '@postitza/nestjs-libraries/dtos/auth/create.org.user.dto';
 import { GithubProvider } from '@postitza/frontend/components/auth/providers/github.provider';
 import { useRouter, useSearchParams } from 'next/navigation';
+import {
+  destinationAfterAuth,
+  rememberPlan,
+} from '@postitza/frontend/components/auth/plan.intent';
 import { LoadingComponent } from '@postitza/frontend/components/layout/loading';
 import clsx from 'clsx';
 import { GoogleProvider } from '@postitza/frontend/components/auth/providers/google.provider';
@@ -126,6 +130,13 @@ export function RegisterAfter({
   const [devLoading, setDevLoading] = useState(false);
   const [devError, setDevError] = useState('');
 
+  // Self-contained: this component does not have the outer query hook, and the
+  // plan only has to survive until the redirect below.
+  const rememberChosenPlan = () => {
+    if (typeof window === 'undefined') return;
+    rememberPlan(new URLSearchParams(window.location.search).get('plan'));
+  };
+
   // Same local-dev shortcut as the sign-in screen: direct fetch, cookies from
   // the exposed headers, one navigation. Avoids the shared fetch helper's
   // reload/onboarding race.
@@ -145,7 +156,8 @@ export function RegisterAfter({
       const oneYear = 365 * 24 * 60 * 60;
       if (auth) document.cookie = `auth=${auth}; path=/; max-age=${oneYear}`;
       if (showorg) document.cookie = `showorg=${showorg}; path=/; max-age=${oneYear}`;
-      window.location.href = '/launches';
+      rememberChosenPlan();
+      window.location.href = destinationAfterAuth();
     } catch (e: any) {
       setDevError(e?.message || 'Could not open the demo dashboard');
       setDevLoading(false);
@@ -166,6 +178,7 @@ export function RegisterAfter({
         setLoading(false);
         if (response.status === 200) {
           fireEvents('register');
+          rememberChosenPlan();
           return track(TrackEnum.CompleteRegistration).then(() => {
             if (response.headers.get('activate') === 'true') {
               router.push('/auth/activate');

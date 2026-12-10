@@ -17,6 +17,12 @@ import { useVariables } from '@postitza/react/helpers/variable.context';
 import { FarcasterProvider } from '@postitza/frontend/components/auth/providers/farcaster.provider';
 import WalletProvider from '@postitza/frontend/components/auth/providers/wallet.provider';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
+import { useSearchParams } from 'next/navigation';
+import { useEffect } from 'react';
+import {
+  destinationAfterAuth,
+  rememberPlan,
+} from '@postitza/frontend/components/auth/plan.intent';
 type Inputs = {
   email: string;
   password: string;
@@ -49,6 +55,12 @@ export function Login() {
   const devBypass = process.env.NEXT_PUBLIC_DEV_AUTH_BYPASS === 'true';
   const [devLoading, setDevLoading] = useState(false);
   const [devError, setDevError] = useState('');
+  const searchParams = useSearchParams();
+
+  // Landing here from /pricing?plan=… keeps the choice for after sign-in.
+  useEffect(() => {
+    rememberPlan(searchParams.get('plan'));
+  }, [searchParams]);
 
   // Self-contained on purpose: the shared fetch helper reacts to the backend's
   // `reload` header by calling window.location.reload() itself, which raced
@@ -75,7 +87,7 @@ export function Login() {
       if (showorg) {
         document.cookie = `showorg=${showorg}; path=/; max-age=${oneYear}`;
       }
-      window.location.href = '/launches';
+      window.location.href = destinationAfterAuth();
     } catch (e: any) {
       // A stopped API shows up as a network TypeError. Name the service that
       // is down instead of leaving the browser's "Failed to fetch" on screen.
@@ -195,7 +207,7 @@ export function Login() {
                       loading={devLoading}
                       onClick={enterDemo}
                     >
-                      Skip sign in — open demo dashboard
+                      Skip sign in â€” open demo dashboard
                     </Button>
                     {devError && (
                       <p className="text-red-400 text-xs break-words">

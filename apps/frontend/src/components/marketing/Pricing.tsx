@@ -140,7 +140,7 @@ function PlanCard({
       </ul>
 
       <a
-        href="/auth"
+        href={`/auth?plan=${tier}&period=${period}`}
         className={[
           // mt-auto keeps every card's button on the same line, whatever the
           // bullet count above it.
