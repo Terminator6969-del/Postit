@@ -41,12 +41,15 @@ import { makeId } from '@postitza/nestjs-libraries/services/make.is';
 import { ExistingDataContextProvider } from '@postitza/frontend/components/launches/helpers/use.existing.data';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
 import { hasExtension } from '@postitza/helpers/utils/has.extension';
+import { useUser } from '@postitza/frontend/components/layout/user.context';
 
 export const AgentChat: FC = () => {
   const { backendUrl } = useVariables();
   const params = useParams<{ id: string }>();
   const { properties } = useContext(PropertiesContext);
   const t = useT();
+  const user = useUser();
+  const name = user?.name?.trim();
 
   return (
     <CopilotKit
@@ -55,6 +58,7 @@ export const AgentChat: FC = () => {
       runtimeUrl={backendUrl + '/copilot/agent'}
       useSingleEndpoint={true}
       showDevConsole={false}
+      enableInspector={false}
       agent="postitza"
       properties={{
         integrations: properties,
@@ -76,16 +80,16 @@ export const AgentChat: FC = () => {
             className="w-full h-full"
             labels={{
               title: t('your_assistant', 'Your Assistant'),
-              initial: t('agent_welcome_message', `Hello, I am your PostitZA agent 🙌🏻.
-              
+              initial: t(
+                'agent_welcome_message',
+                `Hello${name ? ` ${name}` : ''}, I am your Postit agent 🙌🏻.
+
 I can schedule a post or multiple posts to multiple channels and generate pictures and videos.
 
 You can select the channels you want to use from the left menu.
 
-You can see your previous conversations from the right menu.
-
-You can also use me as an MCP Server, check Settings >> Agents / Dev
-`),
+You can see your previous conversations from the right menu.`
+              ),
             }}
             UserMessage={Message}
             Input={NewInput}

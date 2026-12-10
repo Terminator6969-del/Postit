@@ -12,6 +12,7 @@ import {
   Res,
 } from '@nestjs/common';
 import { PostsService } from '@postitza/nestjs-libraries/database/prisma/posts/posts.service';
+import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { GetOrgFromRequest } from '@postitza/nestjs-libraries/user/org.from.request';
 import { Organization, User } from '@prisma/client';
 import { GetPostsDto } from '@postitza/nestjs-libraries/dtos/posts/get.posts.dto';
@@ -42,7 +43,8 @@ export class PostsController {
   constructor(
     private _postsService: PostsService,
     private _agentGraphService: AgentGraphService,
-    private _shortLinkService: ShortLinkService
+    private _shortLinkService: ShortLinkService,
+    private _subscriptionService: SubscriptionService
   ) {}
 
   @Get('/:id/statistics')
@@ -266,11 +268,25 @@ export class PostsController {
     @Res({ passthrough: false }) res: Response
   ) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
+
+    // Charged up front: this run makes several model calls and can generate
+    // pictures. A 402 here stops the work before any provider spend.
+    const charge = await this._subscriptionService.chargeAction(
+      org,
+      'ai_text_variants'
+    );
+    let wrote = false;
+
     try {
       for await (const event of this._agentGraphService.start(org.id, body)) {
+        wrote = true;
         res.write(JSON.stringify(event) + '\n');
       }
     } catch (err) {
+      // Nothing reached the customer, so the run did not deliver: refund it.
+      if (!wrote) {
+        await this._subscriptionService.refundAction(org.id, charge);
+      }
       // The stream has already started, so we cannot surface a normal HTTP
       // error here. Emit a final error event on the open stream instead, so the
       // client can stop and show the message rather than hang on a truncated

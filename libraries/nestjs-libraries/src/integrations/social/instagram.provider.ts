@@ -362,6 +362,21 @@ export class InstagramProvider
       };
     }
 
+    // An expired or revoked token also reports code 190, but there is nothing
+    // for the user to "allow" — the only fix is reconnecting. Ask for a refresh
+    // instead of sending them back to the permissions screen for nothing.
+    if (
+      body.indexOf('Invalid OAuth access token') > -1 ||
+      body.indexOf('"error_subcode":463') > -1 ||
+      body.indexOf('"error_subcode":467') > -1
+    ) {
+      return {
+        type: 'refresh-token' as const,
+        value:
+          'Your Instagram connection expired, please reconnect this channel',
+      };
+    }
+
     if (body.indexOf('190,') > -1) {
       return {
         type: 'bad-body' as const,

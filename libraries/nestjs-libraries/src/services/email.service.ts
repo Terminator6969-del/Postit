@@ -5,6 +5,7 @@ import { ResendProvider } from '@postitza/nestjs-libraries/emails/resend.provide
 import { EmptyProvider } from '@postitza/nestjs-libraries/emails/empty.provider';
 import { NodeMailerProvider } from '@postitza/nestjs-libraries/emails/node.mailer.provider';
 import { SesProvider } from '@postitza/nestjs-libraries/emails/ses.provider';
+import { ConsoleProvider } from '@postitza/nestjs-libraries/emails/console.provider';
 import { TemporalService } from 'nestjs-temporal-core';
 import { timer } from '@postitza/helpers/utils/timer';
 import { randomUUID } from 'crypto';
@@ -34,6 +35,8 @@ export class EmailService {
         return new NodeMailerProvider();
       case 'ses':
         return new SesProvider();
+      case 'console':
+        return new ConsoleProvider();
       default:
         return new EmptyProvider();
     }

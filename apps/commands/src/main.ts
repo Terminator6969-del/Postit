@@ -11,6 +11,9 @@ async function bootstrap() {
   try {
     await app.select(CommandModule).get(CommandService).exec();
     await app.close();
+    // The Temporal client and Prisma keep the event loop alive, so a cron task
+    // would otherwise run forever and the next schedule would overlap it.
+    process.exit(0);
   } catch (error) {
     console.error(error);
     await app.close();

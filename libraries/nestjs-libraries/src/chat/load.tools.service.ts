@@ -1,7 +1,12 @@
 // Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Injectable } from '@nestjs/common';
 import { Agent } from '@mastra/core/agent';
-import { openai } from '@ai-sdk/openai';
+import { createOpenAI, openai } from '@ai-sdk/openai';
+import {
+  aiApiKey,
+  aiBaseUrl,
+  modelFor,
+} from '@postitza/nestjs-libraries/openai/ai.config';
 import { Memory } from '@mastra/memory';
 import { pStore } from '@postitza/nestjs-libraries/chat/mastra.store';
 import { array, object, string } from 'zod';
@@ -13,6 +18,16 @@ import dayjs from 'dayjs';
 export const AgentState = object({
   proverbs: array(string()).default([]),
 });
+
+// Mastra reaches the model through the AI SDK, so a custom gateway needs its
+// own provider instance; otherwise the default OpenAI endpoint is used.
+const agentModel = () => {
+  const model = modelFor('agent');
+  const baseURL = aiBaseUrl();
+  return baseURL
+    ? createOpenAI({ apiKey: aiApiKey(), baseURL })(model)
+    : openai(model);
+};
 
 const renderArray = (list: string[], show: boolean) => {
   if (!show) return '';
@@ -118,7 +133,7 @@ export class LoadToolsService {
       )}
 `;
       },
-      model: openai('gpt-5.2'),
+      model: agentModel(),
       tools,
       memory: new Memory({
         storage: pStore,

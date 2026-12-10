@@ -62,6 +62,29 @@ CLOUDFLARE_BUCKET_URL, CLOUDFLARE_REGION
 `NODE_ENV=production` must be set in the container. The backend refuses to
 start with the dev bypass if it is.
 
+## AI models
+
+Every call picks a model by role, so a deployment can mix providers without a
+code change (see [.env.example](<.env.example>) for the full list):
+
+| Role | Env var | Used for | Ships as |
+|---|---|---|---|
+| `fast` | `AI_MODEL_FAST` | autocomplete, hashtags, alt text | `muse-ember-1.1` |
+| `draft` | `AI_MODEL_DRAFT` | post drafts, threads, rewrites | `muse-ember-1.1` |
+| `agent` | `AI_MODEL_AGENT` | Mastra assistant and `/copilot/agent` | `muse-ember-1.1` |
+| `clips` | `AI_MODEL_CLIPS` | picking clipping moments | `muse-ember-1.1` |
+| `image` | `AI_MODEL_IMAGE` | post images | `MAI-Image-2.7-Flash` (backup `FLUX 3.1 Image (Fast)`) |
+
+The backup is `gpt-6.1-terra` at `high` effort: a provider hiccup costs speed,
+not quality. `AI_REASONING_<ROLE>` sends a provider-specific `reasoning_effort`
+only when it is set (keep `fast` at `low`, or unset, so typing stays instant),
+and `AI_MODEL_<ROLE>_FALLBACK` (or `AI_MODEL_FALLBACK`) is retried once when
+the primary returns 429/5xx — never on a 4xx, so a schema rejection is not
+billed twice. Set `AI_BASE_URL` + `AI_API_KEY` to route through an
+OpenAI-compatible gateway. Removing `AI_API_KEY`/`OPENAI_API_KEY` leaves the
+assistant answering 503 and every text endpoint refusing, rather than failing
+mid-stream.
+
 The backend also **exits before it listens** when a POPIA-critical secret is
 missing or malformed. With `NODE_ENV=production`:
 
@@ -161,6 +184,25 @@ With Yoco one-time payments, plans **never expire** unless the sweeper runs:
 
 Verify the compiled path against `apps/commands/package.json` before relying on
 it — the checklist flags this as easy to get wrong.
+
+## Backups
+
+A dump you have never restored is not a backup. [The script](<scripts/backup-postgres.sh>)
+writes a custom-format dump, re-reads it with `pg_restore --list` to prove it is
+usable, prunes local copies older than `RETENTION_DAYS`, and optionally mirrors
+it to R2 through `rclone`.
+
+```
+30 2 * * * cd /srv/postitza && DATABASE_URL=... BACKUP_DIR=/srv/backups R2_REMOTE=r2:postitza ./scripts/backup-postgres.sh >> /var/log/postitza-backup.log 2>&1
+```
+
+Run a real restore at least once before launch:
+
+```
+createdb postitza_restore
+pg_restore --dbname postitza_restore --clean --if-exists /srv/backups/postitza-<stamp>.dump
+psql postitza_restore -c 'select count(*) from "Subscription";'
+```
 
 ## Known gaps at time of writing
 

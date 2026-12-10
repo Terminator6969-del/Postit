@@ -92,7 +92,10 @@ describe('ZA billing catalogue', () => {
     // One credit is about R0.09 of provider cost, so these are the rounded
     // "cost per action" prices the billing UI and the meters both use.
     expect(creditsFor('ai_text')).toBe(1);
-    expect(creditsFor('ai_image')).toBe(2);
+    // MAI Flash is R0.19 a render and the FLUX backup R0.28, so an image is
+    // three credits; expanding the prompt is one more call.
+    expect(creditsFor('ai_image')).toBe(3);
+    expect(creditsFor('ai_image_expanded')).toBe(4);
     expect(creditsFor('clipping_minute')).toBe(1);
     expect(creditsFor('agent_message')).toBe(2);
     // Sending a post to another channel is free: it is not in the schedule.

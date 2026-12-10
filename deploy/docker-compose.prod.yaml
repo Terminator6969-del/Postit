@@ -1,0 +1,122 @@
+# Production stack for a single VPS.
+#
+#   cp .env.example .env      # then fill it in
+#   node deploy/preflight.mjs # must pass
+#   docker compose -f deploy/docker-compose.prod.yaml up -d --build
+#
+# Caddy terminates TLS for $DOMAIN and forwards to the app container.
+name: postitza
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postitza}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-postitza}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-postitza}']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Temporal keeps its own database so the application schema stays ours.
+  temporal-postgres:
+    image: postgres:17-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: ${TEMPORAL_DB_PASSWORD:?set TEMPORAL_DB_PASSWORD in .env}
+      POSTGRES_DB: temporal
+    volumes:
+      - temporaldata:/var/lib/postgresql/data
+
+  temporal:
+    image: temporalio/auto-setup:1.26.2
+    restart: always
+    depends_on:
+      - temporal-postgres
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_USER: temporal
+      POSTGRES_PWD: ${TEMPORAL_DB_PASSWORD}
+      POSTGRES_SEEDS: temporal-postgres
+      DYNAMIC_CONFIG_FILE_PATH: config/dynamicconfig/development-sql.yaml
+
+  temporal-ui:
+    image: temporalio/ui:2.34.0
+    restart: always
+    depends_on:
+      - temporal
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_CORS_ORIGINS: https://${DOMAIN}
+
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      temporal:
+        condition: service_started
+    env_file:
+      - ../.env
+    environment:
+      # These win over .env: inside the network the hostnames are service names.
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postitza}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-postitza}
+      REDIS_URL: redis://redis:6379
+      TEMPORAL_ADDRESS: temporal:7233
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      # The browser talks to Caddy, which routes /api to this container.
+      FRONTEND_URL: https://${DOMAIN}
+      MAIN_URL: https://${DOMAIN}
+      NEXT_PUBLIC_BACKEND_URL: https://${DOMAIN}/api
+      UPLOAD_DIRECTORY: /uploads
+      NEXT_PUBLIC_UPLOAD_DIRECTORY: /uploads
+    volumes:
+      - uploads:/uploads
+
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    depends_on:
+      - app
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+
+volumes:
+  pgdata:
+  redisdata:
+  temporaldata:
+  uploads:
+  caddydata:
+  caddyconfig:

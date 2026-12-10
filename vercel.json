@@ -3,7 +3,7 @@
   "framework": "nextjs",
   "rootDirectory": "apps/frontend",
   "buildCommand": "pnpm run build",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- apps/frontend",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- apps/frontend libraries package.json pnpm-lock.yaml",
   "regions": ["fra1"],
   "headers": [
     {

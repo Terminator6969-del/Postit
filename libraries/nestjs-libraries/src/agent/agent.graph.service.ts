@@ -18,6 +18,11 @@ import { UploadFactory } from '@postitza/nestjs-libraries/upload/upload.factory'
 import { GeneratorDto } from '@postitza/nestjs-libraries/dtos/generator/generator.dto';
 import { generationError } from '@postitza/nestjs-libraries/openai/generation.error';
 import { OpenaiService } from '@postitza/nestjs-libraries/openai/openai.service';
+import {
+  aiApiKey,
+  aiBaseUrl,
+  modelFor,
+} from '@postitza/nestjs-libraries/openai/ai.config';
 
 const tools = !process.env.TAVILY_API_KEY
   ? []
@@ -25,8 +30,9 @@ const tools = !process.env.TAVILY_API_KEY
 const toolNode = new ToolNode(tools);
 
 const model = new ChatOpenAI({
-  apiKey: process.env.OPENAI_API_KEY || 'sk-proj-',
-  model: 'gpt-4.1',
+  apiKey: aiApiKey(),
+  ...(aiBaseUrl() ? { configuration: { baseURL: aiBaseUrl() } } : {}),
+  model: modelFor('agent'),
   temperature: 0.7,
 });
 

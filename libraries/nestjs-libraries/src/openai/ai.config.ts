@@ -1,0 +1,152 @@
+// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+import OpenAI from 'openai';
+
+// Every AI call in the app picks a model by role, never a literal model name.
+// That is what lets a deployment swap providers (OpenAI, Meta, OpenRouter,
+// Vertex) without touching call sites, and gives each role its own reasoning
+// effort and fallback.
+export type AiRole =
+  | 'fast' // autocomplete, hashtags, alt text, short extractions
+  | 'draft' // post drafts, threads, rewrites
+  | 'agent' // tool-using assistant: planning and scheduling
+  | 'clips' // picking clipping moments
+  | 'insert' // the insert/agent graph variants
+  | 'image';
+
+const ENV_KEY: Record<AiRole, string> = {
+  fast: 'AI_MODEL_FAST',
+  draft: 'AI_MODEL_DRAFT',
+  agent: 'AI_MODEL_AGENT',
+  clips: 'AI_MODEL_CLIPS',
+  insert: 'AI_MODEL_INSERT',
+  image: 'AI_MODEL_IMAGE',
+};
+
+// Muse Ember 1.1 is the standard text model: $0.07/M input, $0.002/M cached
+// input and $0.35/M output make a post cost well under a cent, and at
+// medium/high reasoning it still answers in a few seconds. Terra at high effort
+// is the backup for text, so a provider hiccup degrades speed, not quality.
+// Images are a separate market: MAI-Image-2.7-Flash at $10.24 per 1k renders is
+// the standard, FLUX 3.1 Fast at $15 per 1k the backup.
+const DEFAULT_MODEL: Record<AiRole, string> = {
+  fast: 'muse-ember-1.1',
+  draft: 'muse-ember-1.1',
+  agent: 'muse-ember-1.1',
+  clips: 'muse-ember-1.1',
+  insert: 'muse-ember-1.1',
+  image: 'MAI-Image-2.7-Flash',
+};
+
+// A text fallback is useless for an image call, and vice versa, so each stays
+// in its own family unless a deployment overrides it explicitly.
+const DEFAULT_FALLBACK: Record<AiRole, string> = {
+  fast: 'gpt-6.1-terra',
+  draft: 'gpt-6.1-terra',
+  agent: 'gpt-6.1-terra',
+  clips: 'gpt-6.1-terra',
+  insert: 'gpt-6.1-terra',
+  image: 'FLUX 3.1 Image (Fast)',
+};
+
+export const modelFor = (role: AiRole): string =>
+  process.env[ENV_KEY[role]] || DEFAULT_MODEL[role];
+
+// Tried once when the primary is rate limited or down. AI_MODEL_FALLBACK is a
+// text-wide shortcut; images keep their own fallback rather than inheriting a
+// chat model.
+export const fallbackFor = (role: AiRole): string => {
+  const explicit = process.env[`${ENV_KEY[role]}_FALLBACK`];
+  if (explicit) return explicit;
+  if (role !== 'image' && process.env.AI_MODEL_FALLBACK) {
+    return process.env.AI_MODEL_FALLBACK;
+  }
+  return DEFAULT_FALLBACK[role];
+};
+
+// Providers that support it take `reasoning_effort`; the OpenAI API ignores it
+// for models that do not. Only sent when configured, so nothing changes by
+// default. Values are provider specific: low | medium | high | max.
+export const reasoningFor = (role: AiRole): string | undefined =>
+  process.env[`AI_REASONING_${role.toUpperCase()}`];
+
+// The backup runs hot: when it is needed, the priority is getting a good answer
+// rather than a fast one. Override with AI_REASONING_<ROLE>_FALLBACK = off.
+export const fallbackReasoningFor = (role: AiRole): string | undefined =>
+  process.env[`AI_REASONING_${role.toUpperCase()}_FALLBACK`] ??
+  process.env.AI_REASONING_FALLBACK ??
+  'high';
+
+export const aiApiKey = () =>
+  process.env.AI_API_KEY || process.env.OPENAI_API_KEY || 'sk-proj-';
+
+// Point this at a compatible gateway (OpenRouter, Cloudflare AI Gateway, a
+// self-hosted proxy) to reach models the OpenAI endpoint does not serve.
+export const aiBaseUrl = () => process.env.AI_BASE_URL || undefined;
+
+let client: OpenAI | undefined;
+
+export const aiClient = () => {
+  client ??= new OpenAI({
+    apiKey: aiApiKey(),
+    ...(aiBaseUrl() ? { baseURL: aiBaseUrl() } : {}),
+  });
+  return client;
+};
+
+// Retry on outages, not on bad requests: a 400 from a schema mismatch must not
+// be re-sent to a second provider and billed twice.
+const retryable = (error: any) => {
+  const status = error?.status ?? error?.response?.status;
+  return !status || status === 408 || status === 409 || status === 429 || status >= 500;
+};
+
+const withFallback = async <T>(
+  role: AiRole,
+  run: (model: string, reasoning?: string) => Promise<T>
+): Promise<T> => {
+  const primary = modelFor(role);
+  try {
+    return await run(primary, reasoningFor(role));
+  } catch (error) {
+    const fallback = fallbackFor(role);
+    if (!fallback || fallback === primary || !retryable(error)) {
+      throw error;
+    }
+    console.warn(
+      `AI model ${primary} failed for ${role}, retrying with ${fallback}`
+    );
+    return run(fallback, fallbackReasoningFor(role));
+  }
+};
+
+const reasoningParams = (reasoning?: string) =>
+  reasoning ? { reasoning_effort: reasoning } : {};
+
+// These return `any` on purpose: the concrete response type is inferred from
+// the request (parse() infers from response_format), and a generic wrapper
+// would erase that inference at every call site.
+export const aiChat = (role: AiRole, params: Record<string, any>): Promise<any> =>
+  withFallback(role, (model, reasoning) =>
+    aiClient().chat.completions.create({
+      ...params,
+      ...reasoningParams(reasoning),
+      model,
+    } as any)
+  );
+
+export const aiParse = (
+  role: AiRole,
+  params: Record<string, any>
+): Promise<any> =>
+  withFallback(role, (model, reasoning) =>
+    aiClient().chat.completions.parse({
+      ...params,
+      ...reasoningParams(reasoning),
+      model,
+    } as any)
+  );
+
+export const aiImage = (params: Record<string, any>): Promise<any> =>
+  withFallback('image', (model) =>
+    aiClient().images.generate({ ...params, model } as any)
+  );

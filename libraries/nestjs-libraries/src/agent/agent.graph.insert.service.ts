@@ -8,10 +8,16 @@ import { agentCategories } from '@postitza/nestjs-libraries/agent/agent.categori
 import { z } from 'zod';
 import { agentTopics } from '@postitza/nestjs-libraries/agent/agent.topics';
 import { PostsService } from '@postitza/nestjs-libraries/database/prisma/posts/posts.service';
+import {
+  aiApiKey,
+  aiBaseUrl,
+  modelFor,
+} from '@postitza/nestjs-libraries/openai/ai.config';
 
 const model = new ChatOpenAI({
-  apiKey: process.env.OPENAI_API_KEY || 'sk-proj-',
-  model: 'gpt-4o-2024-08-06',
+  apiKey: aiApiKey(),
+  ...(aiBaseUrl() ? { configuration: { baseURL: aiBaseUrl() } } : {}),
+  model: modelFor('insert'),
   temperature: 0,
 });
 

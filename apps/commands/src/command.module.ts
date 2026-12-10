@@ -8,9 +8,13 @@ import { AgentRun } from './tasks/agent.run';
 import { ExpireSubscriptions } from './tasks/expire.subscriptions';
 import { SubscriptionReminders } from './tasks/subscription.reminders';
 import { AgentModule } from '@postitza/nestjs-libraries/agent/agent.module';
+import { getTemporalModule } from '@postitza/nestjs-libraries/temporal/temporal.module';
 
 @Module({
-  imports: [ExternalCommandModule, DatabaseModule, AgentModule],
+  // The command tasks share the database services, and those depend on the
+  // Temporal client (notifications, email). Without it the container cannot
+  // resolve NotificationService and every cron task dies at boot.
+  imports: [ExternalCommandModule, DatabaseModule, AgentModule, getTemporalModule(false)],
   controllers: [],
   providers: [
     RefreshTokens,

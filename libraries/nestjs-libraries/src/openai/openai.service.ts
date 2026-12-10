@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import OpenAI from 'openai';
 import { shuffle } from 'lodash';
 import { zodResponseFormat } from 'openai/helpers/zod';
 import { z } from 'zod';
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || 'sk-proj-',
-});
+import {
+  aiChat,
+  aiImage,
+  aiParse,
+} from '@postitza/nestjs-libraries/openai/ai.config';
 
 const PicturePrompt = z.object({
   prompt: z.string(),
@@ -29,6 +29,18 @@ const ClipsPrompt = z.object({
   ),
 });
 
+export type PickedClip = {
+  from: number;
+  to: number;
+  title: string;
+  content: string;
+};
+
+export type Slide = {
+  imagePrompt: string;
+  voiceText: string;
+};
+
 @Injectable()
 export class OpenaiService {
   // The model answers with line numbers and not times, so a clip can only
@@ -38,66 +50,69 @@ export class OpenaiService {
     language: string,
     segments: { start: number; end: number; text: string }[],
     maxClips: number
-  ) {
+  ): Promise<PickedClip[]> {
     const { clips } = (
-      await openai.chat.completions.parse(
-        {
-          model: 'gpt-4.1',
-          messages: [
-            {
-              role: 'system',
-              content: `You are an assistant that takes the transcript of a video and picks the parts that will work best as short vertical clips for social media.
+      await aiParse('clips', {
+        messages: [
+          {
+            role: 'system',
+            content: `You are an assistant that takes the transcript of a video and picks the parts that will work best as short vertical clips for social media.
 Every line of the transcript is "number [start seconds - end seconds] text".
 Pick up to ${maxClips} clips, best first. A clip is a range of consecutive lines that starts with a hook, makes one complete point and is understandable without the rest of the video.
 The length of a clip is the end of its last line minus the start of its first line: it must be between 20 and 90 seconds, never longer, so check the numbers before answering.
 Clips must not overlap. Write the title and the post in this language, whatever the language of these instructions: ${language}.`,
-            },
-            {
-              role: 'user',
-              content: `title: ${title}\n\n${segments
-                .map(
-                  (p, index) =>
-                    `${index} [${p.start.toFixed(1)} - ${p.end.toFixed(1)}] ${
-                      p.text
-                    }`
-                )
-                .join('\n')}`,
-            },
-          ],
-          response_format: zodResponseFormat(ClipsPrompt, 'clipsPrompt'),
-        },
-        // shorter than the activity: an attempt that was given up on must not
-        // still be running, and storing clips, when its retry gets there
-        { timeout: 8 * 60 * 1000, maxRetries: 0 }
-      )
+          },
+          {
+            role: 'user',
+            content: `title: ${title}\n\n${segments
+              .map(
+                (p, index) =>
+                  `${index} [${p.start.toFixed(1)} - ${p.end.toFixed(1)}] ${
+                    p.text
+                  }`
+              )
+              .join('\n')}`,
+          },
+        ],
+        response_format: zodResponseFormat(ClipsPrompt, 'clipsPrompt'),
+      })
     ).choices[0].message.parsed || { clips: [] };
 
     return clips;
   }
 
   async generateImage(prompt: string, isVertical = false) {
-    // gpt-image models always return base64 (b64_json) and do not accept the
-    // `response_format` parameter, unlike the deprecated dall-e-3.
-    const generate = (
-      await openai.images.generate({
-        prompt,
-        model: 'chatgpt-image-latest',
-        size: isVertical ? '1024x1536' : '1024x1024',
-      })
-    ).data[0];
+    const result = await aiImage({
+      prompt,
+      size: isVertical ? '1024x1536' : '1024x1024',
+      n: 1,
+    });
+    const generate = result?.data?.[0];
 
-    if (!generate?.b64_json) {
-      throw new Error('Image generation returned no image data');
+    // Image-only models on a gateway answer with base64, but a provider is
+    // allowed to answer with a URL instead; both end up as base64 here so the
+    // upload path keeps one shape.
+    if (generate?.b64_json) {
+      return generate.b64_json;
     }
 
-    return generate.b64_json;
+    if (generate?.url) {
+      const response = await fetch(generate.url);
+      if (!response.ok) {
+        throw new Error(
+          `Image download failed with status ${response.status}`
+        );
+      }
+      return Buffer.from(await response.arrayBuffer()).toString('base64');
+    }
+
+    throw new Error('Image generation returned no image data');
   }
 
   async generatePromptForPicture(prompt: string) {
     return (
       (
-        await openai.chat.completions.parse({
-          model: 'gpt-4.1',
+        await aiParse('fast', {
           messages: [
             {
               role: 'system',
@@ -117,8 +132,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
   async generateVoiceFromText(prompt: string) {
     return (
       (
-        await openai.chat.completions.parse({
-          model: 'gpt-4.1',
+        await aiParse('fast', {
           messages: [
             {
               role: 'system',
@@ -138,7 +152,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
   async generatePosts(content: string) {
     const posts = (
       await Promise.all([
-        openai.chat.completions.create({
+        aiChat('draft', {
           messages: [
             {
               role: 'assistant',
@@ -152,9 +166,8 @@ Clips must not overlap. Write the title and the post in this language, whatever 
           ],
           n: 5,
           temperature: 1,
-          model: 'gpt-4.1',
         }),
-        openai.chat.completions.create({
+        aiChat('draft', {
           messages: [
             {
               role: 'assistant',
@@ -168,7 +181,6 @@ Clips must not overlap. Write the title and the post in this language, whatever 
           ],
           n: 5,
           temperature: 1,
-          model: 'gpt-4.1',
         }),
       ])
     ).flatMap((p) => p.choices);
@@ -194,7 +206,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
     );
   }
   async extractWebsiteText(content: string) {
-    const websiteContent = await openai.chat.completions.create({
+    const websiteContent = await aiChat('draft', {
       messages: [
         {
           role: 'assistant',
@@ -206,7 +218,6 @@ Clips must not overlap. Write the title and the post in this language, whatever 
           content,
         },
       ],
-      model: 'gpt-4.1',
     });
 
     const { content: articleContent } = websiteContent.choices[0].message;
@@ -225,8 +236,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
 
     const posts =
       (
-        await openai.chat.completions.parse({
-          model: 'gpt-4.1',
+        await aiParse('draft', {
           messages: [
             {
               role: 'system',
@@ -258,8 +268,7 @@ Clips must not overlap. Write the title and the post in this language, whatever 
             try {
               return (
                 (
-                  await openai.chat.completions.parse({
-                    model: 'gpt-4.1',
+                  await aiParse('draft', {
                     messages: [
                       {
                         role: 'system',
@@ -288,14 +297,13 @@ Clips must not overlap. Write the title and the post in this language, whatever 
     };
   }
 
-  async generateSlidesFromText(text: string) {
+  async generateSlidesFromText(text: string): Promise<Slide[]> {
     for (let i = 0; i < 3; i++) {
       try {
         const message = `You are an assistant that takes a text and break it into slides, each slide should have an image prompt and voice text to be later used to generate a video and voice, image prompt should capture the essence of the slide and also have a back dark gradient on top, image prompt should not contain text in the picture, generate between 3-5 slides maximum`;
         const parse =
           (
-            await openai.chat.completions.parse({
-              model: 'gpt-4.1',
+            await aiParse('draft', {
               messages: [
                 {
                   role: 'system',

@@ -59,6 +59,7 @@ const MaybeCopilot: FC<{ children: ReactNode }> = ({ children }) => {
       runtimeUrl={backendUrl + '/copilot/chat'}
       useSingleEndpoint={true}
       showDevConsole={false}
+      enableInspector={false}
     >
       {children}
     </CopilotKit>

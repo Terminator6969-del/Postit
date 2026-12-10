@@ -23,6 +23,7 @@ import { Request, Response } from 'express';
 import { RequestContext } from '@mastra/core/di';
 import { CheckPolicies } from '@postitza/backend/services/auth/permissions/permissions.ability';
 import { AuthorizationActions, Sections } from '@postitza/backend/services/auth/permissions/permission.exception.class';
+import { modelFor } from '@postitza/nestjs-libraries/openai/ai.config';
 
 export type ChannelsContext = {
   integrations: string;
@@ -60,21 +61,36 @@ export class CopilotController {
     private _mastraService: MastraService
   ) {}
   @Post('/chat')
-  chatAgent(@Req() req: Request, @Res() res: Response) {
+  async chatAgent(
+    @Req() req: Request,
+    @Res() res: Response,
+    @GetOrgFromRequest() organization: Organization
+  ) {
     if (!process.env.OPENAI_API_KEY) {
       return notConfigured(res);
     }
+
+    // One assistant turn is a model call (plus tool steps it triggers).
+    const charge = await this._subscriptionService.chargeAction(
+      organization,
+      'agent_message'
+    );
 
     const copilotRuntimeHandler = copilotRuntimeNodeHttpEndpoint({
       endpoint: '/copilot/chat',
       cors: copilotCors(),
       runtime: new CopilotRuntime(),
       serviceAdapter: new OpenAIAdapter({
-        model: 'gpt-4.1',
+        model: modelFor('agent'),
       }),
     });
 
-    return copilotRuntimeHandler(req, res);
+    try {
+      return await copilotRuntimeHandler(req, res);
+    } catch (err) {
+      await this._subscriptionService.refundAction(organization.id, charge);
+      throw err;
+    }
   }
 
   @Post('/agent')
@@ -87,6 +103,14 @@ export class CopilotController {
     if (!process.env.OPENAI_API_KEY) {
       return notConfigured(res);
     }
+
+    // Agent runs can call tools (schedule a post, generate an image), so the
+    // turn is charged before it starts and refunded if it never returns.
+    const charge = await this._subscriptionService.chargeAction(
+      organization,
+      'agent_message'
+    );
+
     const mastra = await this._mastraService.mastra();
     const requestContext = new RequestContext<ChannelsContext>();
     requestContext.set(
@@ -112,11 +136,16 @@ export class CopilotController {
       cors: copilotCors(),
       runtime,
       serviceAdapter: new OpenAIAdapter({
-        model: 'gpt-4.1',
+        model: modelFor('agent'),
       }),
     });
 
-    return copilotRuntimeHandler(req, res);
+    try {
+      return await copilotRuntimeHandler(req, res);
+    } catch (err) {
+      await this._subscriptionService.refundAction(organization.id, charge);
+      throw err;
+    }
   }
 
   @Get('/credits')

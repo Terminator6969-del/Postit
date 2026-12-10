@@ -1,0 +1,17 @@
+{$DOMAIN} {
+	encode gzip zstd
+
+	# Everything goes to the app container: nginx there splits /api, /uploads
+	# and the Next.js pages.
+	reverse_proxy app:5000 {
+		# Web sockets are not used yet, but streaming responses are: never
+		# buffer them.
+		flush_interval -1
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

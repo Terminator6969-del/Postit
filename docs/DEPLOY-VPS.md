@@ -1,0 +1,128 @@
+# Deploying PostitZA on a VPS
+
+Target: one Ubuntu 24.04 server (Hetzner CX22 or similar, ~R180/month), a
+domain, and nothing else. Everything runs in Docker Compose behind Caddy, which
+gets the TLS certificate for you.
+
+> Status: the files in `deploy/` have been written and reviewed, but this
+> machine has no Docker, so the image has **not** been built here. Budget one
+> afternoon for the first deploy and expect a small fix or two.
+
+## 1. Server
+
+Create the VPS with your SSH key, then:
+
+```bash
+ssh root@<server-ip>
+adduser --disabled-password --gecos "" postitza
+usermod -aG sudo postitza
+rsync --archive --chown=postitza:postitza ~/.ssh /home/postitza
+apt update && apt upgrade -y
+apt install -y docker.io docker-compose-v2 git ufw
+ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw --force enable
+```
+
+Log out and back in as `postitza`.
+
+## 2. Code and configuration
+
+```bash
+sudo mkdir -p /srv && sudo chown postitza:postitza /srv
+git clone <your-repo> /srv/postitza
+cd /srv/postitza
+
+cp .env.example .env
+nano .env
+```
+
+Set at minimum:
+
+| Variable | Value |
+|---|---|
+| `DOMAIN` | `postitza.co.za` (used by Caddy and the compose file) |
+| `POSTGRES_PASSWORD` | a long random string |
+| `TEMPORAL_DB_PASSWORD` | another long random string |
+| `JWT_SECRET` | `openssl rand -hex 32` |
+| `ENCRYPTION_PROVIDER` | `local` |
+| `ENCRYPTION_KEY` | `openssl rand -base64 32` |
+| `FRONTEND_URL`, `MAIN_URL` | `https://postitza.co.za` |
+| `NEXT_PUBLIC_BACKEND_URL` | `https://postitza.co.za/api` |
+| `EMAIL_PROVIDER` | `resend` once your domain is verified |
+| `YOCO_SECRET_KEY`, `YOCO_WEBHOOK_SECRET` | from the Yoco dashboard |
+
+The compose file overrides `DATABASE_URL`, `REDIS_URL` and `TEMPORAL_ADDRESS`
+so they point at the containers — leave those alone.
+
+## 3. Preflight — do not skip
+
+```bash
+node deploy/preflight.mjs
+```
+
+It refuses to pass with a missing secret, a test Yoco key in production, the
+console email provider, or an unreachable database. Fix everything it prints.
+
+## 4. Start
+
+```bash
+docker compose -f deploy/docker-compose.prod.yaml up -d --build
+docker compose -f deploy/docker-compose.prod.yaml logs -f app
+```
+
+The first build takes 10–20 minutes. The app container pushes the Prisma schema
+on boot and then starts nginx, the API, the workers and Next.
+
+## 5. DNS
+
+Point `A` (and `AAAA` if you have IPv6) for the domain at the server. Caddy asks
+Let's Encrypt for a certificate as soon as DNS resolves and ports 80/443 are
+open. Watch it work:
+
+```bash
+docker compose -f deploy/docker-compose.prod.yaml logs -f caddy
+```
+
+## 6. Verify
+
+```bash
+curl -fsS https://<domain>/api/auth/can-register   # 200
+curl -fsS https://<domain>/pricing | grep R199     # the pricing page
+docker compose -f deploy/docker-compose.prod.yaml ps
+```
+
+Then in the browser: register an account, activate it from the email, sign in.
+
+## 7. Backups
+
+The `scripts/backup-postgres.sh` script expects a host Postgres. With compose,
+run it inside the database container instead:
+
+```bash
+docker compose -f deploy/docker-compose.prod.yaml exec -T postgres \
+  pg_dump -U postitza postitza | gzip > /srv/backups/postitza-$(date +%F).sql.gz
+```
+
+Put that in the postitza user's crontab at 02:30 and copy the files off the box
+(`rclone` to R2 is the cheapest option). **Restore one before you trust it.**
+
+## 8. Updating
+
+```bash
+cd /srv/postitza
+git pull
+node deploy/preflight.mjs
+docker compose -f deploy/docker-compose.prod.yaml up -d --build
+```
+
+The database schema is applied by `prisma db push` on boot, so a deploy that
+changes the schema rolls forward automatically.
+
+## Troubleshooting
+
+| Symptom | Cause |
+|---|---|
+| `blocked by critical configuration issues: …` | The startup guard refused the config; the message names the variable |
+| App container restarts in a loop | `docker compose logs app`; usually a missing env key or Postgres not ready |
+| Certificate never issued | DNS not pointing at the server yet, or port 80 blocked |
+| Webhooks/publishing fail with `invalid onError method` | The container is on a Node other than 22.23.4 — check the image tag |
+| `Email service provider: no provider` | `EMAIL_PROVIDER` missing; activation emails are not sent |

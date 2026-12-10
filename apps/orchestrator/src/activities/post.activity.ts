@@ -18,6 +18,7 @@ import { RefreshIntegrationService } from '@postitza/nestjs-libraries/integratio
 import { timer } from '@postitza/helpers/utils/timer';
 import { IntegrationService } from '@postitza/nestjs-libraries/database/prisma/integrations/integration.service';
 import { WebhooksService } from '@postitza/nestjs-libraries/database/prisma/webhooks/webhooks.service';
+import { signedWebhookHeaders } from '@postitza/nestjs-libraries/database/prisma/webhooks/webhook.signature';
 import { getSsrfSafeDispatcher } from '@postitza/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 import { TypedSearchAttributes } from '@temporalio/common';
 import {
@@ -171,7 +172,10 @@ export class PostActivity {
       }
     }
     const post = await this._postService.getPostById(postId, orgId);
-    if (post.deletedAt) {
+    // A post can be deleted between being scheduled and this workflow firing.
+    // Returning false ends the workflow; without the null check the activity
+    // throws a TypeError and Temporal retries a post that will never exist.
+    if (!post || post.deletedAt) {
       return false;
     }
 
@@ -605,26 +609,60 @@ export class PostActivity {
         postId,
         integrationId
       );
+      // Signed exactly as sent: the receiver recomputes the HMAC over this
+      // string, so it must not be re-serialised after signing.
+      const body = JSON.stringify(post);
+
       await Promise.all(
         webhooks.map(async (webhook) => {
+          const startedAt = Date.now();
+
           try {
-            // webhook.url is validated at save time, but DNS can change
-            // between then and now - pin resolution like every other
-            // user-influenced outbound request.
-            await fetch(webhook.url, {
+            const secret = await this._webhookService.ensureSecret(webhook.id);
+            const { headers } = signedWebhookHeaders(secret, body);
+            const response = await fetch(webhook.url, {
               method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify(post),
+              headers,
+              body,
               // @ts-ignore — undici option, not in lib.dom fetch types
               dispatcher: getSsrfSafeDispatcher(),
             });
+
+            await this.recordDelivery(webhook, orgId, response, startedAt);
           } catch (e) {
-            /**empty**/
+            await this.recordDelivery(webhook, orgId, undefined, startedAt, e);
           }
         })
       );
+    } catch (err) {
+      /**empty**/
+    }
+  }
+
+  // Best effort: a delivery log that fails must never take the publish with it.
+  private async recordDelivery(
+    webhook: { id: string },
+    orgId: string,
+    response?: { status: number; ok: boolean },
+    startedAt = Date.now(),
+    error?: unknown
+  ) {
+    try {
+      await this._webhookService.recordDelivery({
+        webhookId: webhook.id,
+        organizationId: orgId,
+        event: 'post.published',
+        statusCode: response?.status,
+        ok: !!response?.ok,
+        error: error
+          ? error instanceof Error
+            ? error.message
+            : String(error)
+          : response && !response.ok
+          ? `Endpoint answered ${response.status}`
+          : undefined,
+        durationMs: Date.now() - startedAt,
+      });
     } catch (err) {
       /**empty**/
     }

@@ -24,8 +24,10 @@ export interface PricingFeatures {
 export const CREDIT_PRICES = {
   ai_text: 1,
   ai_text_variants: 3,
-  ai_image: 2,
-  ai_image_expanded: 3,
+  // A rendered image costs R0.19 (MAI-Image-2.7-Flash) to R0.28 (FLUX 3.1
+  // Fast when the backup runs), so three credits keeps it at or under cost.
+  ai_image: 3,
+  ai_image_expanded: 4,
   clipping_minute: 1,
   agent_message: 2,
   agent_tool_step: 1,
@@ -37,6 +39,17 @@ export const CREDIT_PRICES = {
 export type CreditAction = keyof typeof CREDIT_PRICES;
 
 export const creditsFor = (action: CreditAction) => CREDIT_PRICES[action];
+
+// Which stored credit type an action is booked under. The monthly balance sums
+// every type, so this only affects reporting and the admin reset endpoint.
+export const creditTypeFor = (action: CreditAction) =>
+  action.startsWith('ai_image')
+    ? 'ai_images'
+    : action === 'clipping_minute'
+    ? 'clipping_minutes'
+    : action === 'ai_video'
+    ? 'ai_videos'
+    : 'ai_text';
 
 interface ZaPlan {
   month: number;

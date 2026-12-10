@@ -7,6 +7,16 @@ import { OrganizationService } from '@postitza/nestjs-libraries/database/prisma/
 import { Organization, Prisma } from '@prisma/client';
 import dayjs from 'dayjs';
 import { makeId } from '@postitza/nestjs-libraries/services/make.is';
+import {
+  CreditAction,
+  creditsFor,
+  creditTypeFor,
+} from '@postitza/nestjs-libraries/services/payment/pricing.za';
+import {
+  AuthorizationActions,
+  Sections,
+  SubscriptionException,
+} from '@postitza/backend/services/auth/permissions/permission.exception.class';
 
 @Injectable()
 export class SubscriptionService {
@@ -34,6 +44,37 @@ export class SubscriptionService {
       func,
       credits
     );
+  }
+
+  // Meter one AI action against the monthly pool before doing the work.
+  // Returns the charge id so a failed call can be refunded; throws 402 when the
+  // balance cannot cover it, which stops the provider call from happening.
+  async chargeAction(
+    organization: Organization,
+    action: CreditAction
+  ): Promise<string> {
+    const cost = creditsFor(action);
+    const { credits } = await this.checkCredits(organization);
+
+    if (credits < cost) {
+      throw new SubscriptionException({
+        action: AuthorizationActions.Create,
+        section: Sections.AI,
+      });
+    }
+
+    const { id } = await this._subscriptionRepository.chargeCredits(
+      makeId(10),
+      organization.id,
+      creditTypeFor(action),
+      cost
+    );
+
+    return id;
+  }
+
+  refundAction(organizationId: string, id: string) {
+    return this._subscriptionRepository.refundCredits(organizationId, id);
   }
 
   getCode(code: string) {

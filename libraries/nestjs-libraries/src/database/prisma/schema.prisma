@@ -681,14 +681,36 @@ model Webhooks {
   name           String
   organizationId String
   url            String
+  // Standard-Webhooks style signing secret (`whsec_` + base64). Nullable so
+  // existing rows keep working; generated the first time a delivery is sent.
+  secret         String?
   deletedAt      DateTime?
   createdAt      DateTime               @default(now())
   updatedAt      DateTime               @updatedAt
   integrations   IntegrationsWebhooks[]
+  deliveries     WebhookDelivery[]
   organization   Organization           @relation(fields: [organizationId], references: [id])
 
   @@index([organizationId])
   @@index([deletedAt])
+}
+
+// One row per delivery attempt, so "your webhook is broken" can be answered
+// with a status code instead of a shrug.
+model WebhookDelivery {
+  id             String   @id @default(uuid())
+  webhookId      String
+  organizationId String
+  event          String
+  statusCode     Int?
+  ok             Boolean  @default(false)
+  error          String?
+  durationMs     Int?
+  createdAt      DateTime @default(now())
+  webhook        Webhooks @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([webhookId, createdAt])
+  @@index([organizationId])
 }
 
 model AutoPost {

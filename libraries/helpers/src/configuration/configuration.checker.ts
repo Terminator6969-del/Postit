@@ -39,6 +39,7 @@ export class ConfigurationChecker {
 
   check() {
     this.issues = [];
+    this.checkNodeVersion();
     this.checkDatabaseServers();
     this.checkNonEmpty('JWT_SECRET');
     for (const key of [
@@ -50,12 +51,29 @@ export class ConfigurationChecker {
       this.checkIsValidUrl(key, { protocols: ['http:', 'https:'] });
     }
     this.checkNonEmpty('STORAGE_PROVIDER', 'Needed to setup storage.');
-    this.criticalIssues = [...this.checkEncryption(), ...this.checkYoco()];
+    this.criticalIssues = [
+      ...this.checkEncryption(),
+      ...this.checkYoco(),
+      ...this.checkEmail(),
+    ];
     this.issues.push(...this.criticalIssues);
   }
 
-  checkNonEmpty(key: string, description?: string): boolean {
-    const v = this.get(key);
+  // Every Node major ships a different undici inside the global `fetch`, while
+  // our SSRF dispatcher is built from the standalone undici package. On a
+  // mismatch every outbound provider call fails with "invalid onError method",
+  // which reads like a network problem. Warn, but keep serving.
+  checkNodeVersion() {
+    const actual = process.versions.node.split('.')[0];
+    if (actual !== '22') {
+      console.warn(
+        `Running Node ${process.versions.node}; this project targets Node 22.x. ` +
+          'Outbound requests may fail with "invalid onError method" on other majors.'
+      );
+    }
+  }
+
+  checkNonEmpty(key: string, description?: string): boolean {    const v = this.get(key);
 
     if (!description) {
       description = '';
@@ -191,6 +209,31 @@ export class ConfigurationChecker {
         issues.push('ENCRYPTION_PROVIDER must be local or aws-kms when set');
     }
     return issues;
+  }
+
+  // The console provider writes mail to a file and delivers nothing. Useful
+  // locally, catastrophic in production: customers would never receive their
+  // activation or password-reset link.
+  private checkEmail(): string[] {
+    if (process.env.NODE_ENV !== 'production') {
+      return [];
+    }
+
+    const provider = (this.get('EMAIL_PROVIDER') || '').toLowerCase();
+
+    if (provider === 'console') {
+      return [
+        'EMAIL_PROVIDER=console does not deliver email; use resend, ses or nodemailer in production.',
+      ];
+    }
+
+    if (!provider) {
+      this.issues.push(
+        'EMAIL_PROVIDER is not set: activation and password-reset emails will not be sent.'
+      );
+    }
+
+    return [];
   }
 
   private checkYoco(): string[] {
