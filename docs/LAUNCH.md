@@ -139,6 +139,8 @@ Signed webhooks were sent to the real handler with a test secret. Results:
 | Second payment, new id | period extended from the existing `cancelAt`, not from today |
 | `cancelAt` moved into the past, sweeper run | subscription removed, org back to FREE, exit code 0 |
 | `subscription-reminders` task | Runs to completion in ~22s, exits 0 |
+| Return page, no payment landed | **“Payment not confirmed yet”** — it does not claim success |
+| Return page, plan activated by webhook | **“Payment confirmed”** |
 
 Two production blockers were found and fixed while doing this:
 
