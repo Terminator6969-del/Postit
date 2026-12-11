@@ -260,8 +260,13 @@ export class YocoProvider extends PaymentProviderAbstract {
     });
 
     if (!response.ok) {
+      // The status code is for the logs; the customer needs to know only that
+      // nothing was charged and what to do next.
+      this.logger.error(
+        `Yoco checkout failed with status ${response.status}`
+      );
       throw new HttpException(
-        `Yoco checkout failed (${response.status})`,
+        'We could not start the payment with Yoco. Nothing has been charged - please try again in a moment.',
         502
       );
     }

@@ -670,19 +670,36 @@ export const MainBillingComponent: FC<{
         // Snapshot the plan before payment so the return page can tell a real
         // activation from a subscription that was already there.
         const baseline = await loadCheckoutBillingBaseline(fetch, user?.orgId);
-        const { url, id, blocked } = await (
-          await fetch('/billing/subscribe', {
-            method: 'POST',
-            body: JSON.stringify({
-              period: checkoutPeriod,
-              utm,
-              billing,
-              ...(dub ? { dub } : {}),
-              ...(fbc ? { fbc } : {}),
-              ...(fbp ? { fbp } : {}),
-            }),
-          })
-        ).json();
+        const checkoutResponse = await fetch('/billing/subscribe', {
+          method: 'POST',
+          body: JSON.stringify({
+            period: checkoutPeriod,
+            utm,
+            billing,
+            ...(dub ? { dub } : {}),
+            ...(fbc ? { fbc } : {}),
+            ...(fbp ? { fbp } : {}),
+          }),
+        });
+
+        // A dead merchant account (wrong key, Yoco down) answers 502 with a
+        // message. Without this the button spun forever and the customer had no
+        // idea whether they had been charged.
+        if (!checkoutResponse.ok) {
+          setLoading(false);
+          const failure = await checkoutResponse.json().catch(() => ({}));
+          toast.show(
+            failure?.message ||
+              t(
+                'billing_checkout_failed',
+                'We could not start the payment. Please try again, or contact support if it keeps happening.'
+              ),
+            'warning'
+          );
+          return;
+        }
+
+        const { url, id, blocked } = await checkoutResponse.json();
         if (blocked) {
           setLoading(false);
           await deleteDialog(
