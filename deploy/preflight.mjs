@@ -201,14 +201,14 @@ for (const result of results) {
 
 // --- report --------------------------------------------------------------
 console.log('');
-console.log(`PostitZA preflight — ${new Date().toISOString()}`);
+console.log(`PostitZA preflight --" ${new Date().toISOString()}`);
 console.log(`Node ${process.versions.node}`);
 console.log('');
 
 for (const result of results) {
   console.log(
     `  ${result.ok ? 'OK  ' : 'FAIL'}  ${result.label}${
-      result.ok ? '' : ` — ${result.error}`
+      result.ok ? '' : ` --" ${result.error}`
     }`
   );
 }

@@ -96,6 +96,18 @@ Redis or Temporal stops answering, and names which one. Point an uptime monitor
 (BetterStack free tier, or `curl` from another box) at it — a scheduler that
 silently stops firing is worse than one that is down.
 
+For a fuller check after every deploy:
+
+```bash
+BASE_URL=https://<domain> FRONTEND_URL=https://<domain> \
+  SMOKE_EMAIL=you@example.com SMOKE_PASSWORD=... \
+  node deploy/smoke.mjs
+```
+
+It verifies the API, the three dependencies, the ZAR catalogue, the pricing
+page, a real login and the authenticated endpoints, and exits non-zero if
+anything is wrong.
+
 Then in the browser: register an account, activate it from the email, sign in.
 
 ## 7. Backups
