@@ -145,6 +145,7 @@ changes the schema rolls forward automatically.
 | Symptom | Cause |
 |---|---|
 | `blocked by critical configuration issues: …` | The startup guard refused the config; the message names the variable |
+| `Failed to load next.config.js … NEXT_PUBLIC_DEV_AUTH_BYPASS=true is not allowed in a production build` | The server `.env` was copied from a laptop. Remove `NEXT_PUBLIC_DEV_AUTH_BYPASS` and `DEV_AUTH_BYPASS` there; the guard exists so a “skip sign in” button never ships |
 | App container restarts in a loop | `docker compose logs app`; usually a missing env key or Postgres not ready |
 | Certificate never issued | DNS not pointing at the server yet, or port 80 blocked |
 | Webhooks/publishing fail with `invalid onError method` | The container is on a Node other than 22.23.4 — check the image tag |

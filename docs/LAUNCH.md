@@ -238,6 +238,30 @@ Rehearsed on the development database:
 The old shell script is gone: it had never been run. This one runs on Windows,
 Linux and inside the app image identically.
 
+## Production dress rehearsal
+
+The app had only ever run in development mode. Both halves were then run the way
+a server runs them — `next start` on the built frontend, the API with
+`NODE_ENV=production`, real guards, test Yoco keys and Resend configured:
+
+| Check | Result |
+|---|---|
+| API in production mode | boots, `Configuration check completed without any issues` |
+| Frontend `next start` | serves `/`, `/pricing`, `/auth/login` |
+| Dev bypass | absent from the production bundle (no “Skip sign in” button) |
+| UI login | real email + password → `/launches` |
+| Plan buttons | **enabled**, because this rehearsal had a (test) Yoco key — the capability flag flips by itself |
+| `deploy/smoke.mjs` | 8 of 8 pass, including `checkout live` |
+
+One trap found: `next start` refuses to boot when `.env` still carries
+`NEXT_PUBLIC_DEV_AUTH_BYPASS=true`. That is the guard doing its job — production
+env files must not be copied from a laptop — and it is now in the troubleshooting
+table.
+
+Known noise: with no AI key configured, CopilotKit logs 503s in the browser
+console on every page. The assistant degrades to “not configured” rather than
+hanging; supply `AI_API_KEY` (or `OPENAI_API_KEY`) to remove it.
+
 ## How we know it is working
 
 - `curl localhost:3000/auth/can-register` returns 200
