@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+﻿// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   AuthTokenDetails,
   PostDetails,
@@ -30,6 +30,7 @@ export class InstagramStandaloneProvider
   implements SocialProvider
 {
   identifier = 'instagram-standalone';
+  requiredEnv = ['FACEBOOK_APP_ID', 'FACEBOOK_APP_SECRET'];
   name = 'Instagram\n(Standalone)';
   isBetweenSteps = false;
   refreshCron = true;

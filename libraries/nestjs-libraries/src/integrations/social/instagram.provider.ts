@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+﻿// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   AnalyticsData,
   AuthTokenDetails,
@@ -35,6 +35,7 @@ export class InstagramProvider
   implements SocialProvider
 {
   identifier = 'instagram';
+  requiredEnv = ['FACEBOOK_APP_ID', 'FACEBOOK_APP_SECRET'];
   name = 'Instagram\n(Facebook Business)';
   isBetweenSteps = true;
   pageRequiredToPost = true;
@@ -363,7 +364,7 @@ export class InstagramProvider
     }
 
     // An expired or revoked token also reports code 190, but there is nothing
-    // for the user to "allow" — the only fix is reconnecting. Ask for a refresh
+    // for the user to "allow" â€” the only fix is reconnecting. Ask for a refresh
     // instead of sending them back to the permissions screen for nothing.
     if (
       body.indexOf('Invalid OAuth access token') > -1 ||

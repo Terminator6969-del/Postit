@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+﻿// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   AnalyticsData,
   AuthTokenDetails,
@@ -38,6 +38,7 @@ export class TiktokBusinessProvider
   implements SocialProvider
 {
   identifier = 'tiktok-business';
+  requiredEnv = ['TIKTOK_BUSINESS_CLIENT_ID', 'TIKTOK_BUSINESS_CLIENT_SECRET'];
   name = 'TikTok';
   isBetweenSteps = false;
   convertToJPEG = true;

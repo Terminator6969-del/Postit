@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+﻿// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   AnalyticsData,
   AuthTokenDetails,
@@ -67,6 +67,7 @@ const clientAndYoutube = () => {
 export class YoutubeProvider extends SocialAbstract implements SocialProvider {
   override maxConcurrentJob = 200; // YouTube has strict upload quotas
   identifier = 'youtube';
+  requiredEnv = ['YOUTUBE_CLIENT_ID', 'YOUTUBE_CLIENT_SECRET'];
   name = 'YouTube';
   isBetweenSteps = true;
   dto = YoutubeSettingsDto;

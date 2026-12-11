@@ -488,6 +488,7 @@ export const AddProviderComponent: FC<{
     identifier: string;
     name: string;
     toolTip?: string;
+    configured?: boolean;
     isExternal: boolean;
     isWeb3: boolean;
     isChromeExtension?: boolean;
@@ -731,14 +732,18 @@ export const AddProviderComponent: FC<{
             .map((item) => (
               <div
                 key={item.identifier}
-                onClick={getSocialLink(
-                  props.invite,
-                  item.identifier,
-                  item.isExternal,
-                  item.isWeb3,
-                  item.isChromeExtension,
-                  item.customFields
-                )}
+                onClick={
+                  item.configured === false
+                    ? undefined
+                    : getSocialLink(
+                        props.invite,
+                        item.identifier,
+                        item.isExternal,
+                        item.isWeb3,
+                        item.isChromeExtension,
+                        item.customFields
+                      )
+                }
                 {...(!!item.toolTip
                   ? {
                       'data-tooltip-id': 'tooltip',
@@ -749,9 +754,17 @@ export const AddProviderComponent: FC<{
                   isMobile
                     ? 'flex-row h-[72px] p-[16px]'
                     : 'flex-col p-[10px] h-[100px] justify-center mobile:text-[13px] mobile:leading-[1.2]',
-                  'w-full text-[14px] rounded-[8px] bg-newTableHeader text-textColor relative items-center flex gap-[10px] cursor-pointer'
+                  'w-full text-[14px] rounded-[8px] bg-newTableHeader text-textColor relative items-center flex gap-[10px]',
+                  item.configured === false
+                    ? 'opacity-45 cursor-default'
+                    : 'cursor-pointer'
                 )}
               >
+                {item.configured === false && (
+                  <span className="absolute top-[6px] start-[6px] rounded-full bg-white/10 px-[8px] py-[2px] text-[10px] uppercase tracking-wide">
+                    {t('coming_soon', 'Soon')}
+                  </span>
+                )}
                 <div>
                   <PlatformIcon
                     identifier={item.identifier}
@@ -788,6 +801,15 @@ export const AddProviderComponent: FC<{
               </div>
             ))}
         </div>
+        {social.length > 0 &&
+          social.every((item) => item.configured === false) && (
+            <div className="mt-[14px] text-[13px] text-textItemBlur">
+              {t(
+                'platforms_coming_online',
+                'Platform connections are being switched on. Check back shortly.'
+              )}
+            </div>
+          )}
       </div>
     </div>
   );

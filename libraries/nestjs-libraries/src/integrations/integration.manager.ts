@@ -158,6 +158,12 @@ export class IntegrationManager {
             identifier: p.identifier,
             toolTip: p.toolTip,
             editor: p.editor,
+            // A platform with no credentials cannot be connected: the UI marks
+            // it as coming soon rather than starting an OAuth flow that the
+            // platform will reject.
+            configured: (p.requiredEnv || []).every(
+              (key) => !!process.env[key as string]
+            ),
             isExternal: !!p.externalUrl,
             isWeb3: !!p.isWeb3,
             isChromeExtension: !!p.isChromeExtension,

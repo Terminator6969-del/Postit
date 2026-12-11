@@ -180,6 +180,10 @@ export interface SocialProvider
   extends IAuthenticator,
     ISocialMediaIntegration {
   identifier: string;
+  // Environment variables this provider needs to connect at all. When one is
+  // missing the UI shows the platform as coming soon instead of sending the
+  // customer into an OAuth screen the platform will reject.
+  requiredEnv?: string[];
   refreshWait?: boolean;
   // A token rejected by finalizePost means its mutation did not run (it makes
   // one mutating call): the post activity then refreshes the token and repeats

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+﻿// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   AnalyticsData,
   AuthTokenDetails,
@@ -53,6 +53,7 @@ export class PinterestProvider
   implements SocialProvider
 {
   identifier = 'pinterest';
+  requiredEnv = ['PINTEREST_CLIENT_ID', 'PINTEREST_CLIENT_SECRET'];
   name = 'Pinterest';
   isBetweenSteps = false;
   scopes = [

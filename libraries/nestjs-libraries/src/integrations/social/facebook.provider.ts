@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+﻿// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   AnalyticsData,
   AuthTokenDetails,
@@ -40,6 +40,7 @@ const AI_DISCLOSURE_TIMEOUT = 30_000;
 )
 export class FacebookProvider extends SocialAbstract implements SocialProvider {
   identifier = 'facebook';
+  requiredEnv = ['FACEBOOK_APP_ID', 'FACEBOOK_APP_SECRET'];
   name = 'Facebook Page';
   isBetweenSteps = true;
   pageRequiredToPost = true;
@@ -1000,7 +1001,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
         // below makes the activity succeed and Facebook's error would otherwise
         // be swallowed silently.
         console.warn(
-          'Facebook rejected text_format_preset_id — dropping the background and publishing as plain text',
+          'Facebook rejected text_format_preset_id â€” dropping the background and publishing as plain text',
           {
             preset: presetId,
             facebook: (err as any)?.details?.[0]?.json,
@@ -1221,7 +1222,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
 
   // Video/reel posts store a bare video id whose node has no `insights` edge; their
   // analytics live on the `/{videoId}/video_insights` edge instead. Story posts also
-  // store a bare id but have no usable insights here — the video_insights call comes
+  // store a bare id but have no usable insights here â€” the video_insights call comes
   // back with an `error` (or empty data), which we swallow to an empty result so a
   // single story/video can't break the statistics page.
   private async videoPostAnalytics(
@@ -1243,14 +1244,14 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       //   - post_video_likes_by_reaction_type: reactions object, keyed by type
       //   - post_video_social_actions: comments/shares object, keyed by type
       // Use plain fetch (not this.fetch) so a `(#100) nonexisting field` / story
-      // response doesn't throw an ApplicationFailure — we want a quiet `[]` instead.
+      // response doesn't throw an ApplicationFailure â€” we want a quiet `[]` instead.
       const { data, error } = await (
         await fetch(
           `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${videoId}/video_insights?metric=total_video_views,total_video_reactions_by_type_total,fb_reels_total_plays,post_video_likes_by_reaction_type,post_video_social_actions&access_token=${accessToken}`
         )
       ).json();
 
-      // Stories (and videos without this edge) come back with an error / no data —
+      // Stories (and videos without this edge) come back with an error / no data â€”
       // return an empty result quietly rather than logging a scary error. But a
       // `nonexisting field (video_insights)` is the only "expected" error here; any
       // other error (bad metric name, token, permissions) means the fix is silently
