@@ -813,6 +813,9 @@ export const MainBillingComponent: FC<{
         : t('billing_switch_to_monthly', 'Switch to monthly'),
       onClick: moveToCheckout(name),
       variant: !!subscription && direction < 0 ? 'simple' : 'primary',
+      // Payments are wired but the merchant account is not live yet: say so
+      // instead of letting the click end in a 400.
+      disabled: capabilities?.checkoutAvailable === false,
     };
   };
 
@@ -827,6 +830,14 @@ export const MainBillingComponent: FC<{
             mutate('/billing/renewal');
           }}
         />
+      )}
+      {capabilities?.checkoutAvailable === false && (
+        <div className="rounded-[8px] border border-amber-400/40 bg-amber-400/10 p-[16px] text-[14px]">
+          {t(
+            'checkout_not_live',
+            'Online payments are not live yet. Your plan will be activated as soon as they are — get in touch if you need access today.'
+          )}
+        </div>
       )}
       <div className="flex items-center gap-[16px] mobile:flex-col mobile:items-stretch">
         <div className="flex-1 flex flex-col gap-[4px]">

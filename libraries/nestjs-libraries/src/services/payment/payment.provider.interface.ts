@@ -20,6 +20,10 @@ export interface PaymentCapabilities {
   supportsCancellation: boolean;
   // Billing history can be listed from the provider.
   supportsInvoices: boolean;
+  // Checkout can actually be started: the provider has its credentials. False
+  // while the keys are missing, so the UI can say so instead of offering a
+  // button that returns 400.
+  checkoutAvailable?: boolean;
 }
 
 // Returned by setToCancel so callers do not have to know the provider's shape.

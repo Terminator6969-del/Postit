@@ -231,7 +231,19 @@ describe('YocoProvider', () => {
         supportsTrials: false,
         supportsCancellation: false,
         supportsInvoices: false,
+        // The suite configures YOCO_SECRET_KEY in beforeEach, so checkout is
+        // available; the missing-key case is covered below.
+        checkoutAvailable: true,
       });
+    });
+
+    it('reports checkout as unavailable without the secret key', () => {
+      jest.replaceProperty(process, 'env', {
+        ...process.env,
+        YOCO_SECRET_KEY: '',
+      });
+
+      expect(provider.capabilities.checkoutAvailable).toBe(false);
     });
 
     it('reports the paid period end without claiming anything changed', async () => {

@@ -86,6 +86,7 @@ export class YocoProvider extends PaymentProviderAbstract {
       supportsTrials: false,
       supportsCancellation: false,
       supportsInvoices: false,
+      checkoutAvailable: !!process.env.YOCO_SECRET_KEY,
     };
   }
 
