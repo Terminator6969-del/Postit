@@ -23,9 +23,9 @@ export const AgentState = object({
 // own provider instance; otherwise the default OpenAI endpoint is used.
 const agentModel = () => {
   const model = modelFor('agent');
-  const baseURL = aiBaseUrl();
+  const baseURL = aiBaseUrl('agent');
   return baseURL
-    ? createOpenAI({ apiKey: aiApiKey(), baseURL })(model)
+    ? createOpenAI({ apiKey: aiApiKey('agent'), baseURL })(model)
     : openai(model);
 };
 

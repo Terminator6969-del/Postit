@@ -76,20 +76,53 @@ export const fallbackReasoningFor = (role: AiRole): string | undefined =>
   process.env.AI_REASONING_FALLBACK ??
   'high';
 
-export const aiApiKey = () =>
-  process.env.AI_API_KEY || process.env.OPENAI_API_KEY || 'sk-proj-';
+export const aiApiKey = (role?: AiRole) => {
+  if (role) {
+    const scoped = process.env[`AI_API_KEY_${role.toUpperCase()}`];
+    if (scoped) return scoped;
+  }
+
+  const base = aiBaseUrl(role) || '';
+  // A role pointed at OpenRouter needs an OpenRouter key, not the OpenAI one.
+  // Reading OPENROUTER_API_KEY keeps that convention working as expected.
+  if (base.includes('openrouter.ai') && process.env.OPENROUTER_API_KEY) {
+    return process.env.OPENROUTER_API_KEY;
+  }
+
+  return process.env.AI_API_KEY || process.env.OPENAI_API_KEY || 'sk-proj-';
+};
 
 // Point this at a compatible gateway (OpenRouter, Cloudflare AI Gateway, a
 // self-hosted proxy) to reach models the OpenAI endpoint does not serve.
-export const aiBaseUrl = () => process.env.AI_BASE_URL || undefined;
+// AI_BASE_URL_<ROLE> overrides it for a single role, so the chat can live on
+// OpenRouter while image generation stays on another gateway.
+export const aiBaseUrl = (role?: AiRole): string | undefined => {
+  if (role) {
+    const scoped = process.env[`AI_BASE_URL_${role.toUpperCase()}`];
+    if (scoped) return scoped;
+  }
 
-let client: OpenAI | undefined;
+  return process.env.AI_BASE_URL || undefined;
+};
 
-export const aiClient = () => {
-  client ??= new OpenAI({
-    apiKey: aiApiKey(),
-    ...(aiBaseUrl() ? { baseURL: aiBaseUrl() } : {}),
-  });
+const clients = new Map<string, OpenAI>();
+
+// One client per endpoint + key pair, so switching a role to another gateway
+// does not create a client per request.
+export const aiClient = (role?: AiRole) => {
+  const baseURL = aiBaseUrl(role);
+  const apiKey = aiApiKey(role);
+  const cacheKey = `${baseURL || 'default'}::${apiKey}`;
+
+  let client = clients.get(cacheKey);
+  if (!client) {
+    client = new OpenAI({
+      apiKey,
+      ...(baseURL ? { baseURL } : {}),
+    });
+    clients.set(cacheKey, client);
+  }
+
   return client;
 };
 
@@ -127,7 +160,7 @@ const reasoningParams = (reasoning?: string) =>
 // would erase that inference at every call site.
 export const aiChat = (role: AiRole, params: Record<string, any>): Promise<any> =>
   withFallback(role, (model, reasoning) =>
-    aiClient().chat.completions.create({
+    aiClient(role).chat.completions.create({
       ...params,
       ...reasoningParams(reasoning),
       model,
@@ -139,7 +172,7 @@ export const aiParse = (
   params: Record<string, any>
 ): Promise<any> =>
   withFallback(role, (model, reasoning) =>
-    aiClient().chat.completions.parse({
+    aiClient(role).chat.completions.parse({
       ...params,
       ...reasoningParams(reasoning),
       model,
@@ -148,5 +181,5 @@ export const aiParse = (
 
 export const aiImage = (params: Record<string, any>): Promise<any> =>
   withFallback('image', (model) =>
-    aiClient().images.generate({ ...params, model } as any)
+    aiClient('image').images.generate({ ...params, model } as any)
   );

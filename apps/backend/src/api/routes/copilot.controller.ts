@@ -23,7 +23,7 @@ import { Request, Response } from 'express';
 import { RequestContext } from '@mastra/core/di';
 import { CheckPolicies } from '@postitza/backend/services/auth/permissions/permissions.ability';
 import { AuthorizationActions, Sections } from '@postitza/backend/services/auth/permissions/permission.exception.class';
-import { modelFor } from '@postitza/nestjs-libraries/openai/ai.config';
+import { aiClient, modelFor } from '@postitza/nestjs-libraries/openai/ai.config';
 
 export type ChannelsContext = {
   integrations: string;
@@ -81,6 +81,9 @@ export class CopilotController {
       cors: copilotCors(),
       runtime: new CopilotRuntime(),
       serviceAdapter: new OpenAIAdapter({
+        // The chat can live on a different gateway from drafting: this client
+        // carries the agent role's base URL and key (e.g. OpenRouter).
+        openai: aiClient('agent'),
         model: modelFor('agent'),
       }),
     });
@@ -136,6 +139,9 @@ export class CopilotController {
       cors: copilotCors(),
       runtime,
       serviceAdapter: new OpenAIAdapter({
+        // The chat can live on a different gateway from drafting: this client
+        // carries the agent role's base URL and key (e.g. OpenRouter).
+        openai: aiClient('agent'),
         model: modelFor('agent'),
       }),
     });
