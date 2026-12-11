@@ -100,16 +100,21 @@ Then in the browser: register an account, activate it from the email, sign in.
 
 ## 7. Backups
 
-The `scripts/backup-postgres.sh` script expects a host Postgres. With compose,
-run it inside the database container instead:
+[deploy/backup.mjs](<deploy/backup.mjs>) verifies every dump with
+`pg_restore --list` before keeping it, and can push the file to R2 with
+`rclone`. On the VPS it needs a Postgres client, or it can run inside the
+database container:
 
 ```bash
-docker compose -f deploy/docker-compose.prod.yaml exec -T postgres \
-  pg_dump -U postitza postitza | gzip > /srv/backups/postitza-$(date +%F).sql.gz
+# host install, then a nightly cron for the postitza user
+sudo apt install -y postgresql-client rclone
+
+# 30 2 * * * cd /srv/postitza && DATABASE_URL=postgresql://postitza:<pass>@localhost:5432/postitza \
+#   BACKUP_DIR=/srv/backups R2_REMOTE=r2:postitza node deploy/backup.mjs >> /var/log/postitza-backup.log 2>&1
 ```
 
-Put that in the postitza user's crontab at 02:30 and copy the files off the box
-(`rclone` to R2 is the cheapest option). **Restore one before you trust it.**
+Restore one into a scratch database before you trust the schedule — the drill is
+in [DEPLOY.md](<docs/DEPLOY.md#backups>).
 
 ## 8. Updating
 

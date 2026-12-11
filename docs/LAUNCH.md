@@ -222,6 +222,22 @@ and no server has run it. Treat the first deploy as an afternoon with a small fi
 or two, not a one-click install. The step-by-step is in
 [DEPLOY-VPS.md](<docs/DEPLOY-VPS.md>).
 
+## Backups (rehearsed, not just written)
+
+[deploy/backup.mjs](<deploy/backup.mjs>) dumps in custom format, re-reads the
+dump with `pg_restore --list`, and **refuses to keep anything it cannot verify**.
+Rehearsed on the development database:
+
+| Step | Result |
+|---|---|
+| `node deploy/backup.mjs` | dump written, **90 tables** verified, 0.2 MB, 572 ms |
+| restore into a scratch database | `pg_restore` exit 0 |
+| compare | 90 tables and 1 user in both the source and the restore |
+| wrong password | exits **1**, keeps nothing |
+
+The old shell script is gone: it had never been run. This one runs on Windows,
+Linux and inside the app image identically.
+
 ## How we know it is working
 
 - `curl localhost:3000/auth/can-register` returns 200

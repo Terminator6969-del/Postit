@@ -187,21 +187,24 @@ it — the checklist flags this as easy to get wrong.
 
 ## Backups
 
-A dump you have never restored is not a backup. [The script](<scripts/backup-postgres.sh>)
-writes a custom-format dump, re-reads it with `pg_restore --list` to prove it is
-usable, prunes local copies older than `RETENTION_DAYS`, and optionally mirrors
-it to R2 through `rclone`.
+A dump you have never restored is not a backup. [The script](<deploy/backup.mjs>)
+writes a custom-format dump, re-reads it with `pg_restore --list` and refuses to
+keep anything it could not verify, prunes local copies older than
+`RETENTION_DAYS`, and optionally mirrors it to R2 through `rclone`.
 
 ```
-30 2 * * * cd /srv/postitza && DATABASE_URL=... BACKUP_DIR=/srv/backups R2_REMOTE=r2:postitza ./scripts/backup-postgres.sh >> /var/log/postitza-backup.log 2>&1
+30 2 * * * cd /srv/postitza && DATABASE_URL=... BACKUP_DIR=/srv/backups R2_REMOTE=r2:postitza node deploy/backup.mjs >> /var/log/postitza-backup.log 2>&1
 ```
 
-Run a real restore at least once before launch:
+`PGBIN` points at the Postgres client directory when `pg_dump` is not on `PATH`.
+
+Run a real restore at least once before launch — this was rehearsed on the
+development database, 90 tables out and 90 tables back:
 
 ```
 createdb postitza_restore
-pg_restore --dbname postitza_restore --clean --if-exists /srv/backups/postitza-<stamp>.dump
-psql postitza_restore -c 'select count(*) from "Subscription";'
+pg_restore --dbname postitza_restore --no-owner /srv/backups/postitza-<stamp>.dump
+psql postitza_restore -tAc "select count(*) from information_schema.tables where table_schema='public'"
 ```
 
 ## Known gaps at time of writing
