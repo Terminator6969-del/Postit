@@ -130,14 +130,30 @@ in [DEPLOY.md](<docs/DEPLOY.md#backups>).
 
 ## 8. Updating
 
+The server never builds. [.github/workflows/release.yml](<.github/workflows/release.yml>)
+builds the image on every push to `main` and pushes
+`ghcr.io/<owner>/<repo>/app:<sha>` (and `:latest`). Deploy a tag with the
+release script, which gates on health and rolls back on its own:
+
 ```bash
 cd /srv/postitza
-git pull
-node deploy/preflight.mjs
-docker compose -f deploy/docker-compose.prod.yaml up -d --build
+IMAGE_TAG=<sha> DOMAIN=<your-domain> node deploy/release.mjs
 ```
 
-The database schema is applied by `prisma db push` on boot, so a deploy that
+It pulls, recreates the app container, waits for `/api/health`, runs the smoke
+test, and puts the previous tag back if either fails. The tag it just deployed
+is remembered in `.release-tag`.
+
+Server setup for pulling a private image once:
+
+```bash
+echo <github-token> | docker login ghcr.io -u <github-user> --password-stdin
+```
+
+Use [docker-compose.image.yaml](<deploy/docker-compose.image.yaml>) instead of the
+building compose file; everything except the `app` service is identical.
+
+The database schema is applied by `prisma db push` on boot, so a release that
 changes the schema rolls forward automatically.
 
 ## Troubleshooting
