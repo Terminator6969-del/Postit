@@ -9,7 +9,7 @@
 name: postitza
 
 x-app: &app
-  image: ghcr.io/${GITHUB_REPOSITORY:-postitza/postitza}/app:${IMAGE_TAG:-latest}
+  image: ${IMAGE:-ghcr.io/terminator6969-del/postit/app}:${IMAGE_TAG:-latest}
   restart: always
   env_file:
     - ../.env
