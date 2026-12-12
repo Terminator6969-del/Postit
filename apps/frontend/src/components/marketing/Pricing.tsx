@@ -236,7 +236,7 @@ export default function Pricing({
           <p className="text-[18px] font-normal leading-[23.44px] text-[#d1d1d1] sm:text-[22px] sm:leading-[28.64px]">
             Pick a plan, pay for a month or a year with Yoco, and publish until
             the period ends. No card is kept on file, nothing renews on its own,
-            and every price below already includes VAT.
+            and every price below is in rand.
           </p>
         </div>
       )}
@@ -281,8 +281,8 @@ export default function Pricing({
       </div>
 
       <p className="mt-6 max-w-[720px] text-center text-[15px] leading-[22px] text-white/55">
-        Prices are in South African rand and include 15% VAT. Yoco accepts South
-        African cards and instant EFT.
+        Prices are in South African rand. Yoco accepts South African cards and
+        instant EFT.
       </p>
 
       <div className="mt-20 w-full">

@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Pricing — PostitZA',
   description:
-    'PostitZA plans in South African rand, paid one period at a time through Yoco. Prices include VAT, no card is kept on file and nothing renews automatically.',
+    'PostitZA plans in South African rand, paid one period at a time through Yoco. No card is kept on file and nothing renews automatically.',
 };
 
 export default function PricingPage() {
@@ -28,8 +28,8 @@ export default function PricingPage() {
             </h1>
             <p className="mt-6 max-w-[680px] text-center text-[18px] font-normal leading-[23.44px] text-[#d1d1d1] sm:text-[22px] sm:leading-[28.64px]">
               Seven channels, one calendar, one payment per period. Every price
-              includes VAT and is charged in ZAR through Yoco — no card stays on
-              file and nothing renews on its own.
+              is in rand and charged through Yoco — no card stays on file and
+              nothing renews on its own.
             </p>
           </section>
           <Pricing showIntro={false} />

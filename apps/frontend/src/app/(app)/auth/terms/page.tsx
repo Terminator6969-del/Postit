@@ -42,7 +42,8 @@ export default function TermsPage() {
         Plans are billed in South African rand through Yoco. Payments are
         one-off for a defined period and do not auto-renew. A paid period ends
         on the date shown in your billing settings; access then returns to the
-        free tier until you pay again. Prices include VAT where applicable.
+        free tier until you pay again. Prices are in South African rand; VAT is
+        charged only once we are registered for it.
       </p>
 
       <h2>4. Availability and changes</h2>
