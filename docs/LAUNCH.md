@@ -1,5 +1,8 @@
 # Launch plan — PostitZA
 
+> Working from a checklist? **[LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md)** is the
+> tickable version of this document. Keep it updated as things land.
+
 This is the short version of "what are we doing and who does what". The goal is
 one real customer: signs up, connects a channel, schedules a post, watches it
 publish, pays R199 through Yoco.
