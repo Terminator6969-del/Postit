@@ -14,7 +14,7 @@ You cannot rebrand without these, and rebranding is the first code work.
 - [x] ⛔ **Pick the domain** you'll serve the app from (this becomes `FRONTEND_URL` and every OAuth callback).
 - [ ] ⛔ **Open the Yoco merchant account** — company registration + bank verification takes days, not minutes. Start now, it's the longest lead item.
 - [ ] ⛔ **Decide the legal entity** that signs the Yoco merchant agreement (Yoco requires a registered business).
-- [ ] **Decide pricing** — the ZAR table is set to R199 / R349 / R299 / R699 monthly. Sanity-check against what SA creators actually pay for tools.
+- [ ] **Decide pricing** — the ZAR table is set to R199 / R399 / R799 monthly. Sanity-check against what SA creators actually pay for tools.
 - [ ] **Reserve the social developer apps** (each has review queues, start early):
   - Meta app (covers Instagram Graph + Facebook Pages) — App Review for `instagram_content_publish`, `pages_manage_posts`
   - Meta/Threads app — Threads API access and publishing permissions

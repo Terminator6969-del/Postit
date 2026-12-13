@@ -38,7 +38,7 @@ Implements `PaymentProviderAbstract`. Only `platform`, `validateWebhook` and `pr
 
 **New — `libraries/nestjs-libraries/src/services/payment/pricing.za.ts`**
 
-ZAR, VAT-inclusive (VAT Act s65 requires consumer prices to include VAT): R199/R349/R299/R699 monthly, ~10 months for the annual. Channel limits are *not* duplicated — they're read from the upstream `pricing` table so the two can't drift.
+ZAR prices: R199/R399/R799 monthly, ~10 months for the annual. No VAT is charged while the business is below the registration threshold; if it registers, these prices need restating rather than a label change. Channel limits are *not* duplicated — they're read from the upstream `pricing` table so the two can't drift.
 
 **New — `apps/commands/src/tasks/expire.subscriptions.ts`**
 

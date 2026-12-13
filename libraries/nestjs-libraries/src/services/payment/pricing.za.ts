@@ -85,8 +85,8 @@ export const pricingZa: Record<ZaTier, ZaPlan> = {
     },
   },
   PRO: {
-    month: 349,
-    year: 3490,
+    month: 399,
+    year: 3990,
     features: {
       channel: 30,
       posts_per_month: 1000000,
@@ -103,8 +103,8 @@ export const pricingZa: Record<ZaTier, ZaPlan> = {
     },
   },
   ULTIMATE: {
-    month: 699,
-    year: 6990,
+    month: 799,
+    year: 7990,
     features: {
       channel: 100,
       posts_per_month: 1000000,

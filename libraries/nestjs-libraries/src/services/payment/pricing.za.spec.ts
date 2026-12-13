@@ -15,9 +15,9 @@ import {
 
 const expected = {
   STANDARD: { rand: [199, 1990], usd: [29, 278], channel: 5, credits: 350, webhooks: 2 },
-  PRO: { rand: [349, 3490], usd: [49, 470], channel: 30, credits: 600, webhooks: 30 },
+  PRO: { rand: [399, 3990], usd: [49, 470], channel: 30, credits: 600, webhooks: 30 },
   ULTIMATE: {
-    rand: [699, 6990],
+    rand: [799, 7990],
     usd: [99, 950],
     channel: 100,
     credits: 1200,
