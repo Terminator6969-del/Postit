@@ -101,11 +101,20 @@ export function RegisterAfter({
   const {
     isGeneral,
     genericOauth,
+    googleAuthEnabled,
     neynarClientId,
     appleClientId,
     billingEnabled,
     backendUrl,
   } = useVariables();
+  // Social buttons only appear when at least one can complete a signup.
+  const hasSocialLogin =
+    !isGeneral ||
+    genericOauth ||
+    googleAuthEnabled ||
+    !!appleClientId ||
+    !!neynarClientId ||
+    billingEnabled;
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const fireEvents = useFireEvents();
@@ -210,11 +219,14 @@ export function RegisterAfter({
               {t('sign_up', 'Sign Up')}
             </h1>
           </div>
-          <div className="text-[14px] mt-[32px] mb-[12px]">
-            {t('continue_with', 'Continue With')}
-          </div>
+          {hasSocialLogin && (
+            <div className="text-[14px] mt-[32px] mb-[12px]">
+              {t('continue_with', 'Continue With')}
+            </div>
+          )}
           <div className="flex flex-col text-[14px]">
-            {!isAfterProvider &&
+            {hasSocialLogin &&
+              !isAfterProvider &&
               (!isGeneral ? (
                 <GithubProvider />
               ) : (
@@ -222,14 +234,14 @@ export function RegisterAfter({
                   {genericOauth && isGeneral ? (
                     <OauthProvider />
                   ) : (
-                    <GoogleProvider />
+                    googleAuthEnabled && <GoogleProvider />
                   )}
                   {!!appleClientId && <AppleProvider />}
                   {!!neynarClientId && <FarcasterProvider />}
                   {billingEnabled && <WalletProvider />}
                 </div>
               ))}
-            {!isAfterProvider && (
+            {hasSocialLogin && !isAfterProvider && (
               <div className="h-[20px] mb-[24px] mt-[24px] relative">
                 <div className="absolute w-full h-[1px] bg-fifth top-[50%] -translate-y-[50%]" />
                 <div

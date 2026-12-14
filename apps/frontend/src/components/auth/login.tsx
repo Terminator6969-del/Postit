@@ -39,8 +39,19 @@ export function Login() {
     appleClientId,
     billingEnabled,
     genericOauth,
+    googleAuthEnabled,
     backendUrl,
   } = useVariables();
+
+  // The email form is always available; social buttons only appear when at
+  // least one of them can actually complete a login.
+  const hasSocialLogin =
+    !isGeneral ||
+    genericOauth ||
+    googleAuthEnabled ||
+    !!appleClientId ||
+    !!neynarClientId ||
+    billingEnabled;
   const resolver = useMemo(() => {
     return classValidatorResolver(LoginUserDto);
   }, []);
@@ -131,30 +142,34 @@ export function Login() {
               {t('sign_in', 'Sign In')}
             </h1>
           </div>
-          <div className="text-[14px] mt-[32px] mb-[12px]">
-            {t('continue_with', 'Continue With')}
-          </div>
+          {hasSocialLogin && (
+            <div className="text-[14px] mt-[32px] mb-[12px]">
+              {t('continue_with', 'Continue With')}
+            </div>
+          )}
           <div className="flex flex-col">
             {isGeneral && genericOauth ? (
               <OauthProvider />
             ) : !isGeneral ? (
               <GithubProvider />
-            ) : (
+            ) : hasSocialLogin ? (
               <div className="gap-[8px] flex">
-                <GoogleProvider />
+                {googleAuthEnabled && <GoogleProvider />}
                 {!!appleClientId && <AppleProvider />}
                 {!!neynarClientId && <FarcasterProvider />}
                 {billingEnabled && <WalletProvider />}
               </div>
-            )}
-            <div className="h-[20px] mb-[24px] mt-[24px] relative">
-              <div className="absolute w-full h-[1px] bg-fifth top-[50%] -translate-y-[50%]" />
-              <div
-                className={`absolute z-[1] justify-center items-center w-full start-0 -top-[4px] flex`}
-              >
-                <div className="px-[16px]">{t('or', 'or')}</div>
+            ) : null}
+            {hasSocialLogin && (
+              <div className="h-[20px] mb-[24px] mt-[24px] relative">
+                <div className="absolute w-full h-[1px] bg-fifth top-[50%] -translate-y-[50%]" />
+                <div
+                  className={`absolute z-[1] justify-center items-center w-full start-0 -top-[4px] flex`}
+                >
+                  <div className="px-[16px]">{t('or', 'or')}</div>
+                </div>
               </div>
-            </div>
+            )}
             <div className="flex flex-col gap-[12px]">
               <div className="text-textColor">
                 <Input

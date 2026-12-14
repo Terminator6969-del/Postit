@@ -113,7 +113,7 @@ export async function proxy(request: NextRequest) {
       ? ''
       : (url.indexOf('?') > -1 ? '&' : '?') +
         `provider=${(findIndex === 'settings'
-          ? process.env.POSTITZA_GENERIC_OAUTH
+          ? process.env.POSTITZA_GENERIC_OAUTH === 'true'
             ? 'generic'
             : 'github'
           : findIndex
