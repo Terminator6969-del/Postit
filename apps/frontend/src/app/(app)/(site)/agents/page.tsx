@@ -1,9 +1,9 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 export const metadata: Metadata = {
-  title: 'PostitZA - Agent',
+  title: 'Postit - Agent',
   description: '',
 };
 

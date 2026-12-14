@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { makeSecureId } from '@postitza/nestjs-libraries/services/make.secure.id';
 import { BadBody, SocialAbstract } from '../social.abstract';
 import { getSsrfSafeDispatcher } from '@postitza/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';

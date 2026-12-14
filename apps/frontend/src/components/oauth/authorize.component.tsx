@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import { FC, useCallback, useEffect, useState } from 'react';
@@ -224,7 +224,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
             <>
               <div className="border-t border-[#2A2929] pt-[16px]">
                 <div className="text-[14px] text-gray-400 mb-[12px]">
-                  This application is requesting access to your PostitZA
+                  This application is requesting access to your Postit
                   account. It will be able to:
                 </div>
                 <ul className="text-[14px] list-disc list-inside space-y-[4px]">
@@ -256,7 +256,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
                   onClick={signIn}
                   className="bg-[#612BD3] hover:bg-[#7B3FF2] text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
                 >
-                  Sign in to PostitZA
+                  Sign in to Postit
                 </button>
               )}
 

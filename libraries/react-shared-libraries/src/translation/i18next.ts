@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import i18next from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import resourcesToBackend from 'i18next-resources-to-backend';

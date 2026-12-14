@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { CreatePostDto } from '@postitza/nestjs-libraries/dtos/posts/create.post.dto';
 import { GetPostsDto } from '@postitza/nestjs-libraries/dtos/posts/get.posts.dto';
 import fetch, { FormData } from 'node-fetch';
@@ -13,7 +13,7 @@ function toQueryString(obj: Record<string, any>): string {
   return params.toString();
 }
 
-export default class PostitZA {
+export default class Postit {
   constructor(
     private _apiKey: string,
     private _path = 'https://api.postitza.com'

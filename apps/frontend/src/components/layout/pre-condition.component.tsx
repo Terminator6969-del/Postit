@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import React, { FC, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ModalWrapperComponent } from '@postitza/frontend/components/new-launch/modal.wrapper.component';
@@ -10,7 +10,7 @@ export const PreConditionComponentModal: FC = () => {
   return (
     <div className="flex flex-col gap-[16px]">
       <div className="whitespace-pre-line">
-        This social channel was previously connected to another PostitZA account.
+        This social channel was previously connected to another Postit account.
         {'\n'}
         To connect it during your trial, you can end the trial now: your plan's
         first payment is charged today instead of at the end of the trial, and

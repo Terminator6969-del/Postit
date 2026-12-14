@@ -1,11 +1,11 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 export const dynamic = 'force-dynamic';
 import { AdminStatsComponent } from '@postitza/frontend/components/admin/admin-stats.component';
 import { Metadata } from 'next';
 import { isGeneralServerSide } from '@postitza/helpers/utils/is.general.server.side';
 
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'PostitZA' : 'PostitZA'} Admin Stats`,
+  title: `${isGeneralServerSide() ? 'Postit' : 'Postit'} Admin Stats`,
   description: '',
 };
 

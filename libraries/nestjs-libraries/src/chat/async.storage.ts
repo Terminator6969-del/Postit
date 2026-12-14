@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 // context.ts
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { SelfHostedInstance } from '@postitza/nestjs-libraries/chat/mcp.relay.service';

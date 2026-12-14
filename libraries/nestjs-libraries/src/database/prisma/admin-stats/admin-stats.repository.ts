@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { PrismaRepository } from '@postitza/nestjs-libraries/database/prisma/prisma.service';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -317,7 +317,7 @@ export class AdminStatsRepository {
   }
 
   // Active OAuth authorizations first created in the range (MCP clients like
-  // Claude, Cursor or ChatGPT connecting to PostitZA), per client name. A
+  // Claude, Cursor or ChatGPT connecting to Postit), per client name. A
   // re-authorization upserts the same row, so it keeps its original createdAt
   // and is not counted again. Dynamic registration creates a new OAuthApp row
   // for every client install, so the counts are folded by the registered

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 // Dedicated pricing page. The landing page carries a short version of the same
 // section; this page repeats it without its own intro so the h1 stands alone.
 import type { Metadata } from 'next';
@@ -11,9 +11,9 @@ import { FAQS } from '@postitza/frontend/components/marketing/data';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Pricing — PostitZA',
+  title: 'Pricing — Postit',
   description:
-    'PostitZA plans in South African rand, paid one period at a time through Yoco. No card is kept on file and nothing renews automatically.',
+    'Postit plans in South African rand, paid one period at a time through Yoco. No card is kept on file and nothing renews automatically.',
 };
 
 export default function PricingPage() {

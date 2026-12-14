@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { FC } from 'react';
 import { useIntegration } from '@postitza/frontend/components/launches/helpers/use.integration';
 import { stripHtmlValidation } from '@postitza/helpers/utils/strip.html.validation';

@@ -37,7 +37,7 @@ export const signedWebhookHeaders = (
     timestamp,
     headers: {
       'Content-Type': 'application/json',
-      'User-Agent': 'PostitZA-Webhooks/1',
+      'User-Agent': 'Postit-Webhooks/1',
       'webhook-id': id,
       'webhook-timestamp': String(timestamp),
       'webhook-signature': signWebhookPayload(secret, id, timestamp, body),

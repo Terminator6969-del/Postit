@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { CreateOrgUserDto } from '@postitza/nestjs-libraries/dtos/auth/create.org.user.dto';
 import { HttpException, Injectable } from '@nestjs/common';
 import { OrganizationRepository } from '@postitza/nestjs-libraries/database/prisma/organizations/organization.repository';
@@ -144,7 +144,7 @@ export class OrganizationService {
       body.email
     );
     if (!users.length) {
-      throw new HttpException('No PostitZA account found for this email', 400);
+      throw new HttpException('No Postit account found for this email', 400);
     }
 
     if (users.length > 1) {

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Injectable } from '@nestjs/common';
 import { Provider, User } from '@prisma/client';
 import { CreateOrgUserDto } from '@postitza/nestjs-libraries/dtos/auth/create.org.user.dto';
@@ -60,7 +60,7 @@ export class AuthService {
         email,
         password: 'dev-only-password',
         provider: Provider.LOCAL,
-        company: 'PostitZA Demo',
+        company: 'Postit Demo',
       });
       const created = await this._organizationService.createOrgAndUser(
         body,

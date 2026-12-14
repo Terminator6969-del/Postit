@@ -1,6 +1,6 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 // Contract of the media normalization service (postitza-uploader schema/v1).
-// The service knows nothing about PostitZA: URLs in, metadata out.
+// The service knows nothing about Postit: URLs in, metadata out.
 export interface MediaProcessorJob {
   version: 1;
   type: 'video' | 'image';

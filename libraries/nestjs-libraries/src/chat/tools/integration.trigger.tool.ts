@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { AgentToolInterface } from '@postitza/nestjs-libraries/chat/agent.tool.interface';
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
@@ -131,7 +131,7 @@ export class IntegrationTriggerTool implements AgentToolInterface {
                   getIntegration
                 );
                 throw new Error(
-                  'The channel was disconnected because its token expired, the user needs to reconnect it in PostitZA'
+                  'The channel was disconnected because its token expired, the user needs to reconnect it in Postit'
                 );
               }
 
@@ -150,7 +150,7 @@ export class IntegrationTriggerTool implements AgentToolInterface {
 
             if (err instanceof RefreshToken) {
               throw new Error(
-                'The provider rejected the credentials even after refreshing the token, the user needs to reconnect the channel in PostitZA'
+                'The provider rejected the credentials even after refreshing the token, the user needs to reconnect the channel in Postit'
               );
             }
 

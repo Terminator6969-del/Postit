@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Context } from '@temporalio/activity';
 
 // Heartbeats are throttled by the SDK (min of ~80% of the workflow's

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   forwardRef,
   HttpException,
@@ -468,7 +468,7 @@ export class IntegrationService {
     return { success: true };
   }
 
-  // Connect links (public API): the link opens a PostitZA page that explains what
+  // Connect links (public API): the link opens a Postit page that explains what
   // connecting the channel means, and only from there the person is sent to
   // the platform. Like the invite links of the dashboard, only providers that
   // connect with a plain redirect can be linked.

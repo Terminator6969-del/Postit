@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Injectable } from '@nestjs/common';
 import { Agent } from '@mastra/core/agent';
 import { createOpenAI, openai } from '@ai-sdk/openai';
@@ -13,6 +13,7 @@ import { array, object, string } from 'zod';
 import { ModuleRef } from '@nestjs/core';
 import { toolList } from '@postitza/nestjs-libraries/chat/tools/tool.list';
 import { AgentToolInterface } from '@postitza/nestjs-libraries/chat/agent.tool.interface';
+import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import dayjs from 'dayjs';
 
 export const AgentState = object({
@@ -50,7 +51,7 @@ export class LoadToolsService {
           .filter((p) => !p.available || p.available())
           .map(async (p) => ({
             name: p.name as string,
-            tool: await p.run(),
+            tool: this.withToolStepCharge(await p.run()),
           }))
       )
     ).reduce(
@@ -60,6 +61,49 @@ export class LoadToolsService {
       }),
       {} as Record<string, any>
     );
+  }
+
+  // Every tool the agent runs is charged as one step, before the tool does any
+  // work. Only when billing is on: a self-hosted install stays unmetered. Tools
+  // that read the organisation from the request context pay against it; any
+  // tool without one (MCP without an org) runs uncharged rather than breaking.
+  private withToolStepCharge(tool: any) {
+    const original = tool?.execute;
+    if (typeof original !== 'function') {
+      return tool;
+    }
+
+    return {
+      ...tool,
+      execute: async (inputData: any, context: any) => {
+        let organization: any;
+        try {
+          const raw = context?.requestContext?.get?.('organization');
+          organization = raw ? JSON.parse(raw) : undefined;
+        } catch (e) {
+          organization = undefined;
+        }
+
+        if (process.env.BILLING_ENABLED && organization?.id) {
+          const subscriptionService = this._moduleRef.get(SubscriptionService, {
+            strict: false,
+          });
+
+          try {
+            await subscriptionService.chargeAction(
+              organization,
+              'agent_tool_step'
+            );
+          } catch (e) {
+            throw new Error(
+              'This action needs one AI credit and the account has none left this month.'
+            );
+          }
+        }
+
+        return original.call(tool, inputData, context);
+      },
+    };
   }
 
   // Tools a self-hosted instance must have to connect through the relay
@@ -120,7 +164,7 @@ export class LoadToolsService {
       - To change the provider settings of an existing post that was not published yet (scheduled or draft), first find it with postsListTool, then use postSettingsTool with the post's id. It only updates the settings - the content and the publish date stay as they are - and only the keys you pass are changed (get them with the integrationSchema tool). Show the user which post and which settings will change and get their confirmation first.
       - To change the attachments (media) of an existing post that was not published yet (scheduled or draft), first find it with postsListTool, then use postAttachmentsTool with the post's id. It only updates the attachments of the main post - the content, the settings and the publish date stay as they are - and the list you pass replaces all the existing attachments (an empty list removes them all). Show the user which post and which attachments it will have and get their confirmation first.
       - Never open the "modal with populated content" to edit an existing post - that modal only CREATES a new post, so using it to edit would duplicate the post. It is only for brand new posts.
-      - To delete a post, first find it with postsListTool, then use deletePostTool with the post's id. It deletes the post on that one channel (with its comments) - when the same post was created for several channels, ask the user which channels to delete it from and call deletePostTool once per post id. A repeating post is listed once per repetition with the same id - deleting it deletes all the repetitions. Deleting a published post only removes it from PostitZA, it stays live on the social network. Deletion cannot be undone, so show the user which post will be deleted (channel, date and text), mention the two cases above when they apply, and get their confirmation first.
+      - To delete a post, first find it with postsListTool, then use deletePostTool with the post's id. It deletes the post on that one channel (with its comments) - when the same post was created for several channels, ask the user which channels to delete it from and call deletePostTool once per post id. A repeating post is listed once per repetition with the same id - deleting it deletes all the repetitions. Deleting a published post only removes it from Postit, it stays live on the social network. Deletion cannot be undone, so show the user which post will be deleted (channel, date and text), mention the two cases above when they apply, and get their confirmation first.
       - To show the analytics of a channel, use integrationAnalyticsTool with the channel's id. To show the analytics of a published post, first find it with postsListTool, then use postAnalyticsTool with the post's id. The metrics differ per platform, an empty result means there is no data to show.
       - Between tools, we will reference things like: [output:name] and [input:name] to set the information right.
       - When outputting a date for the user, make sure it's human readable with time

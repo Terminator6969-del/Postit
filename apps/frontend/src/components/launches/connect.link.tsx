@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import { FC, ReactNode, useCallback, useState } from 'react';
@@ -155,7 +155,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
             <div className="relative w-[72px] h-[72px] rounded-[18px] bg-[#0B0A0A] border-[2px] border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-center">
               <img
                 src="/postitza.svg"
-                alt="PostitZA"
+                alt="Postit"
                 className="w-[40px] h-[44px]"
               />
             </div>
@@ -188,7 +188,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
             <h1 className="text-[24px] leading-[32px] font-semibold text-center">
               {t(
                 'connect_link_title',
-                'PostitZA wants to connect to your {{platform}}',
+                'Postit wants to connect to your {{platform}}',
                 values
               )}
             </h1>
@@ -209,7 +209,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
               >
                 {t(
                   'connect_link_automate',
-                  'PostitZA will automate your {{platform}} account: it can schedule and publish posts on your behalf',
+                  'Postit will automate your {{platform}} account: it can schedule and publish posts on your behalf',
                   values
                 )}
               </Row>
@@ -224,7 +224,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
               >
                 {t(
                   'connect_link_system',
-                  'Everything goes through the PostitZA system: your account is added to a PostitZA workspace and managed from there'
+                  'Everything goes through the Postit system: your account is added to a Postit workspace and managed from there'
                 )}
               </Row>
               {!!data.redirectTo && (
@@ -239,7 +239,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
                 >
                   {t(
                     'connect_link_redirect',
-                    'When you are done you will be sent to {{site}}, a website outside of PostitZA',
+                    'When you are done you will be sent to {{site}}, a website outside of Postit',
                     values
                   )}
                 </Row>

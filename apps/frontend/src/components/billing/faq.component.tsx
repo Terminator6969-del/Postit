@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import { FC, ReactNode, useCallback, useState } from 'react';
@@ -22,7 +22,7 @@ const useFaqList = () => {
       title: t('faq_where_is_the_source_code', 'Where is the source code?'),
       description: t(
         'faq_source_description',
-        'PostitZA is an open-source fork of Postiz, licensed under AGPL-3.0.'
+        'Postit is an open-source fork of Postiz, licensed under AGPL-3.0.'
       ),
       content: (
         <a
@@ -42,7 +42,7 @@ const useFaqList = () => {
       title: t('faq_what_are_channels', 'What are channels?'),
       description: t(
         'faq_postitza_postitza_allows_you_to_schedule_posts',
-        'A channel is a connected account or page you can schedule posts to. PostitZA supports Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, and Pinterest.'
+        'A channel is a connected account or page you can schedule posts to. Postit supports Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, and Pinterest.'
       ),
     },
     {
@@ -61,7 +61,7 @@ const useFaqList = () => {
             ),
             description: t(
               'faq_delete_account_description',
-              "If you don't want to continue using PostitZA, you can delete your account, including all your organizations, channels and posts. This action cannot be undone."
+              "If you don't want to continue using Postit, you can delete your account, including all your organizations, channels and posts. This action cannot be undone."
             ),
             content: <DeleteAccountComponent isLink={true} />,
           },

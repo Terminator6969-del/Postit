@@ -1,4 +1,4 @@
-﻿// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   AnalyticsData,
   AuthTokenDetails,
@@ -83,7 +83,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       return {
         type: 'bad-body',
         value:
-          "One of the media URLs is invalid or inaccessible, make sure it's being uploaded to PostitZA first",
+          "One of the media URLs is invalid or inaccessible, make sure it's being uploaded to Postit first",
       };
     }
     if (body.includes('4279009')) {

@@ -39,14 +39,14 @@ Set at minimum:
 
 | Variable | Value |
 |---|---|
-| `DOMAIN` | `postitza.co.za` (used by Caddy and the compose file) |
+| `DOMAIN` | `www.getpostit.co.za` (used by Caddy and the compose file) |
 | `POSTGRES_PASSWORD` | a long random string |
 | `TEMPORAL_DB_PASSWORD` | another long random string |
 | `JWT_SECRET` | `openssl rand -hex 32` |
 | `ENCRYPTION_PROVIDER` | `local` |
 | `ENCRYPTION_KEY` | `openssl rand -base64 32` |
-| `FRONTEND_URL`, `MAIN_URL` | `https://postitza.co.za` |
-| `NEXT_PUBLIC_BACKEND_URL` | `https://postitza.co.za/api` |
+| `FRONTEND_URL`, `MAIN_URL` | `https://www.getpostit.co.za` |
+| `NEXT_PUBLIC_BACKEND_URL` | `https://www.getpostit.co.za/api` |
 | `EMAIL_PROVIDER` | `resend` once your domain is verified |
 | `YOCO_SECRET_KEY`, `YOCO_WEBHOOK_SECRET` | from the Yoco dashboard |
 

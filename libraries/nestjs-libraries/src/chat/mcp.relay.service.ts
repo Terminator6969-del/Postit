@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { createTool } from '@mastra/core/tools';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -22,8 +22,8 @@ export interface SelfHostedInstance {
   apiKey: string;
 }
 
-// Every PostitZA MCP server since v2.19.0 (the first one with the API key /mcp
-// route) has these; a server without them is not a PostitZA instance
+// Every Postit MCP server since v2.19.0 (the first one with the API key /mcp
+// route) has these; a server without them is not a Postit instance
 const requiredTools = ['integrationList', 'integrationSchedulePostTool'];
 
 // Tool results are small JSON, an instance never needs this server to hold
@@ -71,7 +71,7 @@ const instanceFetch = async (url: string | URL, init?: RequestInit) => {
   });
 };
 
-// PostitZA Cloud relays the MCP connection of a self-hosted PostitZA: the person
+// Postit Cloud relays the MCP connection of a self-hosted Postit: the person
 // brings the instance and its API key on the consent screen ("Use
 // self-hosted"), and the tool calls of that connection run on the instance
 @Injectable()
@@ -95,7 +95,7 @@ export class McpRelayService {
       );
     } catch {
       throw new HttpException(
-        'Enter the address of your PostitZA instance, for example https://postitza.example.com',
+        'Enter the address of your Postit instance, for example https://postitza.example.com',
         HttpStatus.BAD_REQUEST
       );
     }
@@ -104,7 +104,7 @@ export class McpRelayService {
     // user "me" on company.com) is never sent anywhere
     if (url.username || url.password) {
       throw new HttpException(
-        'Enter the address of your PostitZA instance, for example https://postitza.example.com',
+        'Enter the address of your Postit instance, for example https://postitza.example.com',
         HttpStatus.BAD_REQUEST
       );
     }
@@ -116,14 +116,14 @@ export class McpRelayService {
       apiKey?.trim() || (fromSettings && decodeURIComponent(fromSettings[2]));
     if (!key) {
       throw new HttpException(
-        'Enter the API key of your PostitZA instance',
+        'Enter the API key of your Postit instance',
         HttpStatus.BAD_REQUEST
       );
     }
 
     if (!(await isSafePublicHttpsUrl(url.origin))) {
       throw new HttpException(
-        'Your PostitZA instance must be reachable from the internet over https',
+        'Your Postit instance must be reachable from the internet over https',
         HttpStatus.BAD_REQUEST
       );
     }
@@ -148,13 +148,13 @@ export class McpRelayService {
       } catch (err) {
         if (err instanceof StreamableHTTPError && err.code === 401) {
           throw new HttpException(
-            'Your PostitZA instance rejected this API key',
+            'Your Postit instance rejected this API key',
             HttpStatus.BAD_REQUEST
           );
         }
         if (err instanceof StreamableHTTPError && err.code === 403) {
           throw new HttpException(
-            'Your PostitZA instance refused the connection (403), make sure nothing in front of it blocks requests from PostitZA Cloud',
+            'Your Postit instance refused the connection (403), make sure nothing in front of it blocks requests from Postit Cloud',
             HttpStatus.BAD_REQUEST
           );
         }
@@ -164,7 +164,7 @@ export class McpRelayService {
 
       if (!requiredTools.every((name) => tools.includes(name))) {
         throw new HttpException(
-          `${url.origin} does not look like a PostitZA instance, or it runs a version older than v2.19.0`,
+          `${url.origin} does not look like a Postit instance, or it runs a version older than v2.19.0`,
           HttpStatus.BAD_REQUEST
         );
       }
@@ -178,7 +178,7 @@ export class McpRelayService {
         .filter((name) => !tools.includes(name));
       if (missing.length) {
         throw new HttpException(
-          `Your PostitZA instance is missing tools this connection needs (${missing.join(', ')}). Update it to the latest PostitZA version and connect again`,
+          `Your Postit instance is missing tools this connection needs (${missing.join(', ')}). Update it to the latest Postit version and connect again`,
           HttpStatus.BAD_REQUEST
         );
       }
@@ -187,7 +187,7 @@ export class McpRelayService {
     }
 
     throw new HttpException(
-      `Could not find a PostitZA MCP server at ${url.origin}. Paste the MCP URL from Settings > Agents / Dev (Agents, Developers or Public API on older versions) of your instance, and make sure it runs PostitZA v2.19.0 or newer`,
+      `Could not find a Postit MCP server at ${url.origin}. Paste the MCP URL from Settings > Agents / Dev (Agents, Developers or Public API on older versions) of your instance, and make sure it runs Postit v2.19.0 or newer`,
       HttpStatus.BAD_REQUEST
     );
   }
@@ -241,17 +241,17 @@ export class McpRelayService {
                 return this.failure(
                   tool,
                   text ||
-                    `${name} returned an unexpected answer from your PostitZA instance`
+                    `${name} returned an unexpected answer from your Postit instance`
                 );
               }
             }
 
-            // an instance on another PostitZA version can answer in another shape
+            // an instance on another Postit version can answer in another shape
             const check = await tool.outputSchema['~standard']?.validate(output);
             if (check?.issues) {
               return this.failure(
                 tool,
-                `Your PostitZA instance answered ${name} in a format this connection does not know, update the instance to the latest PostitZA version`
+                `Your Postit instance answered ${name} in a format this connection does not know, update the instance to the latest Postit version`
               );
             }
 
@@ -291,16 +291,16 @@ export class McpRelayService {
       // an instance older than this server doesn't have every tool yet
       if (text.startsWith('Unknown tool:')) {
         throw new Error(
-          `${name} is not available on your PostitZA instance: the feature it needs is not set up there, or the instance needs an update to the latest PostitZA version`
+          `${name} is not available on your Postit instance: the feature it needs is not set up there, or the instance needs an update to the latest Postit version`
         );
       }
       // arguments this server validated but an older instance doesn't accept
       if (text.startsWith('Tool validation failed')) {
         throw new Error(
-          `Your PostitZA instance runs an older version of ${name}, update it to the latest PostitZA version to use it`
+          `Your Postit instance runs an older version of ${name}, update it to the latest Postit version to use it`
         );
       }
-      throw new Error(text || `${name} failed on your PostitZA instance`);
+      throw new Error(text || `${name} failed on your Postit instance`);
     }
 
     return result;
@@ -319,7 +319,7 @@ export class McpRelayService {
         fetch: instanceFetch,
       }
     );
-    const client = new Client({ name: 'PostitZA Cloud', version: '1.0.0' });
+    const client = new Client({ name: 'Postit Cloud', version: '1.0.0' });
 
     try {
       await client.connect(transport, { timeout: 10000 });
@@ -367,18 +367,18 @@ export class McpRelayService {
   ) {
     const origin = new URL(instance.mcpUrl).origin;
     if (err instanceof StreamableHTTPError && err.code === 401) {
-      return `Your PostitZA instance (${origin}) rejected the saved API key, it was probably rotated, so this connection was removed. Connect PostitZA again to keep using your instance`;
+      return `Your Postit instance (${origin}) rejected the saved API key, it was probably rotated, so this connection was removed. Connect Postit again to keep using your instance`;
     }
     if (err instanceof StreamableHTTPError && err.code === 403) {
-      return `Your PostitZA instance (${origin}) refused the request (403), make sure nothing in front of it blocks requests from PostitZA Cloud`;
+      return `Your Postit instance (${origin}) refused the request (403), make sure nothing in front of it blocks requests from Postit Cloud`;
     }
     if (err instanceof McpError && err.code === ErrorCode.RequestTimeout) {
-      return `Your PostitZA instance (${origin}) did not answer ${name} in time`;
+      return `Your Postit instance (${origin}) did not answer ${name} in time`;
     }
     if (err instanceof McpError) {
-      return `Your PostitZA instance (${origin}) could not run ${name}: ${err.message}`;
+      return `Your Postit instance (${origin}) could not run ${name}: ${err.message}`;
     }
-    return `Could not reach your PostitZA instance (${origin}): ${
+    return `Could not reach your Postit instance (${origin}): ${
       err instanceof Error ? err.message : String(err)
     }. Make sure it is online and reachable from the internet`;
   }

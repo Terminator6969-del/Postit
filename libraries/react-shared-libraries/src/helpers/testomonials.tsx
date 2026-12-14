@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 export const testimonials1 = [
   {
     picture: '/auth/avatars/vincent.jpg',
@@ -18,7 +18,7 @@ export const testimonials1 = [
     description: 'AI & Tech Consultant',
     content: (
       <>
-        I just found out about PostitZA, a tool for scheduling social media.{' '}
+        I just found out about Postit, a tool for scheduling social media.{' '}
         {'\n'}
         Exactly what I wish there was a few years back, I even thought of
         building one myself at one point, but didn't have the time to. {'\n'}
@@ -32,7 +32,7 @@ export const testimonials1 = [
         I've used a few scheduling tools before and most of them are either
         expensive or try to be "all-in-one marketing platforms." {'\n'}
         {'\n'}
-        PostitZA seems to focus on just doing one thing well. {'\n'}
+        Postit seems to focus on just doing one thing well. {'\n'}
         {'\n'}
       </>
     ),
@@ -43,7 +43,7 @@ export const testimonials1 = [
     description: 'CEO',
     content: (
       <>
-        As a privacy-first company we appreciate being able to self-host PostitZA!
+        As a privacy-first company we appreciate being able to self-host Postit!
         It brings all the core functionality of a social media scheduler plus a
         lot of AI to make things faster. It's also very easy to deploy and use,
         great work!
@@ -67,9 +67,9 @@ export const testimonials1 = [
     description: 'Data Analyst',
     content: (
       <>
-        PostitZA changed how we manage our social media presence by aggregating
+        Postit changed how we manage our social media presence by aggregating
         our platforms into one effective tool. Post scheduling, and AI post
-        ideation are two of the many features that come with PostitZA, and have
+        ideation are two of the many features that come with Postit, and have
         made our management of social media simple and effective! Highly
         recommend
       </>
@@ -82,7 +82,7 @@ export const testimonials1 = [
     content: (
       <>
         It only takes 10 minutes to set up your X scheduling automation. {'\n'}
-        n8n + PostitZA =🔥Never miss a day of posting again: {'\n\n'}→ Easy to get
+        n8n + Postit =🔥Never miss a day of posting again: {'\n\n'}→ Easy to get
         started {'\n'}→ Tutorial video included {'\n'}→ Automated content
         creation {'\n'}→ Multi-platform publishing {'\n'}→ Self-hosted (no
         monthly fees) {'\n'}→ Open-source (customize everything) {'\n'}
@@ -107,7 +107,7 @@ export const testimonials1 = [
     description: 'AI Specialist',
     content: (
       <>
-        Manage all your social media accounts from a single place: PostitZA, a
+        Manage all your social media accounts from a single place: Postit, a
         really cool tool I recently discovered :D! {'\n'}
         It comes with a bunch of cool tools for posting at specific times,
         posting across multiple platforms simultaneously, etc. And all of this
@@ -125,18 +125,18 @@ export const testimonials2 = [
     description: 'Senior frontend developer',
     content: (
       <>
-        🌟 Exciting news! 🚀 I've just started using PostitZA, a fantastic new
+        🌟 Exciting news! 🚀 I've just started using Postit, a fantastic new
         tool for scheduling my social media content! {'\n\n'}
-        Why did I choose PostitZA? The ability to self-host it means significant
+        Why did I choose Postit? The ability to self-host it means significant
         savings for me! 💰 {'\n\n'}
-        PostitZA is an open-source scheduling tool that allows you to plan and
+        Postit is an open-source scheduling tool that allows you to plan and
         automate posts across 19+ platforms, including X, LinkedIn, BlueSky, and
         Mastodon. {'\n\n'}
         With its powerful editor, you can easily connect your accounts, create
         rich scheduled posts, and manage multiple channels all in one place.
         Plus, it supports image uploads, recurring posts, and timezone-aware
         scheduling! 📅✨ {'\n\n'}
-        Built with privacy and flexibility in mind, PostitZA can run on your own
+        Built with privacy and flexibility in mind, Postit can run on your own
         infrastructure or be used as a hosted service. It's perfect for
         individuals, teams, and communities looking for control and automation
         without the unnecessary bloat. {'\n\n'}
@@ -174,7 +174,7 @@ export const testimonials2 = [
     description: 'Digital Marketing Manager',
     content: (
       <>
-        PostitZA makes it so easy to plan ahead. The AI suggestions are relevant,
+        Postit makes it so easy to plan ahead. The AI suggestions are relevant,
         and the platform feels lightweight but powerful
       </>
     ),
@@ -188,7 +188,7 @@ export const testimonials2 = [
         Good tool for social media campaigns. The great thing is that the
         platform constantly evolves - new features appear all the time, so I can
         follow the latest trends (latest AI developments) without leaving
-        PostitZA.
+        Postit.
       </>
     ),
   },

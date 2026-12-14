@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import { useModals } from '@postitza/frontend/components/layout/new-modal';
@@ -284,7 +284,7 @@ const ExtensionNotFound: FC = () => {
       <p className="text-[14px] text-textColor/80">
         {t(
           'extension_not_available',
-          'The PostitZA browser extension is not installed or disabled. You need to install and enable it before connecting this channel.'
+          'The Postit browser extension is not installed or disabled. You need to install and enable it before connecting this channel.'
         )}
       </p>
       <div className="flex gap-[10px]">
@@ -354,7 +354,7 @@ export const useExtensionConnect = () => {
         toaster.show(
           t(
             'extension_not_installed',
-            'PostitZA browser extension is not installed or not reachable.'
+            'Postit browser extension is not installed or not reachable.'
           ),
           'warning'
         );
@@ -453,7 +453,7 @@ const ChromeExtensionWarning: FC<{
           We will store your cookies securely to facilitate the connection.
         </li>
         <li>
-          PostitZA does not take responsibility for any issues arising or account
+          Postit does not take responsibility for any issues arising or account
           termination due to the use of this method.
         </li>
       </ul>

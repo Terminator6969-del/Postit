@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Pre-deploy check for PostitZA. Run it on the server, from the repo root,
+// Pre-deploy check for Postit. Run it on the server, from the repo root,
 // before `docker compose up` (or before starting pm2):
 //
 //   node deploy/preflight.mjs
@@ -201,7 +201,7 @@ for (const result of results) {
 
 // --- report --------------------------------------------------------------
 console.log('');
-console.log(`PostitZA preflight --" ${new Date().toISOString()}`);
+console.log(`Postit preflight --" ${new Date().toISOString()}`);
 console.log(`Node ${process.versions.node}`);
 console.log('');
 

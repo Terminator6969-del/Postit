@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { TemporalModule } from 'nestjs-temporal-core';
 import { socialIntegrationList } from '@postitza/nestjs-libraries/integrations/integration.manager';
 import { emailQueues } from '@postitza/nestjs-libraries/temporal/email.queues';

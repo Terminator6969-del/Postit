@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import { FC, useCallback, useEffect, useRef } from 'react';
@@ -33,7 +33,7 @@ export const Onboarding: FC = () => {
     }
     modalOpen.current = true;
     modal.openModal({
-      // title: t('onboarding', 'Welcome to PostitZA'),
+      // title: t('onboarding', 'Welcome to Postit'),
       withCloseButton: true,
       closeOnEscape: false,
       removeLayout: true,

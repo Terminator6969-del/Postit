@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Agent } from 'undici';
 import axios, { AxiosInstance } from 'axios';
 import dns from 'node:dns';
@@ -62,7 +62,7 @@ const ssrfSafeAxios = axios.create({
   } as https.AgentOptions),
 });
 
-// Self-hosters legitimately connect PostitZA to WordPress/Mastodon/Lemmy/Listmonk
+// Self-hosters legitimately connect Postit to WordPress/Mastodon/Lemmy/Listmonk
 // instances that live on a private network (e.g. the same Docker network or VPC).
 // Setting DISABLE_SSRF_PROTECTION=true opts those deployments out of the IP
 // guard. It stays ON by default so the hosted product is protected.

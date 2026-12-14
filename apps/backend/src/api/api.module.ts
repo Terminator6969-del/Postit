@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AuthController } from '@postitza/backend/api/routes/auth.controller';
 import { AuthService } from '@postitza/backend/services/auth/auth.service';
@@ -36,7 +36,6 @@ import { SignatureController } from '@postitza/backend/api/routes/signature.cont
 import { AutopostController } from '@postitza/backend/api/routes/autopost.controller';
 import { SetsController } from '@postitza/backend/api/routes/sets.controller';
 import { ThirdPartyController } from '@postitza/backend/api/routes/third-party.controller';
-import { MonitorController } from '@postitza/backend/api/routes/monitor.controller';
 import { HealthController } from '@postitza/backend/api/routes/health.controller';
 import { NoAuthIntegrationsController } from '@postitza/backend/api/routes/no.auth.integrations.controller';
 import { EnterpriseController } from '@postitza/backend/api/routes/enterprise.controller';
@@ -92,7 +91,6 @@ const authenticatedController = [
         PaymentController,
         AuthController,
         PublicController,
-        MonitorController,
         HealthController,
         EnterpriseController,
         NoAuthIntegrationsController,

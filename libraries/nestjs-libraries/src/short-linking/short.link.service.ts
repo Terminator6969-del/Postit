@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Dub } from '@postitza/nestjs-libraries/short-linking/providers/dub';
 import { Empty } from '@postitza/nestjs-libraries/short-linking/providers/empty';
 import { ShortLinking } from '@postitza/nestjs-libraries/short-linking/short-linking.interface';

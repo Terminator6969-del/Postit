@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Command } from 'nestjs-command';
 import { Injectable } from '@nestjs/common';
 import { ConfigurationChecker } from '@postitza/helpers/configuration/configuration.checker';

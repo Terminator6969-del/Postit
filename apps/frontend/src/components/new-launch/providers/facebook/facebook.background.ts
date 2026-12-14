@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { FACEBOOK_PRESETS } from '@postitza/nestjs-libraries/dtos/posts/providers-settings/facebook.dto';
 
 // Facebook does not expose the real preset assets, so we approximate each

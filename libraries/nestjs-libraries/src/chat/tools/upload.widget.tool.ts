@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { AgentToolInterface } from '@postitza/nestjs-libraries/chat/agent.tool.interface';
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
@@ -18,7 +18,7 @@ export class UploadWidgetTool implements AgentToolInterface {
       id: 'uploadWidgetTool',
       description: `Show the user an upload widget to add images or videos from their own device to the media library.
 Use this when the user wants to attach a local file to a post. When the media is already available on a public URL, use uploadFromUrlTool instead.
-The widget is only displayed by apps that support MCP Apps (interactive UI); in any other app no widget appears, and local files go through the PostitZA CLI (postitza upload, https://docs.postitza.com/cli/introduction) or the public API (POST /public/v1/upload with an API key, https://docs.postitza.com/public-api/introduction). uploadFromUrlTool is only for public URLs.
+The widget is only displayed by apps that support MCP Apps (interactive UI); in any other app no widget appears, and local files go through the Postit CLI (postitza upload, https://docs.postitza.com/cli/introduction) or the public API (POST /public/v1/upload with an API key, https://docs.postitza.com/public-api/introduction). uploadFromUrlTool is only for public URLs.
 Returns a sessionId: the files the user uploads are reported in the conversation, and can also be read with uploadWidgetStatusTool.`,
       mcp: {
         annotations: {

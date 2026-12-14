@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { initializeSentry } from '@postitza/nestjs-libraries/sentry/initialize.sentry';
 initializeSentry('orchestrator', true);
 import 'source-map-support/register';

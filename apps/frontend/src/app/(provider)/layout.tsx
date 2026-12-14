@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { MantineWrapper } from '@postitza/react/helpers/mantine.wrapper';
 
 export const dynamic = 'force-dynamic';

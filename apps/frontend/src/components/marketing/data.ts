@@ -1,4 +1,4 @@
-// Content data for the PostitZA landing page clone.
+// Content data for the Postit landing page clone.
 export type Agent = { href: string; label: string; icon: string };
 export type Channel = { slug: string; label: string; icon: string };
 export type Faq = { q: string; a: string };
@@ -118,16 +118,16 @@ export const CHANNELS: Channel[] = [
 
 export const FAQS: Faq[] = [
   {
-    q: "What is PostitZA?",
-    a: "<p>PostitZA is a social media scheduler built in South Africa. You write a post once, choose the channels, and everything lands in one visual calendar where you can review and reschedule before it goes out.</p><p>It supports Instagram, TikTok, Facebook, YouTube, LinkedIn, Threads and Pinterest. Each connected account counts as one channel.</p>"
+    q: "What is Postit?",
+    a: "<p>Postit is a social media scheduler built in South Africa. You write a post once, choose the channels, and everything lands in one visual calendar where you can review and reschedule before it goes out.</p><p>It supports Instagram, TikTok, Facebook, YouTube, LinkedIn, Threads and Pinterest. Each connected account counts as one channel.</p>"
   },
   {
-    q: "Which social networks does PostitZA support?",
+    q: "Which social networks does Postit support?",
     a: "<p>This build supports seven networks: Instagram, TikTok, Facebook, YouTube, LinkedIn (profiles and pages), Threads and Pinterest.</p><p>Each connected account counts as one channel, and you can swap channels at any time.</p>"
   },
   {
     q: "How much does it cost?",
-    a: "<p>PostitZA is priced in rand and payments are handled by Yoco. Billing is switched off in this local build, so you can explore the dashboard without a payment method.</p><p>If you host it yourself, the software costs nothing beyond your own infrastructure.</p>"
+    a: "<p>Postit is priced in rand and payments are handled by Yoco. Billing is switched off in this local build, so you can explore the dashboard without a payment method.</p><p>If you host it yourself, the software costs nothing beyond your own infrastructure.</p>"
   },
   {
     q: "Can I schedule posts for a specific time?",
@@ -135,14 +135,14 @@ export const FAQS: Faq[] = [
   },
   {
     q: "Can I cross-post the same content to multiple platforms?",
-    a: "<p>Yes. Write a post once, pick the channels, and PostitZA publishes to all of them at the time you choose. Each channel gets its own preview so you can adjust the copy or media before it goes out.</p>"
+    a: "<p>Yes. Write a post once, pick the channels, and Postit publishes to all of them at the time you choose. Each channel gets its own preview so you can adjust the copy or media before it goes out.</p>"
   },
   {
     q: "Can I manage multiple brands or clients?",
     a: "<p>Yes. Organise your channels into separate workspaces so each brand or client has its own clean calendar, channels and team members. This is useful for agencies and freelancers running several accounts.</p>"
   },
   {
-    q: "Does PostitZA have analytics?",
+    q: "Does Postit have analytics?",
     a: "<p>Yes. See per-channel and per-post analytics in one dashboard. Coverage depends on what each network exposes through its official insights API, so some platforms show more detail than others.</p>"
   },
   {
@@ -150,8 +150,8 @@ export const FAQS: Faq[] = [
     a: "<p>Yes. Invite team members to a workspace so everyone works from the same calendar. Admins manage channels and settings; members draft, schedule and review posts.</p>"
   },
   {
-    q: "Is PostitZA open source?",
-    a: "<p>Yes. You can self-host PostitZA with your own database and connect your own social accounts using your own developer credentials.</p>"
+    q: "Is Postit open source?",
+    a: "<p>Yes. You can self-host Postit with your own database and connect your own social accounts using your own developer credentials.</p>"
   },
   {
     q: "Do I need to connect a channel to try it?",

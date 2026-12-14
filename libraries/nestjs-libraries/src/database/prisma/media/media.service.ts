@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
 import { MediaRepository } from '@postitza/nestjs-libraries/database/prisma/media/media.repository';
 import { OpenaiService } from '@postitza/nestjs-libraries/openai/openai.service';

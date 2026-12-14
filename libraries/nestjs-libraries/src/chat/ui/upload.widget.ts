@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { getMaxSize } from '@postitza/nestjs-libraries/upload/custom.upload.validation';
 
 const megabytes = (mime: string) => Math.floor(getMaxSize(mime) / 1024 / 1024);

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 export const CLIPPING_WIDGET_URI = 'ui://postitza/clipping';
 
 // MCP Apps (SEP-1865) widget, same shape as the upload widget: a single

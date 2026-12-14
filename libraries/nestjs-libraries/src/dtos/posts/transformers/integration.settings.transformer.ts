@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Transform, Type } from 'class-transformer';
 import { IntegrationService } from '@postitza/nestjs-libraries/database/prisma/integrations/integration.service';
 import { Injectable } from '@nestjs/common';

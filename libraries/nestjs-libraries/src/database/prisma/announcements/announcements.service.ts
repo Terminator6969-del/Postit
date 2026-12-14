@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Injectable } from '@nestjs/common';
 import { AnnouncementsRepository } from '@postitza/nestjs-libraries/database/prisma/announcements/announcements.repository';
 import { AnnouncementDto } from '@postitza/nestjs-libraries/dtos/announcements/announcements.dto';

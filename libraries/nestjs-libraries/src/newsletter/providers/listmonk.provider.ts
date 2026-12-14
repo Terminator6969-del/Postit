@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { NewsletterInterface } from '@postitza/nestjs-libraries/newsletter/newsletter.interface';
 
 export class ListmonkProvider implements NewsletterInterface {
@@ -33,7 +33,7 @@ export class ListmonkProvider implements NewsletterInterface {
       const welcomeEmail = {
         subscriber_id: id,
         template_id: +process.env.LISTMONK_WELCOME_TEMPLATE_ID,
-        subject: 'Welcome to PostitZA 🚀',
+        subject: 'Welcome to Postit 🚀',
       };
 
       await fetch(`${process.env.LISTMONK_DOMAIN}/api/tx`, {

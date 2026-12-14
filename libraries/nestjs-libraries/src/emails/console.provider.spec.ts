@@ -29,7 +29,7 @@ describe('console email provider', () => {
       'someone@example.com',
       'Reset your password',
       '<a href="http://localhost:4200/auth/forgot/token">here</a>',
-      'PostitZA',
+      'Postit',
       'hello@postitza.dev'
     );
 

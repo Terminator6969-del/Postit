@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   AuthTokenDetails,
   PostDetails,
@@ -19,7 +19,7 @@ import { hasExtension } from '@postitza/helpers/utils/has.extension';
 import { DashboardFunction } from '@postitza/nestjs-libraries/integrations/dashboard.function.decorator';
 
 const TUMBLR_API_URL = 'https://api.tumblr.com/v2';
-const TUMBLR_USER_AGENT = 'PostitZA/1.0 (+https://postitza.com)';
+const TUMBLR_USER_AGENT = 'Postit/1.0 (+https://postitza.com)';
 const TUMBLR_TEXT_BLOCK_LIMIT = 4096;
 const TUMBLR_DEFAULT_VIDEO_WIDTH = 540;
 const TUMBLR_DEFAULT_VIDEO_HEIGHT = 405;

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 
 // Silence cutting with ffmpeg: `silencedetect` reports where the quiet parts
 // are, then the video is rebuilt from the speech-only segments. No GPU, no

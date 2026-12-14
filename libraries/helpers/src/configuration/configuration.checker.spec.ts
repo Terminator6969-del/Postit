@@ -52,6 +52,29 @@ describe('ConfigurationChecker', () => {
     }
   );
 
+  it.each(['NOT_SECURED=true', 'NOT_SECURED=1'])(
+    'blocks an insecure cookie flag in production (%s)',
+    (flag) => {
+      const [key, value] = flag.split('=');
+      const checker = configure({
+        NODE_ENV: 'production',
+        ENCRYPTION_PROVIDER: 'local',
+        ENCRYPTION_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+        [key]: value,
+      });
+
+      expect(checker.getCriticalIssues()).toEqual([
+        'NOT_SECURED is set: session cookies would not be Secure or httpOnly in production. Remove it from the server environment.',
+      ]);
+    }
+  );
+
+  it('ignores NOT_SECURED outside production', () => {
+    expect(
+      configure({ NODE_ENV: 'development', NOT_SECURED: 'true' }).getCriticalIssues()
+    ).toEqual([]);
+  });
+
   it.each(['redis://localhost:6379', 'rediss://:password@cache.example:6380/'])(
     'accepts %s as a Redis URL',
     (REDIS_URL) => {

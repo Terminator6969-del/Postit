@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   AuthTokenDetails,
   PostDetails,
@@ -397,7 +397,7 @@ export class DiscordProvider extends SocialAbstract implements SocialProvider {
     if (body.includes('401: Unauthorized')) {
       return {
         type: 'bad-body',
-        value: 'Discord rejected the PostitZA bot token, reconnecting will not help',
+        value: 'Discord rejected the Postit bot token, reconnecting will not help',
       };
     }
 

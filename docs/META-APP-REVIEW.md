@@ -23,10 +23,10 @@ anything else.
 3. Name: `PostitZA`. Contact email: yours. Business portfolio: create one if you
    have none.
 4. App settings → Basic:
-   - **App Domains**: `postitza.co.za`
-   - **Privacy Policy URL**: `https://postitza.co.za/privacy`
-   - **Terms of Service URL**: `https://postitza.co.za/terms`
-   - **Data Deletion Instructions URL**: `https://postitza.co.za/privacy#deletion`
+   - **App Domains**: `getpostit.co.za`
+   - **Privacy Policy URL**: `https://www.getpostit.co.za/privacy`
+   - **Terms of Service URL**: `https://www.getpostit.co.za/terms`
+   - **Data Deletion Instructions URL**: `https://www.getpostit.co.za/privacy#deletion`
    - **Category**: Business and pages
 
 ## 2. Add the products
@@ -40,8 +40,8 @@ anything else.
 Exact paths, matching what the code sends:
 
 ```
-https://postitza.co.za/integrations/social/facebook
-https://postitza.co.za/integrations/social/instagram
+https://www.getpostit.co.za/integrations/social/facebook
+https://www.getpostit.co.za/integrations/social/instagram
 ```
 
 If you later add Threads or LinkedIn the pattern is the same:
@@ -72,7 +72,7 @@ Ask for the minimum. Every extra permission is another thing to justify.
 Reviewers reject submissions where the video does not show the actual
 permission being used. Record exactly this, in this order:
 
-1. **Show the URL bar** — `https://postitza.co.za` — so the app is tied to the domain.
+1. **Show the URL bar** — `https://www.getpostit.co.za` — so the app is tied to the domain.
 2. Register or sign in, land on the calendar.
 3. Click **Add channel** → **Facebook** → the Facebook consent screen appears:
    pause 2 seconds so every permission is readable, then **Continue**.

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 // Port of the cloned marketing site. The upstream version loads FAQs and
 // testimonials from a Drizzle/Postgres table; this fork has no such table, so
 // we use the static copy shipped in data.ts (the same fallback upstream uses).

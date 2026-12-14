@@ -279,7 +279,7 @@ export const isTimezone = (timezone: string) => {
   }
 };
 
-// PostitZA is South-Africa-only: SAST (UTC+2, no DST) unless a user has
+// Postit is South-Africa-only: SAST (UTC+2, no DST) unless a user has
 // explicitly chosen another valid timezone.
 export const DEFAULT_TIMEZONE = 'Africa/Johannesburg';
 

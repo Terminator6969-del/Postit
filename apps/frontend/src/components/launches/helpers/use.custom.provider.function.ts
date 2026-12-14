@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { useIntegration } from '@postitza/frontend/components/launches/helpers/use.integration';
 import { useCallback } from 'react';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';

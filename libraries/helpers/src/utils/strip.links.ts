@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 // Scheme'd URLs - keep this in sync with the URL detection used by the short
 // linking service
 const schemeUrl =

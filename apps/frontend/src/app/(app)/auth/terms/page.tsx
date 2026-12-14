@@ -1,11 +1,11 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Terms of Service | PostitZA',
+  title: 'Terms of Service | Postit',
 };
 
 /**
- * PostitZA terms. Placeholder for local development.
+ * Postit terms. Placeholder for local development.
  * TODO(legal): replace [LEGAL ENTITY NAME] with the registered South African
  * company that signs the Yoco merchant agreement, and have an attorney review
  * before accepting a single paying customer.
@@ -17,7 +17,7 @@ export default function TermsPage() {
       <p className="text-sm opacity-70">Last updated: 18 November 2026</p>
 
       <p>
-        These Terms govern your use of PostitZA, a social-media scheduling
+        These Terms govern your use of Postit, a social-media scheduling
         service operated from South Africa by [LEGAL ENTITY NAME] (&ldquo;we&rdquo;,
         &ldquo;us&rdquo;). By creating an account you agree to them.
       </p>

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Button } from '@postitza/react/form/button';
 import React, { FC, useCallback, useState } from 'react';
 import clsx from 'clsx';

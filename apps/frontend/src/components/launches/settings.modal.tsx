@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { TopTitle } from '@postitza/frontend/components/launches/helpers/top.title.component';
 import React, { FC, useCallback, useState } from 'react';
 import { useModals } from '@postitza/frontend/components/layout/new-modal';

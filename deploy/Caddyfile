@@ -15,3 +15,9 @@
 		-Server
 	}
 }
+
+# The bare domain redirects to the canonical www host, so a link typed without
+# www still lands on the same session and the same certificate.
+getpostit.co.za {
+	redir https://www.getpostit.co.za{uri} permanent
+}

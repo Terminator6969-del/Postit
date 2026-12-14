@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { BillingComponent } from '@postitza/frontend/components/billing/billing.component';
 import { useUser } from '@postitza/frontend/components/layout/user.context';
 import { useVariables } from '@postitza/react/helpers/variable.context';
@@ -24,7 +24,7 @@ export const BillingAfter = () => {
         <h1 className="text-3xl [@media(max-width:1024px)]:text-xl">
           {t(
             'join_10000_entrepreneurs_who_use_postitza',
-            'Join 10,000+ Entrepreneurs Who Use PostitZA'
+            'Join 10,000+ Entrepreneurs Who Use Postit'
           )}
           <br />
           {t(

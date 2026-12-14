@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   Body,
   Controller,
@@ -378,7 +378,7 @@ export class NoAuthIntegrationsController {
   }
 
   // The page of a connect link (POST /public/v1/integrations/connect), the
-  // person who opens it may have no PostitZA account
+  // person who opens it may have no Postit account
   @Get('/public/connect/:token')
   getConnectLink(@Param('token') token: string) {
     return this._integrationService.getConnectLink(token);
@@ -409,7 +409,7 @@ export class NoAuthIntegrationsController {
     );
     if (!ability.can(AuthorizationActions.Create, Sections.CHANNEL)) {
       throw new HttpException(
-        'This PostitZA workspace reached the channel limit of its plan, it has to be upgraded before another channel can be added',
+        'This Postit workspace reached the channel limit of its plan, it has to be upgraded before another channel can be added',
         400
       );
     }

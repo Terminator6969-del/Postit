@@ -55,6 +55,7 @@ export class ConfigurationChecker {
       ...this.checkEncryption(),
       ...this.checkYoco(),
       ...this.checkEmail(),
+      ...this.checkInsecureDevFlags(),
     ];
     this.issues.push(...this.criticalIssues);
   }
@@ -208,6 +209,31 @@ export class ConfigurationChecker {
       default:
         issues.push('ENCRYPTION_PROVIDER must be local or aws-kms when set');
     }
+    return issues;
+  }
+
+  // The environment under test is the parsed config first, falling back to the
+  // live process; the checker is used both against files and against a stub.
+  private isProduction() {
+    return (this.get('NODE_ENV') || process.env.NODE_ENV) === 'production';
+  }
+
+  // NOT_SECURED turns off the Secure/httpOnly flags on the session cookie and
+  // exposes auth headers through CORS. It exists for local http only; a laptop
+  // .env copied to a server would silently downgrade every session.
+  private checkInsecureDevFlags(): string[] {
+    if (!this.isProduction()) {
+      return [];
+    }
+
+    const issues: string[] = [];
+    const insecure = (this.get('NOT_SECURED') || '').toLowerCase();
+    if (insecure && insecure !== 'false' && insecure !== '0') {
+      issues.push(
+        'NOT_SECURED is set: session cookies would not be Secure or httpOnly in production. Remove it from the server environment.'
+      );
+    }
+
     return issues;
   }
 

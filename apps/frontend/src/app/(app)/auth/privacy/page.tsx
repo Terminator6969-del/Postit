@@ -1,11 +1,11 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Privacy Policy | PostitZA',
+  title: 'Privacy Policy | Postit',
 };
 
 /**
- * PostitZA privacy notice, aligned with POPIA (Act 4 of 2013).
+ * Postit privacy notice, aligned with POPIA (Act 4 of 2013).
  * TODO(legal): replace [LEGAL ENTITY NAME] and [INFORMATION OFFICER EMAIL],
  * register the Information Officer, and have an attorney review before launch.
  */
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       <p className="text-sm opacity-70">Last updated: 11 December 2026</p>
 
       <p>
-        PostitZA is operated from South Africa by [LEGAL ENTITY NAME]. We
+        Postit is operated from South Africa by [LEGAL ENTITY NAME]. We
         process personal information in line with the Protection of Personal
         Information Act, 2013 (POPIA). Our Information Officer can be reached
         at [INFORMATION OFFICER EMAIL].

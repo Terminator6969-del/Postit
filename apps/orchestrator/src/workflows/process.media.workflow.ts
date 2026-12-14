@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { ActivityFailure, proxyActivities, sleep } from '@temporalio/workflow';
 import { MediaActivity } from '@postitza/orchestrator/activities/media.activity';
 

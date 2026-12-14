@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Global, Module } from '@nestjs/common';
 import { ImagesSlides } from '@postitza/nestjs-libraries/videos/images-slides/images.slides';
 import { VideoManager } from '@postitza/nestjs-libraries/videos/video.manager';

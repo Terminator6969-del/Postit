@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 import 'reflect-metadata';
 import { useLaunchStore } from '@postitza/frontend/components/new-launch/store';

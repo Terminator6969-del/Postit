@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   AuthTokenDetails,
   PostDetails,
@@ -23,7 +23,7 @@ export class SlackProvider extends SocialAbstract implements SocialProvider {
   name = 'Slack';
   isBetweenSteps = false;
   editor = 'normal' as const;
-  // groups:read is left out on purpose: everyone in the PostitZA organization
+  // groups:read is left out on purpose: everyone in the Postit organization
   // sees the same channel picker, and Slack's privacy model forbids showing
   // private channel names to people who aren't members of them.
   scopes = [

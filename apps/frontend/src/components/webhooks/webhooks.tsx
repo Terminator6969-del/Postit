@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import React, { FC, Fragment, useCallback, useState } from 'react';
@@ -137,7 +137,7 @@ export const Webhooks: FC = () => {
       <div className="text-customColor18 mt-[4px]">
         {t(
           'webhooks_are_a_way_to_get_notified_when_something_happens_in_postitza_via_an_http_request',
-          'Webhooks are a way to get notified when something happens in PostitZA via\n        an HTTP request.'
+          'Webhooks are a way to get notified when something happens in Postit via\n        an HTTP request.'
         )}
       </div>
       <div className="my-[16px] mt-[16px] bg-sixth border-fifth items-center border rounded-[4px] p-[24px] flex gap-[24px]">

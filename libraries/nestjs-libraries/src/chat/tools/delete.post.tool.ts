@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { AgentToolInterface } from '@postitza/nestjs-libraries/chat/agent.tool.interface';
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
@@ -29,7 +29,7 @@ Use this when the user wants to delete an existing post (scheduled, draft, publi
 Find the post first (list your posts) and pass its "id" here.
 It deletes the post on that one channel together with its comments - a post created for several channels has a separate id on each channel.
 A repeating post is listed once per repetition with the same id - deleting it deletes every repetition.
-A deleted scheduled post is not published. Deleting a published post only removes it from PostitZA - it stays live on the social network.
+A deleted scheduled post is not published. Deleting a published post only removes it from Postit - it stays live on the social network.
 The deletion cannot be undone.
 If the post cannot be deleted, the result contains output.errors explaining why.
 `,

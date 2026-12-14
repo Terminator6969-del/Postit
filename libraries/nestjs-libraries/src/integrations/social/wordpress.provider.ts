@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   AuthTokenDetails,
   PostDetails,
@@ -17,7 +17,7 @@ import { Rules } from '@postitza/nestjs-libraries/chat/rules.description.decorat
 import { getSsrfSafeDispatcher } from '@postitza/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 import { string } from 'yup';
 
-const WORDPRESS_USER_AGENT = 'PostitZA/1.0 (+https://postitza.com)';
+const WORDPRESS_USER_AGENT = 'Postit/1.0 (+https://postitza.com)';
 
 @Rules(
   'WordPress publishes the content as an article: pictures go inside the content as <img src="..."> where they should appear, the src must be a picture from the media library (upload it with uploadFromUrlTool first), attachments are not published, the cover picture is the main_image setting'

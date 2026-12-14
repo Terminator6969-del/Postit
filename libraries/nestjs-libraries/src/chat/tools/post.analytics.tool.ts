@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { AgentToolInterface } from '@postitza/nestjs-libraries/chat/agent.tool.interface';
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
@@ -29,7 +29,7 @@ Get the analytics of one published post, for example views, likes and comments (
 Find the post first (list your posts) and pass its "id" here - a post created for several channels has a separate id on each channel.
 The metrics differ per platform - each one has a "label" and a list of data points.
 An empty list means the post was not found, was not published yet, the platform has no post analytics, returned nothing for this period, or the channel has to be reconnected.
-If the post is published but PostitZA does not know its id on the platform, the result contains output.errors.
+If the post is published but Postit does not know its id on the platform, the result contains output.errors.
 `,
       inputSchema: z.object({
         id: z.string().describe('The "id" of the post'),
@@ -74,7 +74,7 @@ If the post is published but PostitZA does not know its id on the platform, the 
           return {
             output: {
               errors:
-                'The post is published but it is not linked to its post on the platform, link it from the post statistics in the PostitZA app',
+                'The post is published but it is not linked to its post on the platform, link it from the post statistics in the Postit app',
             },
           };
         }

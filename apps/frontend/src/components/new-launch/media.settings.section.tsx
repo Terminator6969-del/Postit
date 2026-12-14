@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import { FC, useCallback } from 'react';
@@ -85,7 +85,7 @@ export const MediaSettingsSection: FC = () => {
             data-tooltip-class-name="!max-w-[400px] break-words"
             data-tooltip-content={t(
               'media_settings_section_tooltip',
-              'Thumbnails apply to videos in the main post and are sent to every channel that supports them. YouTube may ignore them on videos it treats as Shorts (vertical, up to 3 minutes) without failing the publish, and requires a phone-verified channel for custom thumbnails. If YouTube rejects the thumbnail the video is still published, and PostitZA cannot check eligibility in advance.'
+              'Thumbnails apply to videos in the main post and are sent to every channel that supports them. YouTube may ignore them on videos it treats as Shorts (vertical, up to 3 minutes) without failing the publish, and requires a phone-verified channel for custom thumbnails. If YouTube rejects the thumbnail the video is still published, and Postit cannot check eligibility in advance.'
             )}
             className="cursor-help text-[#A3A3A3]"
             xmlns="http://www.w3.org/2000/svg"

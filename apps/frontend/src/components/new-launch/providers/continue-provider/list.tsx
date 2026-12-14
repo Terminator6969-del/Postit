@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import { InstagramContinue } from '@postitza/frontend/components/new-launch/providers/continue-provider/instagram/instagram.continue';

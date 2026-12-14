@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
@@ -191,7 +191,7 @@ export const FarcasterApproval: FC<{
       <div className="max-w-[400px]">
         {t(
           'farcaster_scan_instructions',
-          'Scan the QR code with your phone, or copy the link and open it on your phone, then approve PostitZA in the Farcaster app.'
+          'Scan the QR code with your phone, or copy the link and open it on your phone, then approve Postit in the Farcaster app.'
         )}
       </div>
       <Button onClick={copyLink}>

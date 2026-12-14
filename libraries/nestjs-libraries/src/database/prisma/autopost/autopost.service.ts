@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Injectable } from '@nestjs/common';
 import { AutopostRepository } from '@postitza/nestjs-libraries/database/prisma/autopost/autopost.repository';
 import { AutopostDto } from '@postitza/nestjs-libraries/dtos/autopost/autopost.dto';
@@ -22,6 +22,13 @@ import {
 } from '@postitza/nestjs-libraries/temporal/temporal.search.attribute';
 import { OpenaiService } from '@postitza/nestjs-libraries/openai/openai.service';
 import { UploadFactory } from '@postitza/nestjs-libraries/upload/upload.factory';
+import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
+import {
+  aiApiKey,
+  aiBaseUrl,
+  modelFor,
+} from '@postitza/nestjs-libraries/openai/ai.config';
+import { creditsFor } from '@postitza/nestjs-libraries/services/payment/pricing.za';
 const parser = new Parser();
 
 interface WorkflowChannelsState {
@@ -38,9 +45,12 @@ interface WorkflowChannelsState {
   };
 }
 
+// Uses the draft role from ai.config so autopost follows the same gateway and
+// model routing as every other text call.
 const model = new ChatOpenAI({
-  apiKey: process.env.OPENAI_API_KEY || 'sk-proj-',
-  model: 'gpt-4.1',
+  apiKey: aiApiKey('draft'),
+  ...(aiBaseUrl('draft') ? { configuration: { baseURL: aiBaseUrl('draft') } } : {}),
+  model: modelFor('draft'),
   temperature: 0.7,
 });
 
@@ -64,8 +74,47 @@ export class AutopostService {
     private _temporalService: TemporalService,
     private _integrationService: IntegrationService,
     private _postsService: PostsService,
-    private _openaiService: OpenaiService
+    private _openaiService: OpenaiService,
+    private _subscriptionService: SubscriptionService
   ) {}
+
+  // Autopost runs on a schedule, so it must pay its way like any other AI call.
+  // The balance is checked before the provider is called and the charge happens
+  // after it succeeds: a failed generation costs the customer nothing.
+  private async canAfford(orgId: string, action: 'ai_text' | 'ai_image') {
+    if (!process.env.BILLING_ENABLED) {
+      return true;
+    }
+
+    const subscription =
+      await this._subscriptionService.getSubscriptionByOrganizationId(orgId);
+    if (!subscription) {
+      return false;
+    }
+
+    const { credits } = await this._subscriptionService.checkCredits({
+      id: orgId,
+      subscription,
+    } as any);
+
+    return credits >= creditsFor(action);
+  }
+
+  private async chargeAutopost(
+    orgId: string,
+    action: 'ai_text' | 'ai_image'
+  ) {
+    if (!process.env.BILLING_ENABLED) {
+      return;
+    }
+
+    await this._subscriptionService.chargeCredits(
+      makeId(10),
+      orgId,
+      action === 'ai_text' ? 'ai_text' : 'ai_images',
+      creditsFor(action)
+    );
+  }
 
   async stopAll(org: string) {
     const getAll = (await this.getAutoposts(org)).filter((f) => f.active);
@@ -220,6 +269,16 @@ export class AutopostService {
       };
     }
 
+    const orgId = state.body.organizationId;
+    if (!(await this.canAfford(orgId, 'ai_text'))) {
+      // Out of credits: still publish, but with the original text instead of
+      // paying for a generation the account cannot cover.
+      return {
+        ...state,
+        description: state.body.content || '',
+      };
+    }
+
     const structuredOutput = model.withStructuredOutput(generateContent);
     const { socialMediaPostContent } = await ChatPromptTemplate.fromTemplate(
       `
@@ -240,6 +299,8 @@ export class AutopostService {
         content: description,
       });
 
+    await this.chargeAutopost(orgId, 'ai_text');
+
     return {
       ...state,
       description: socialMediaPostContent,
@@ -247,6 +308,11 @@ export class AutopostService {
   }
 
   async generatePicture(state: WorkflowChannelsState) {
+    const orgId = state.body.organizationId;
+    if (!(await this.canAfford(orgId, 'ai_image'))) {
+      return { ...state, image: '' };
+    }
+
     const structuredOutput = model.withStructuredOutput(dallePrompt);
     const { generatedTextToBeSentToDallE } =
       await ChatPromptTemplate.fromTemplate(
@@ -268,6 +334,8 @@ export class AutopostService {
     const image = await this.storage.uploadSimple(
       'data:image/png;base64,' + generatedImage
     );
+
+    await this.chargeAutopost(orgId, 'ai_image');
 
     return { ...state, image };
   }

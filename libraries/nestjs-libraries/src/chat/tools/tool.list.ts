@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { IntegrationValidationTool } from '@postitza/nestjs-libraries/chat/tools/integration.validation.tool';
 import { IntegrationTriggerTool } from '@postitza/nestjs-libraries/chat/tools/integration.trigger.tool';
 import { IntegrationSchedulePostTool } from './integration.schedule.post';

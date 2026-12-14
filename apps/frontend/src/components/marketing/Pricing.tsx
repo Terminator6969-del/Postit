@@ -298,7 +298,7 @@ export default function Pricing({
         <div className="mt-8 w-full overflow-x-auto">
           <table className="w-full min-w-[680px] border-collapse text-[15px]">
             <caption className="sr-only">
-              Channels, AI credits and limits for each PostitZA plan, in rand
+              Channels, AI credits and limits for each Postit plan, in rand
             </caption>
             <thead>
               <tr>

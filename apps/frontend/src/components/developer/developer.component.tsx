@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import { FC, useCallback, useState } from 'react';
@@ -224,7 +224,7 @@ export const DeveloperComponent: FC = () => {
         <div className="text-[14px] text-textColor leading-[1.7]">
           {t(
             'oauth_app_note_line1',
-            'Create an OAuth App to let other PostitZA users authorize your product to post on their behalf.'
+            'Create an OAuth App to let other Postit users authorize your product to post on their behalf.'
           )}
           <br />
           {t(
@@ -241,7 +241,7 @@ export const DeveloperComponent: FC = () => {
               <div className="text-[13px] text-customColor18 mt-[2px]">
                 {t(
                   'create_an_oauth_application',
-                  'Create an OAuth application to allow third-party integrations with PostitZA on behalf of your users.'
+                  'Create an OAuth application to allow third-party integrations with Postit on behalf of your users.'
                 )}
               </div>
             </div>
@@ -277,7 +277,7 @@ export const DeveloperComponent: FC = () => {
         <div className="text-[14px] text-textColor leading-[1.7]">
           {t(
             'oauth_app_note_line1',
-            'Create an OAuth App to let other PostitZA users authorize your product to post on their behalf.'
+            'Create an OAuth App to let other Postit users authorize your product to post on their behalf.'
           )}
           <br />
           {t(
@@ -386,7 +386,7 @@ export const DeveloperComponent: FC = () => {
       <div className="text-[14px] text-textColor leading-[1.7]">
         {t(
           'oauth_app_note_line1',
-          'Create an OAuth App to let other PostitZA users authorize your product to post on their behalf.'
+          'Create an OAuth App to let other Postit users authorize your product to post on their behalf.'
         )}
         <br />
         {t(

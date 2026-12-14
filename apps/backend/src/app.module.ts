@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Global, Module } from '@nestjs/common';
 import { DatabaseModule } from '@postitza/nestjs-libraries/database/prisma/database.module';
 import { ApiModule } from '@postitza/backend/api/api.module';

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import React, { useCallback } from 'react';
 import { useModals } from '@postitza/frontend/components/layout/new-modal';
 import { fromUtc } from '@postitza/frontend/components/layout/set.timezone';

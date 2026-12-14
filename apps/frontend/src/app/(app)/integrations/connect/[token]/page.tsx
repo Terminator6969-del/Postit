@@ -1,9 +1,9 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { ConnectLink } from '@postitza/frontend/components/launches/connect.link';
 
 export const dynamic = 'force-dynamic';
 
-// The person who opens a connect link may have no PostitZA account
+// The person who opens a connect link may have no Postit account
 export default async function Page(props: {
   params: Promise<{
     token: string;

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Injectable } from '@nestjs/common';
 import { SignatureRepository } from '@postitza/nestjs-libraries/database/prisma/signatures/signature.repository';
 import { SignatureDto } from '@postitza/nestjs-libraries/dtos/signature/signature.dto';

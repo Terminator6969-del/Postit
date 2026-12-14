@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AuthService } from '@postitza/backend/services/auth/auth.service';
 import { PoliciesGuard } from '@postitza/backend/services/auth/permissions/permissions.guard';

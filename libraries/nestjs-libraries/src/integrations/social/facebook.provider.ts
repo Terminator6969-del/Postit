@@ -1,4 +1,4 @@
-﻿// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   AnalyticsData,
   AuthTokenDetails,
@@ -105,7 +105,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       return {
         type: 'refresh-token' as const,
         value:
-          'PostitZA is not authorized to publish as this page, please reconnect the channel',
+          'Postit is not authorized to publish as this page, please reconnect the channel',
       };
     }
 

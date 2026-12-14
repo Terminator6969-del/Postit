@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { useDropzone } from 'react-dropzone';
 import { FC, ReactNode } from 'react';
 import { useT } from '@postitza/react/translation/get.transation.service.client';

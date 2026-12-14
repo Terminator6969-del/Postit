@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { KMSClient, DecryptCommand } from '@aws-sdk/client-kms';
 import { EncryptionInterface } from '@postitza/nestjs-libraries/encryption/encryption.interface';
 

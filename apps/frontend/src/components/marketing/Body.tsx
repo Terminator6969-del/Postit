@@ -112,7 +112,7 @@ const FEATURE_CARDS = [
   {
     tag: "plugs",
     title: "Auto actions",
-    desc: "Set a milestone, like 100 likes on a post, and PostitZA will auto-post, auto-like, or auto-comment for you, so your best content keeps picking up engagement.",
+    desc: "Set a milestone, like 100 likes on a post, and Postit will auto-post, auto-like, or auto-comment for you, so your best content keeps picking up engagement.",
     gradient: "bg-[linear-gradient(to_bottom_right,#4C27E1,#2F007B)]",
     dir: "flex-col-reverse 2xl:flex-col-reverse",
     width: "2xl:w-[778px]",
@@ -217,7 +217,7 @@ export function TrustedBy() {
 export function WhoIsFor() {
   return (
     <section className="py-[64px] sm:py-[120px] space-y-[40px] sm:space-y-[60px]">
-      <h2>Who is PostitZA for?</h2>
+      <h2>Who is Postit for?</h2>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-[40px] gap-y-[40px] w-full">
         {WHO.map((item) => (
           <div key={item.title} className="flex flex-col items-center h-full text-center">
@@ -246,7 +246,7 @@ export function DemoVideo() {
   return (
     <section className="flex flex-col items-center space-y-[40px] sm:space-y-[60px] w-full">
       <div className="space-y-3 text-center">
-        <h2 className="max-w-[768px]">See PostitZA in action</h2>
+        <h2 className="max-w-[768px]">See Postit in action</h2>
         <p className="text-[18px] leading-[23.44px] sm:text-[22px] sm:leading-[28.64px] text-white/80 max-w-[600px] mx-auto">
           Take a look at the calendar, composer and channel setup.
         </p>
@@ -258,14 +258,14 @@ export function DemoVideo() {
             <iframe
               className="absolute inset-0 w-full h-full"
               src="https://www.youtube-nocookie.com/embed/BdsCVvEYgHU?autoplay=1"
-              title="PostitZA Demo Video"
+              title="Postit Demo Video"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />
           ) : (
             <button
               type="button"
-              aria-label="Play video: PostitZA Demo Video"
+              aria-label="Play video: Postit Demo Video"
               onClick={() => setPlaying(true)}
               className="group absolute inset-0 w-full h-full flex items-center justify-center cursor-pointer"
             >
@@ -366,7 +366,7 @@ export function AgenticGrid() {
               </h3>
             </div>
             <p className="font-dm font-medium max-sm:font-normal text-[22px] max-sm:text-[18px] leading-normal text-white/80 max-sm:text-white/90 max-w-[312px] max-sm:max-w-none">
-              PostitZA is self-hostable under AGPL-3.0, with your data and your own social accounts under your control.
+              Postit is self-hostable under AGPL-3.0, with your data and your own social accounts under your control.
             </p>
           </div>
           <div className="relative w-full overflow-hidden rounded-[24px] max-sm:rounded-[16px] bg-black flex-1 aspect-[825/350] max-sm:aspect-[574/400]">
@@ -541,7 +541,7 @@ export function CtaBanner() {
 }
 
 // Upstream's "Wall of love" shows real tweets endorsing Postiz. Presenting
-// those as PostitZA endorsements would be false, so show product facts in the
+// those as Postit endorsements would be false, so show product facts in the
 // same card layout instead.
 const REASONS = [
   "Built in South Africa, priced in rand.",
@@ -559,7 +559,7 @@ export function WallOfLove() {
   return (
     <section className="flex flex-col items-center gap-[60px]">
       <div className="flex flex-col-reverse sm:flex-row items-center gap-[13px]">
-        <h2>Why PostitZA</h2>
+        <h2>Why Postit</h2>
         <img alt="" width={57} height={51} src="/media/heart.svg" />
       </div>
       <div className="w-full gap-3 columns-1 md:columns-2 lg:columns-3">

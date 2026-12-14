@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Injectable, Logger } from '@nestjs/common';
 import { UsersRepository } from '@postitza/nestjs-libraries/database/prisma/users/users.repository';
 import { Provider, Role } from '@prisma/client';
@@ -69,8 +69,8 @@ export class UsersService {
           this._notificationService
             .sendEmail(
               account.email,
-              'Your PostitZA login was changed',
-              `An administrator changed the login for your PostitZA account. ` +
+              'Your Postit login was changed',
+              `An administrator changed the login for your Postit account. ` +
                 `You can now sign in using ${account.email}. ` +
                 `Your subscription and plan were not changed by this switch — ` +
                 `if you intended to cancel a subscription, please do that ` +

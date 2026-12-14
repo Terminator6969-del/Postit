@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import { FC, FormEvent, useCallback, useState } from 'react';
@@ -80,13 +80,13 @@ export const OAuthSelfHosted: FC<{
       <div className="flex flex-col gap-[4px]">
         <div className="text-[16px] font-semibold">Use self-hosted</div>
         <div className="text-[14px] text-gray-400">
-          {appName} will work with your own PostitZA instance. PostitZA Cloud
+          {appName} will work with your own Postit instance. Postit Cloud
           relays its requests, and your API key is stored encrypted.
         </div>
       </div>
 
       {/* plain text fields: a password field makes browsers autofill the
-          saved PostitZA login (email + password) into this form */}
+          saved Postit login (email + password) into this form */}
       <Input
         name="instance_url"
         label="Instance URL"

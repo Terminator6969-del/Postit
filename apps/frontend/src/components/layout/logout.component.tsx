@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import React, { FC, useCallback } from 'react';
@@ -45,7 +45,7 @@ export const LogoutComponent: FC<{ isIcon?: boolean }> = ({ isIcon }) => {
             data-tooltip-id="tooltip"
             data-tooltip-content={`
             ${t('logout_from', 'Logout from')}${' '}
-            ${isGeneral ? ' PostitZA' : ' PostitZA'}
+            ${isGeneral ? ' Postit' : ' Postit'}
             `}
           >
             <path
@@ -56,7 +56,7 @@ export const LogoutComponent: FC<{ isIcon?: boolean }> = ({ isIcon }) => {
         ) : (
           <span className="text-red-400">
             {t('logout_from', 'Logout from')}
-            {isGeneral ? ' PostitZA' : ' PostitZA'}
+            {isGeneral ? ' Postit' : ' Postit'}
           </span>
         )}
       </div>

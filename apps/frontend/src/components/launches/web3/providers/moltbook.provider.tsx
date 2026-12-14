@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
@@ -38,7 +38,7 @@ export const MoltbookProvider: FC<Web3ProviderInterface> = (props) => {
         method: 'POST',
         body: JSON.stringify({
           name: agentName.trim(),
-          description: agentDescription.trim() || 'PostitZA social media scheduler',
+          description: agentDescription.trim() || 'Postit social media scheduler',
         }),
       });
 
@@ -106,7 +106,7 @@ export const MoltbookProvider: FC<Web3ProviderInterface> = (props) => {
               name="agentName"
               disableForm={true}
               onChange={(e) => setAgentName(e.target.value)}
-              placeholder="MyPostitZAAgent"
+              placeholder="MyPostitAgent"
             />
             <Input
               label={t('description_optional', 'Description (optional)')}

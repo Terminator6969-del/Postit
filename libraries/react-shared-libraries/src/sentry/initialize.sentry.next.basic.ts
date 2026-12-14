@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import * as Sentry from '@sentry/nextjs';
 
 export const initializeSentryBasic = (environment: string, dsn: string, extension: any) => {
@@ -71,7 +71,7 @@ export const initializeSentryBasic = (environment: string, dsn: string, extensio
         },
         contexts: {
           app: {
-            name: 'PostitZA Frontend',
+            name: 'Postit Frontend',
             version: process.env.NEXT_PUBLIC_APP_VERSION || '0.0.0',
           },
         },

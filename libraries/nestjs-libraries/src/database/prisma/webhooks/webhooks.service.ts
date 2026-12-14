@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { WebhooksRepository } from '@postitza/nestjs-libraries/database/prisma/webhooks/webhooks.repository';
 import { WebhooksDto } from '@postitza/nestjs-libraries/dtos/webhooks/webhooks.dto';
@@ -61,7 +61,7 @@ export class WebhooksService {
     const body = JSON.stringify([
       {
         id: 'test-post',
-        content: '<p>This is a test webhook from PostitZA</p>',
+        content: '<p>This is a test webhook from Postit</p>',
         publishDate: new Date().toISOString(),
         releaseURL: null,
         state: 'PUBLISHED',

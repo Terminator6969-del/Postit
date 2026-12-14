@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { HttpException, Injectable } from '@nestjs/common';
 import { PaymentProviderManager } from '@postitza/nestjs-libraries/services/payment/payment.provider.manager';
 import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';

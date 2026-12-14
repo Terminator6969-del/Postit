@@ -9,7 +9,7 @@ export default function Header() {
     <header className="items-center w-full bg-black fixed z-[9999] flex flex-col">
       <div className="flex justify-between items-center w-full max-w-[1440px] h-[60px] sm:h-[81px] lg:gap-[24px] px-[20px] sm:px-[60px] lg:px-[40px] xl:px-[60px] py-[16px] sm:py-[18px]">
         <div className="flex w-full lg:w-auto lg:shrink-0 justify-between items-center">
-          <Link aria-label="PostitZA home" href="/" className="flex items-center">
+          <Link aria-label="Postit home" href="/" className="flex items-center">
             <img
               src="/postit-logo.png"
               alt="Postit"

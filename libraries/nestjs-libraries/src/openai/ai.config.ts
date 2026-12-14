@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import OpenAI from 'openai';
 
 // Every AI call in the app picks a model by role, never a literal model name.

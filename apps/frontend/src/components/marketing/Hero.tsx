@@ -25,7 +25,7 @@ export default function Hero() {
           <div className="min-h-[32px] sm:min-h-[44px]" />
 
           <p className="max-w-[335px] text-balance sm:max-w-[771px] text-[18px] leading-[23.44px] sm:text-[22px] sm:leading-[28.64px] font-normal text-[#d1d1d1] text-center">
-            PostitZA is a social media scheduler built in South Africa. Write once, schedule to seven channels,
+            Postit is a social media scheduler built in South Africa. Write once, schedule to seven channels,
             and review everything in one visual calendar.
           </p>
         </div>

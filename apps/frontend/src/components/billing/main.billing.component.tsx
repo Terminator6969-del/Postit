@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
 import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
@@ -864,7 +864,7 @@ export const MainBillingComponent: FC<{
           <div className="text-[14px] text-textItemBlur">
             {t(
               'billing_and_subscription_description',
-              'Keep track of your subscription, update your payment method and download your invoices'
+              'See your plan, the date your paid access ends, and the AI credits left this month'
             )}
           </div>
         </div>

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Controller, Get } from '@nestjs/common';
 import { GetUserFromRequest } from '@postitza/nestjs-libraries/user/user.from.request';
 import { Organization, User } from '@prisma/client';

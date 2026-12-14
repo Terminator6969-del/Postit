@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { internalFetch } from '@postitza/helpers/utils/internal.fetch';
 export const dynamic = 'force-dynamic';
 import { Register } from '@postitza/frontend/components/auth/register';
@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { getT } from '@postitza/react/translation/get.translation.service.backend';
 import { LoginWithOidc } from '@postitza/frontend/components/auth/login.with.oidc';
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'PostitZA' : 'PostitZA'} Register`,
+  title: `${isGeneralServerSide() ? 'Postit' : 'Postit'} Register`,
   description: '',
 };
 export default async function Auth(params: {searchParams: Promise<{provider: string}>}) {

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Command } from 'nestjs-command';
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '@postitza/nestjs-libraries/database/prisma/prisma.service';
@@ -68,7 +68,7 @@ export class SubscriptionReminders {
 
       const endDate = subscription.cancelAt!.toISOString().slice(0, 10);
       const html = `
-        <p>Your PostitZA ${subscription.subscriptionTier} period ends on ${endDate}.</p>
+        <p>Your Postit ${subscription.subscriptionTier} period ends on ${endDate}.</p>
         <p>Yoco does not auto-renew. Pay again before that date to keep your plan.</p>
         <p><a href="${frontendUrl}/billing">Renew your plan</a></p>
       `;
@@ -76,7 +76,7 @@ export class SubscriptionReminders {
       try {
         await this._email.sendEmailSync(
           to,
-          'Your PostitZA plan ends in 3 days',
+          'Your Postit plan ends in 3 days',
           html
         );
         sent += 1;

@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   condition,
   continueAsNew,
@@ -58,7 +58,7 @@ export async function digestEmailWorkflow({
         user.user.email,
         toSend.length === 1
           ? toSend[0].title
-          : `[PostitZA] Your latest notifications`,
+          : `[Postit] Your latest notifications`,
         toSend.map((p) => p.message).join('<br/>'),
         'bottom'
       );

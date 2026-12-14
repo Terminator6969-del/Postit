@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { FC } from 'react';
 import { Web3ProviderInterface } from '@postitza/frontend/components/launches/web3/web3.provider.interface';
 import { WrapcasterProvider } from '@postitza/frontend/components/launches/web3/providers/wrapcaster.provider';

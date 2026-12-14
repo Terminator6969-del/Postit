@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { FC } from 'react';
 import { clsx } from 'clsx';
 import { hasExtension } from '@postitza/helpers/utils/has.extension';

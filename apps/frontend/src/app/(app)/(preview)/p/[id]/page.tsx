@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { internalFetch } from '@postitza/helpers/utils/internal.fetch';
 import { sanitizePostContent } from '@postitza/helpers/utils/sanitize.post.content';
 export const dynamic = 'force-dynamic';
@@ -20,7 +20,7 @@ import { CreationMethodBadge } from '@postitza/frontend/components/launches/crea
 
 dayjs.extend(utc);
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'PostitZA' : 'PostitZA'} Preview`,
+  title: `${isGeneralServerSide() ? 'Postit' : 'Postit'} Preview`,
   description: '',
 };
 export default async function Auth(

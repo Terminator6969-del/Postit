@@ -1,4 +1,4 @@
-// Modified for PostitZA (fork of Postiz, AGPL-3.0). See NOTICE.
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   Body,
   Controller,
@@ -237,12 +237,12 @@ export class BillingController {
       try {
         await this._notificationService.sendEmail(
           user.email,
-          'Your PostitZA subscription is set to cancel',
+          'Your Postit subscription is set to cancel',
           `Your subscription is pending cancellation and will end on ${dayjs(
             cancelAt
           ).format(
             'D MMM, YYYY'
-          )} (UTC), the end of your current billing cycle. Until then you can keep using PostitZA as usual. Changed your mind? You can reactivate at any time from the <a href="${
+          )} (UTC), the end of your current billing cycle. Until then you can keep using Postit as usual. Changed your mind? You can reactivate at any time from the <a href="${
             process.env.FRONTEND_URL
           }/billing">Billing page</a>.`
         );
