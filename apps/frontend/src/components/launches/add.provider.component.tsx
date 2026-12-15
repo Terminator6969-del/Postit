@@ -718,6 +718,16 @@ export const AddProviderComponent: FC<{
         >
           {social
             .filter((item) => {
+              // One entry per platform for customers: secondary connection
+              // variants (Instagram Standalone, TikTok Business, LinkedIn Page)
+              // only appear once they are actually configured.
+              if (
+                item.configured === false &&
+                /-(standalone|business|page)$/.test(item.identifier)
+              ) {
+                return false;
+              }
+
               if (!props.invite) {
                 return true;
               }

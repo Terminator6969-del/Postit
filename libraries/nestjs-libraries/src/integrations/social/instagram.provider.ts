@@ -36,15 +36,15 @@ export class InstagramProvider
 {
   identifier = 'instagram';
   requiredEnv = ['FACEBOOK_APP_ID', 'FACEBOOK_APP_SECRET'];
-  name = 'Instagram\n(Facebook Business)';
+  name = 'Instagram';
   isBetweenSteps = true;
   pageRequiredToPost = true;
-  toolTip = 'Instagram must be business and connected to a Facebook page';
+  toolTip =
+    'Needs a free Instagram professional (Business or Creator) account linked to a Facebook Page';
   scopes = [
     'instagram_basic',
     'pages_show_list',
     'pages_read_engagement',
-    'business_management',
     'instagram_content_publish',
     'instagram_manage_insights',
   ];

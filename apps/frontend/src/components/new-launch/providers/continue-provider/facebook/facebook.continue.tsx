@@ -20,16 +20,16 @@ export const FacebookContinue = withContinueProvider<FacebookItem, string>({
   titleDefault: 'Select Page:',
   emptyStateMessages: [
     {
-      key: 'we_couldn_t_find_any_business_connected_to_the_selected_pages',
-      text: "We couldn't find any business connected to the selected pages.",
+      key: 'facebook_no_page_found_title',
+      text: 'No Facebook Page was shared with Postit.',
     },
     {
-      key: 'we_recommend_you_to_connect_all_the_pages_and_all_the_businesses',
-      text: 'We recommend you to connect all the pages and all the businesses.',
+      key: 'facebook_no_page_found_help',
+      text: 'On the Facebook consent screen, choose “Opt in to all current and future Pages” (or tick the Page you want to post to), then continue.',
     },
     {
-      key: 'please_close_this_dialog_delete_your_integration_and_add_a_new_channel_again',
-      text: 'Please close this dialog, delete your integration and add a new channel again.',
+      key: 'facebook_no_page_found_retry',
+      text: 'Close this window and click Add Channel → Facebook to reconnect.',
     },
   ],
   getItemId: (item) => item.id,

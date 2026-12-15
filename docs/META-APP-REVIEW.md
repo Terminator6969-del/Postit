@@ -57,15 +57,27 @@ keeping the specificity:
 
 | Permission | Justification to paste |
 |---|---|
-| `pages_show_list` | “PostitZA lists the Facebook Pages a customer administers so they can choose which Page to schedule posts to.” |
-| `pages_manage_posts` | “PostitZA publishes the posts a customer schedules to their own Facebook Page, at the time they chose.” |
-| `pages_read_engagement` | “PostitZA shows the customer the engagement (likes, comments) of the posts it published for them, in their analytics screen.” |
-| `instagram_basic` | “PostitZA shows the customer which Instagram Business accounts are linked to their Facebook Page so they can connect one.” |
-| `instagram_content_publish` | “PostitZA publishes the Instagram posts and reels the customer schedules to their own account.” |
-| `instagram_manage_insights` | “PostitZA displays reach and engagement for the customer's own posts in their analytics screen.” |
-| `business_management` (only if needed) | “PostitZA reads the customer's business portfolio to list Pages and Instagram accounts they administer.” |
+| `pages_show_list` | “Postit lists the Facebook Pages a customer administers so they can choose which Page to schedule posts to.” |
+| `pages_manage_posts` | “Postit publishes the posts a customer schedules to their own Facebook Page, at the time they chose.” |
+| `pages_read_engagement` | “Postit shows the customer the engagement (likes, comments) of the posts it published for them, in their analytics screen.” |
+| `instagram_basic` | “Postit shows the customer which Instagram Business accounts are linked to their Facebook Page so they can connect one.” |
+| `instagram_content_publish` | “Postit publishes the Instagram posts and reels the customer schedules to their own account.” |
+| `instagram_manage_insights` | “Postit displays reach and engagement for the customer's own posts in their analytics screen.” |
 
 Ask for the minimum. Every extra permission is another thing to justify.
+
+**Current app state:** the app asks for exactly the six permissions above. It does
+not request `business_management`, `pages_manage_engagement`, `read_insights` or
+`instagram_manage_comments` — Meta rejected those as Invalid Scopes until they
+are enabled on the app's use cases. Add them back (and re-add them to the
+provider `scopes` arrays) when comment management and page insights are needed,
+then justify them here.
+
+**Customer experience:** the picker shows one card per platform. Secondary
+variants (`instagram-standalone`, `tiktok-business`, `linkedin-page`) stay hidden
+until they are configured. Instagram shows a note that a professional account
+linked to a Facebook Page is required, and its empty state explains how to link
+one — because Meta's consent flow is five screens of its own, not ours.
 
 ## 5. The screencast (2–3 minutes, one take, no cuts)
 

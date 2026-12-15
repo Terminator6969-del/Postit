@@ -29,16 +29,16 @@ export const InstagramContinue = withContinueProvider<
   titleDefault: 'Select Instagram Account:',
   emptyStateMessages: [
     {
-      key: 'we_couldn_t_find_any_business_connected_to_the_selected_pages',
-      text: "We couldn't find any business connected to the selected pages.",
+      key: 'instagram_no_linked_account_title',
+      text: 'No Instagram professional account was found for the Facebook Page you chose.',
     },
     {
-      key: 'we_recommend_you_to_connect_all_the_pages_and_all_the_businesses',
-      text: 'We recommend you to connect all the pages and all the businesses.',
+      key: 'instagram_no_linked_account_help',
+      text: 'Instagram needs a free professional (Business or Creator) account linked to that Page. In the Instagram app: Settings → Business tools and controls → Connect a Facebook Page. Or on Facebook: Page → Settings → Linked accounts → Instagram.',
     },
     {
-      key: 'please_close_this_dialog_delete_your_integration_and_add_a_new_channel_again',
-      text: 'Please close this dialog, delete your integration and add a new channel again.',
+      key: 'instagram_no_linked_account_retry',
+      text: 'Once it is linked, close this window and click Add Channel → Instagram again.',
     },
   ],
   getItemId: (item) => item.id,
