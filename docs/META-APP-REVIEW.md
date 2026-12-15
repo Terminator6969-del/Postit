@@ -34,6 +34,21 @@ anything else.
 - **Facebook Login for Business** (Settings → Valid OAuth Redirect URIs)
 - **Instagram** (Basic Display is NOT enough — you need Instagram Graph API
   through Facebook Login)
+- **Instagram login** — the simpler customer path: it publishes with an
+  Instagram professional account (Business or Creator) and needs **no Facebook
+  Page or Facebook account**. In the Instagram product choose
+  *API setup with Instagram login*, copy the **Instagram App ID / App Secret**
+  into `INSTAGRAM_APP_ID` / `INSTAGRAM_APP_SECRET`, and add this redirect URI:
+
+  ```
+  https://www.getpostit.co.za/integrations/social/instagram-standalone
+  ```
+
+  Scopes requested: `instagram_business_basic`,
+  `instagram_business_content_publish`, `instagram_business_manage_insights`.
+  When those credentials are set, Postit shows one **Instagram** card that uses
+  Instagram login (no Facebook Page); the Facebook-login variant stays
+  available only when Instagram login is not configured.
 
 ## 3. Redirect URIs to whitelist
 

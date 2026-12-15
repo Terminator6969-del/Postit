@@ -718,6 +718,20 @@ export const AddProviderComponent: FC<{
         >
           {social
             .filter((item) => {
+              // Prefer Instagram Login (no Facebook Page needed) as "Instagram"
+              // once its own app credentials exist; the Facebook-login variant
+              // stays available only while that is the configured option.
+              if (
+                item.identifier === 'instagram' &&
+                social.some(
+                  (other) =>
+                    other.identifier === 'instagram-standalone' &&
+                    other.configured !== false
+                )
+              ) {
+                return false;
+              }
+
               // One entry per platform for customers: secondary connection
               // variants (Instagram Standalone, TikTok Business, LinkedIn Page)
               // only appear once they are actually configured.

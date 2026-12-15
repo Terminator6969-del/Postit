@@ -33,13 +33,14 @@ export class InstagramStandaloneProvider
   // Standalone Instagram Login has its own app credentials in Meta (Instagram
   // product -> API setup), separate from the Facebook app id/secret.
   requiredEnv = ['INSTAGRAM_APP_ID', 'INSTAGRAM_APP_SECRET'];
-  name = 'Instagram\n(Standalone)';
+  name = 'Instagram';
   isBetweenSteps = false;
   refreshCron = true;
+  toolTip =
+    'Needs a free Instagram professional (Business or Creator) account — no Facebook Page needed';
   scopes = [
     'instagram_business_basic',
     'instagram_business_content_publish',
-    'instagram_business_manage_comments',
     'instagram_business_manage_insights',
   ];
     override maxConcurrentJob = 200; // Instagram standalone has stricter limits

@@ -9,13 +9,11 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'How to connect Instagram — Postit',
   description:
-    'Switch your Instagram account to professional, link it to a Facebook Page, and connect it to Postit in three steps.',
+    'Connect Instagram to Postit in two steps: switch to a free professional account, then log in with Instagram.',
 };
 
-const stepClass =
-  'mt-[36px] text-[22px] font-semibold text-white';
-const bodyClass =
-  'mt-[10px] text-[16px] leading-[26px] text-[#d1d1d1]';
+const stepClass = 'mt-[36px] text-[22px] font-semibold text-white';
+const bodyClass = 'mt-[10px] text-[16px] leading-[26px] text-[#d1d1d1]';
 const listClass =
   'mt-[10px] list-disc pl-[22px] text-[16px] leading-[26px] text-[#d1d1d1] space-y-[6px]';
 
@@ -32,21 +30,17 @@ export default function InstagramHelpPage() {
             Connecting Instagram to Postit
           </h1>
           <p className="mt-[18px] text-[18px] leading-[28px] text-[#d1d1d1]">
-            Instagram is owned by Meta, and Meta only lets scheduling tools
-            publish through its API to an <strong>Instagram professional
-            account</strong> (Business or Creator) that is linked to a Facebook
-            Page. <strong>Both types work the same in Postit</strong> — you
-            don't need a specific one, and you never have to switch between
-            them. It is free, keeps your followers and posts, and can be
-            switched back at any time. Here is the whole process — about five
-            minutes.
+            Two steps, about two minutes. You log in with your Instagram
+            account inside Postit — <strong>no Facebook Page and no Facebook
+            account is needed</strong>. Both Business and Creator accounts work
+            the same way; you never have to pick or switch between them.
           </p>
 
           <h2 className={stepClass}>1. Make sure your Instagram account is professional</h2>
           <ul className={listClass}>
             <li>
-              <strong>Already on Business or Creator? Skip to step 2</strong> —
-              both work identically here.
+              <strong>Already on Business or Creator? Skip to step 2.</strong>{' '}
+              Meta&apos;s publishing API works for both, identically.
             </li>
             <li>
               To switch: open your profile → menu (☰) →{' '}
@@ -56,74 +50,51 @@ export default function InstagramHelpPage() {
               <strong>Business</strong> or <strong>Creator</strong>.
             </li>
             <li>
-              You do not lose followers, posts or messages, and you can switch
-              back to a personal account whenever you want.
+              It is free, keeps your followers, posts and messages, and you can
+              switch back to personal at any time.
             </li>
           </ul>
 
-          <h2 className={stepClass}>2. Link it to a Facebook Page</h2>
-          <p className={bodyClass}>
-            Meta publishes through the Facebook Page your Instagram account is
-            linked to. This is the one requirement for connecting — Business
-            and Creator accounts do it the same way.
-          </p>
+          <h2 className={stepClass}>2. Connect it in Postit</h2>
           <ul className={listClass}>
             <li>
-              <strong>No Page yet?</strong> Create one in a minute at{' '}
-              <code className="rounded bg-white/10 px-[6px] py-[2px]">
-                facebook.com/pages/create
-              </code>{' '}
-              (a Facebook account of your own is required by Meta).
+              Open your calendar and click <strong>Add Channel → Instagram</strong>.
             </li>
             <li>
-              <strong>From Facebook (easiest — works for both account types):</strong>{' '}
-              your Page → Settings → <strong>Linked accounts</strong> →{' '}
-              <strong>Instagram</strong> → Connect → pick your Instagram
-              account.
+              Postit opens <strong>Instagram&apos;s own login screen</strong> (on
+              instagram.com). Log in with your Instagram username and password
+              and tap <strong>Allow</strong>.
             </li>
             <li>
-              <strong>From Instagram:</strong> Settings →{' '}
-              <strong>Business tools and controls</strong> (Business account) or{' '}
-              <strong>Creator tools and controls</strong> (Creator account) →{' '}
-              <strong>Connect a Facebook Page</strong>.
-            </li>
-            <li>
-              <strong>Check it worked:</strong> Instagram → Settings →{' '}
-              <strong>Professional profile</strong> should show your Page name.
+              You are returned to Postit with the account already connected —
+              no extra screens, no page or business picker. Pick it and schedule
+              your first post.
             </li>
           </ul>
 
-          <h2 className={stepClass}>3. Connect in Postit</h2>
-          <ul className={listClass}>
-            <li>
-              Go to the calendar and click <strong>Add Channel → Instagram</strong>.
-            </li>
-            <li>
-              On Meta&apos;s consent screens, keep{' '}
-              <strong>“Opt in to all current and future Instagram accounts”</strong>{' '}
-              and click <strong>Continue</strong>, then <strong>Save</strong>.
-            </li>
-            <li>
-              Back in Postit, pick your Instagram account from the list and
-              click <strong>Save</strong>. It appears under Channels, ready to
-              schedule.
-            </li>
-          </ul>
-
-          <h2 className={stepClass}>Why does Instagram ask for this?</h2>
+          <h2 className={stepClass}>Why does Instagram need a professional account?</h2>
           <p className={bodyClass}>
-            Publishing on your behalf is an automated action, so Meta restricts
-            it to professional accounts with a linked Page. There is no way
-            around it for any scheduling tool — not just Postit.
+            Publishing automatically on your behalf is an action Meta only
+            allows for professional accounts — Business or Creator. There is no
+            way around it for any scheduling tool, not just Postit. Switching is
+            free and takes about a minute.
           </p>
 
-          <h2 className={stepClass}>No Facebook account at all?</h2>
+          <h2 className={stepClass}>Do I still need a Facebook Page?</h2>
           <p className={bodyClass}>
-            Meta currently requires a Facebook account and Page to publish to
-            Instagram through an API. You can still use Postit for Facebook
-            itself, and if you would rather not create a Page, tell us — a
-            manual “publish reminder” workflow (we remind you with the caption
-            and media ready to paste) is on our list for a future update.
+            Not for Instagram. Instagram connects with Instagram login. If you
+            also want to post to a Facebook Page, connect{' '}
+            <strong>Facebook</strong> as a separate channel — that one does use
+            your Facebook Page.
+          </p>
+
+          <h2 className={stepClass}>I don&apos;t want to change my personal account</h2>
+          <p className={bodyClass}>
+            Personal accounts cannot publish through Meta&apos;s API, so they
+            can&apos;t be scheduled automatically. A manual “publish reminder”
+            mode — we remind you with the caption and media ready to paste into
+            Instagram — is on our list for a future update; tell us if you need
+            it.
           </p>
 
           <div className="mt-[40px] flex flex-wrap gap-[12px]">
