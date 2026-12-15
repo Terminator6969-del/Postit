@@ -13,8 +13,8 @@ export default function Header() {
             <img
               src="/postit-logo.png"
               alt="Postit"
-              width={140}
-              height={56}
+              width={150}
+              height={55}
               className="h-[34px] w-auto sm:h-[46px]"
             />
           </Link>

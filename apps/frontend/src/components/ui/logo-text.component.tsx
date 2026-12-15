@@ -8,7 +8,7 @@ export const LogoTextComponent = () => {
       src="/postit-logo.png"
       alt="Postit"
       width={150}
-      height={48}
+      height={55}
       className="h-[40px] w-auto object-contain object-left"
     />
   );

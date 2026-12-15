@@ -77,7 +77,7 @@ export default function Footer() {
         <img
           alt=""
           width={1188}
-          height={472}
+          height={435}
           src="/postit-logo.png"
           className="sticky bottom-[-13%] md:bottom-[-32%] max-w-none w-[700px] sm:w-[1188px] h-auto opacity-15"
         />
@@ -86,7 +86,7 @@ export default function Footer() {
       <div className="w-full max-w-[1440px] gap-8 pt-[60px] pb-10 sm:pt-16 sm:pb-8 px-5 sm:px-20">
         <div className="flex flex-col lg:flex-row justify-between items-center gap-[60px] text-center sm:text-left text-[18px] leading-[23.4px]">
           <div className="flex flex-col items-center justify-center lg:items-start space-y-3 min-w-[320px]">
-            <img src="/postit-logo.png" alt="Postit" width={140} height={56} className="h-[40px] w-auto" />
+            <img src="/postit-logo.png" alt="Postit" width={140} height={51} className="h-[40px] w-auto" />
             <p>Social media scheduling, built in South Africa.</p>
 
           </div>
