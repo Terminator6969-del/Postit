@@ -34,21 +34,34 @@ anything else.
 - **Facebook Login for Business** (Settings → Valid OAuth Redirect URIs)
 - **Instagram** (Basic Display is NOT enough — you need Instagram Graph API
   through Facebook Login)
-- **Instagram login** — the simpler customer path: it publishes with an
-  Instagram professional account (Business or Creator) and needs **no Facebook
-  Page or Facebook account**. In the Instagram product choose
-  *API setup with Instagram login*, copy the **Instagram App ID / App Secret**
-  into `INSTAGRAM_APP_ID` / `INSTAGRAM_APP_SECRET`, and add this redirect URI:
+- **Instagram — API setup with Unified login** (the only route for apps created
+  in 2026; Meta no longer issues the old Instagram Login credentials to new
+  apps). It publishes with an Instagram professional account (Business or
+  Creator) and needs **no Facebook Page**. Its client login is Instagram or
+  Facebook, then "choose your business portfolio and the Instagram account".
+  Setup:
+  1. Attach a **business portfolio** to the app (the dashboard requires it:
+     *Use cases → Manage messaging & content on Instagram → Customise → API
+     setup with Unified login → + Business portfolio*).
+  2. **Create new configuration**; keep `instagram_basic` and add
+     `instagram_content_publish` and `instagram_manage_insights` (skip ads;
+     messaging/comments optional).
+  3. **Redirect URL**: `https://www.getpostit.co.za/integrations/social/instagram-standalone`
+  4. Copy the **config id** from the Login URL into
+     `INSTAGRAM_CONFIG_ID` in the server `.env`. It reuses the existing
+     `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET`.
+  5. For dev-mode testing, add your Instagram account as an **Instagram
+     Tester** (Step 2 "Generate access tokens → Add account") and accept the
+     invite in Instagram: *Settings → Website permissions → Apps and websites →
+     Tester invites*.
 
-  ```
-  https://www.getpostit.co.za/integrations/social/instagram-standalone
-  ```
-
-  Scopes requested: `instagram_business_basic`,
-  `instagram_business_content_publish`, `instagram_business_manage_insights`.
-  When those credentials are set, Postit shows one **Instagram** card that uses
-  Instagram login (no Facebook Page); the Facebook-login variant stays
-  available only when Instagram login is not configured.
+  Code: `instagram.standalone.provider.ts` builds the config-scoped login URL,
+  exchanges the code for the Business Integration System User token, lists
+  accounts with `GET /me/assigned_instagram_accounts`, and publishes through
+  `graph.facebook.com`. When `INSTAGRAM_CONFIG_ID` is set, Postit shows one
+  **Instagram** card that uses this flow; a single shared account connects
+  automatically, several show a picker. The Facebook-login Instagram variant is
+  hidden in that case.
 
 ## 3. Redirect URIs to whitelist
 

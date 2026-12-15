@@ -256,4 +256,8 @@ export interface SocialProvider
     accessToken: string,
     data: any
   ): Promise<FetchPageInformationResult>;
+  // Two-step providers with exactly one selectable option can finish the
+  // connection without showing the picker: return the body saveProviderPage
+  // expects, or null to keep asking the customer.
+  autoSelectPage?(pages: any[]): any | null;
 }

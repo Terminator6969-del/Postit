@@ -303,6 +303,25 @@ export class NoAuthIntegrationsController {
           : undefined
       );
 
+    // A two-step provider with a single option (one shared Instagram account)
+    // finishes here instead of showing a picker with one item.
+    let inBetweenSteps = refresh ? false : integrationProvider.isBetweenSteps;
+    if (
+      inBetweenSteps &&
+      integrationProvider.autoSelectPage &&
+      pages.length === 1
+    ) {
+      const selection = integrationProvider.autoSelectPage(pages);
+      if (selection) {
+        await this._integrationService.saveProviderPage(
+          org.id,
+          createUpdate.id,
+          selection
+        );
+        inBetweenSteps = false;
+      }
+    }
+
     this._refreshIntegrationService
       .startRefreshWorkflow(org.id, createUpdate.id, integrationProvider)
       .catch((err) => {
@@ -354,6 +373,7 @@ export class NoAuthIntegrationsController {
 
     return {
       ...safeIntegration,
+      inBetweenSteps,
       onboarding: onboarding === 'true',
       pages,
       ...(returnURL ? { returnURL } : {}),

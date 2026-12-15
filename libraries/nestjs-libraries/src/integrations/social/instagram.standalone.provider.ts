@@ -8,6 +8,7 @@ import {
 import { makeSecureId } from '@postitza/nestjs-libraries/services/make.secure.id';
 import dayjs from 'dayjs';
 import {
+  NotEnoughScopes,
   SocialAbstract,
   ValidityMedia,
 } from '@postitza/nestjs-libraries/integrations/social.abstract';
@@ -19,6 +20,22 @@ import { Rules } from '@postitza/nestjs-libraries/chat/rules.description.decorat
 
 const instagramProvider = new InstagramProvider();
 
+const redirectUri = () =>
+  `${process.env.FRONTEND_URL}/integrations/social/instagram-standalone`;
+
+interface UnifiedInstagramAccount {
+  id: string;
+  username?: string;
+  name?: string;
+  profile_picture_url?: string;
+}
+
+// Meta retired the old Instagram Login setup for newly created apps: the only
+// route for new apps is the Instagram API with Unified Login. It uses the Meta
+// app id/secret (not a separate Instagram app id), a configuration id created
+// in "API setup with Unified login", and graph.facebook.com. Clients log in
+// with Instagram or Facebook and share an Instagram account without needing a
+// Facebook Page.
 @Rules(
   [
     "Instagram should have at least one attachment, if it's a story, it can have only one picture.",
@@ -30,20 +47,20 @@ export class InstagramStandaloneProvider
   implements SocialProvider
 {
   identifier = 'instagram-standalone';
-  // Standalone Instagram Login has its own app credentials in Meta (Instagram
-  // product -> API setup), separate from the Facebook app id/secret.
-  requiredEnv = ['INSTAGRAM_APP_ID', 'INSTAGRAM_APP_SECRET'];
+  requiredEnv = [
+    'FACEBOOK_APP_ID',
+    'FACEBOOK_APP_SECRET',
+    'INSTAGRAM_CONFIG_ID',
+  ];
   name = 'Instagram';
-  isBetweenSteps = false;
-  refreshCron = true;
+  isBetweenSteps = true;
+  refreshCron = false;
   toolTip =
     'Needs a free Instagram professional (Business or Creator) account — no Facebook Page needed';
-  scopes = [
-    'instagram_business_basic',
-    'instagram_business_content_publish',
-    'instagram_business_manage_insights',
-  ];
-    override maxConcurrentJob = 200; // Instagram standalone has stricter limits
+  // Permissions are chosen in the Unified Login configuration in the App
+  // Dashboard; the login link carries the config_id instead of scopes.
+  scopes: string[] = [];
+  override maxConcurrentJob = 200;
   dto = InstagramDto;
 
   editor = 'normal' as const;
@@ -90,50 +107,61 @@ export class InstagramStandaloneProvider
     return instagramProvider.handleErrors(body, status);
   }
 
-  async refreshToken(refresh_token: string): Promise<AuthTokenDetails> {
-    const { access_token } = await (
+  private async assignedAccounts(
+    accessToken: string
+  ): Promise<UnifiedInstagramAccount[]> {
+    const response = await (
       await fetch(
-        `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${refresh_token}`
+        `https://graph.facebook.com/${META_GRAPH_API_VERSION}/me/assigned_instagram_accounts` +
+          `?fields=id,username,name,profile_picture_url&access_token=${accessToken}`
       )
     ).json();
 
-    const {
-      user_id,
-      name,
-      username,
-      profile_picture_url = '',
-    } = await (
-      await fetch(
-        `https://graph.instagram.com/${META_GRAPH_API_VERSION}/me?fields=user_id,username,name,profile_picture_url&access_token=${access_token}`
-      )
-    ).json();
+    if (!Array.isArray(response?.data)) {
+      throw new NotEnoughScopes(
+        response?.error?.message ||
+          'Could not read the Instagram accounts shared with Postit. Please connect the channel again.'
+      );
+    }
 
+    return response.data;
+  }
+
+  private accountDetails(
+    account: UnifiedInstagramAccount,
+    accessToken: string
+  ): AuthTokenDetails {
     return {
-      id: user_id,
-      name,
-      accessToken: access_token,
-      refreshToken: access_token,
-      expiresIn: dayjs().add(58, 'days').unix() - dayjs().unix(),
-      picture: profile_picture_url || '',
-      username,
+      id: account.id,
+      name: account.name || account.username || 'Instagram',
+      accessToken,
+      refreshToken: accessToken,
+      expiresIn: dayjs().add(60, 'days').unix() - dayjs().unix(),
+      picture: account.profile_picture_url || '',
+      username: account.username || '',
     };
+  }
+
+  async refreshToken(refresh_token: string): Promise<AuthTokenDetails> {
+    const accounts = await this.assignedAccounts(refresh_token);
+    if (!accounts.length) {
+      throw new NotEnoughScopes(
+        'No Instagram account is shared with Postit any more. Please connect the channel again.'
+      );
+    }
+    return this.accountDetails(accounts[0], refresh_token);
   }
 
   async generateAuthUrl() {
     const state = makeSecureId(6);
     return {
       url:
-        `https://www.instagram.com/oauth/authorize?enable_fb_login=0&client_id=${
-          process.env.INSTAGRAM_APP_ID
-        }&redirect_uri=${encodeURIComponent(
-          `${
-            process?.env.FRONTEND_URL?.indexOf('https') == -1
-              ? `https://redirectmeto.com/${process?.env.FRONTEND_URL}`
-              : `${process?.env.FRONTEND_URL}`
-          }/integrations/social/instagram-standalone`
-        )}&response_type=code&scope=${encodeURIComponent(
-          this.scopes.join(',')
-        )}` + `&state=${state}`,
+        `https://www.facebook.com/${META_GRAPH_API_VERSION}/dialog/oauth` +
+        `?client_id=${process.env.FACEBOOK_APP_ID}` +
+        `&redirect_uri=${encodeURIComponent(redirectUri())}` +
+        `&config_id=${process.env.INSTAGRAM_CONFIG_ID}` +
+        `&response_type=code&override_default_response_type=true` +
+        `&state=${state}`,
       codeVerifier: makeSecureId(10),
       state,
     };
@@ -144,75 +172,87 @@ export class InstagramStandaloneProvider
     codeVerifier: string;
     refresh: string;
   }) {
-    const formData = new FormData();
-    formData.append('client_id', process.env.INSTAGRAM_APP_ID!);
-    formData.append('client_secret', process.env.INSTAGRAM_APP_SECRET!);
-    formData.append('grant_type', 'authorization_code');
-    formData.append(
-      'redirect_uri',
-      `${
-        process?.env.FRONTEND_URL?.indexOf('https') == -1
-          ? `https://redirectmeto.com/${process?.env.FRONTEND_URL}`
-          : `${process?.env.FRONTEND_URL}`
-      }/integrations/social/instagram-standalone`
-    );
-    formData.append('code', params.code);
-
-    const getAccessToken = await (
-      await fetch('https://api.instagram.com/oauth/access_token', {
-        method: 'POST',
-        body: formData,
-      })
-    ).json();
-
-    if (!getAccessToken.access_token) {
-      console.error(
-        'Instagram standalone token exchange failed:',
-        JSON.stringify(getAccessToken)
-      );
-      throw new Error(
-        getAccessToken.error_message || 'Instagram token exchange failed'
-      );
-    }
-
-    const { access_token, expires_in, ...all } = await (
+    const tokenResponse = await (
       await fetch(
-        'https://graph.instagram.com/access_token' +
-          '?grant_type=ig_exchange_token' +
-          `&client_id=${process.env.INSTAGRAM_APP_ID}` +
-          `&client_secret=${process.env.INSTAGRAM_APP_SECRET}` +
-          `&access_token=${getAccessToken.access_token}`
+        `https://graph.facebook.com/${META_GRAPH_API_VERSION}/oauth/access_token` +
+          `?client_id=${process.env.FACEBOOK_APP_ID}` +
+          `&redirect_uri=${encodeURIComponent(redirectUri())}` +
+          `&client_secret=${process.env.FACEBOOK_APP_SECRET}` +
+          `&code=${params.code}`
       )
     ).json();
 
-    try {
-      this.checkScopes(this.scopes, getAccessToken.permissions);
-    } catch (err) {
-      const { access_token: shortLivedToken, ...exchange } = getAccessToken;
-      console.error(
-        'Instagram standalone scope check failed:',
-        JSON.stringify({
-          ...exchange,
-          longLived: { hasToken: !!access_token, expires_in, ...all },
-        })
+    if (!tokenResponse.access_token) {
+      throw new NotEnoughScopes(
+        tokenResponse?.error?.message || 'Instagram login failed, please try again.'
       );
-      throw err;
     }
 
-    const { user_id, name, username, profile_picture_url } = await (
-      await fetch(
-        `https://graph.instagram.com/${META_GRAPH_API_VERSION}/me?fields=user_id,username,name,profile_picture_url&access_token=${access_token}`
-      )
-    ).json();
+    const accounts = await this.assignedAccounts(tokenResponse.access_token);
+    if (!accounts.length) {
+      throw new NotEnoughScopes(
+        'No Instagram account was shared with Postit. Please connect again and choose the account you want to share.'
+      );
+    }
 
+    return this.accountDetails(accounts[0], tokenResponse.access_token);
+  }
+
+  // The accounts shared during Unified Login; the generic two-step flow lists
+  // them as choices and saves the selected one.
+  async pages(token: string) {
+    const accounts = await this.assignedAccounts(token);
+    return accounts.map((account) => ({
+      id: account.id,
+      pageId: account.id,
+      username: account.username || '',
+      name: account.name || account.username || 'Instagram',
+      picture: { data: { url: account.profile_picture_url || '' } },
+    }));
+  }
+
+  // A single shared account needs no extra screen: the connect handler saves
+  // it automatically.
+  autoSelectPage(pages: any[]) {
+    return pages.length === 1 ? { id: pages[0].id, pageId: pages[0].pageId } : null;
+  }
+
+  async fetchPageInformation(token: string, data: { pageId?: string; id?: string }) {
+    const accounts = await this.assignedAccounts(token);
+    const account =
+      accounts.find((a) => a.id === (data.pageId || data.id)) || accounts[0];
+    if (!account) {
+      throw new NotEnoughScopes(
+        'That Instagram account is no longer shared with Postit. Please connect the channel again.'
+      );
+    }
     return {
-      id: user_id,
-      name,
-      accessToken: access_token,
-      refreshToken: access_token,
-      expiresIn: dayjs().add(58, 'days').unix() - dayjs().unix(),
-      picture: profile_picture_url,
-      username,
+      id: account.id,
+      name: account.name || account.username || 'Instagram',
+      access_token: token,
+      picture: account.profile_picture_url || '',
+      username: account.username || '',
+    };
+  }
+
+  async reConnect(
+    id: string,
+    requiredId: string,
+    token: string
+  ): Promise<Omit<AuthTokenDetails, 'refreshToken' | 'expiresIn'>> {
+    const accounts = await this.assignedAccounts(token);
+    const account = accounts.find((a) => a.id === requiredId);
+    if (!account) {
+      throw new NotEnoughScopes(
+        'That Instagram account is no longer shared with Postit. Please connect the channel again.'
+      );
+    }
+    return {
+      id: account.id,
+      name: account.name || account.username || 'Instagram',
+      accessToken: token,
+      picture: account.profile_picture_url || '',
+      username: account.username || '',
     };
   }
 
@@ -227,7 +267,7 @@ export class InstagramStandaloneProvider
       accessToken,
       postDetails,
       integration,
-      'graph.instagram.com'
+      'graph.facebook.com'
     );
   }
 
@@ -242,11 +282,10 @@ export class InstagramStandaloneProvider
       accessToken,
       postDetails,
       integration,
-      'graph.instagram.com'
+      'graph.facebook.com'
     );
   }
 
-  // the graph domain travels inside pendingData, so these are pure delegations
   override async checkPostStatus(
     accessToken: string,
     pendingData: any,
@@ -282,7 +321,7 @@ export class InstagramStandaloneProvider
       accessToken,
       postDetails,
       integration,
-      'graph.instagram.com'
+      'graph.facebook.com'
     );
   }
 
@@ -291,7 +330,7 @@ export class InstagramStandaloneProvider
       id,
       accessToken,
       date,
-      'graph.instagram.com'
+      'graph.facebook.com'
     );
   }
 
@@ -306,7 +345,7 @@ export class InstagramStandaloneProvider
       accessToken,
       postId,
       date,
-      'graph.instagram.com'
+      'graph.facebook.com'
     );
   }
 }

@@ -30,10 +30,11 @@ export default function InstagramHelpPage() {
             Connecting Instagram to Postit
           </h1>
           <p className="mt-[18px] text-[18px] leading-[28px] text-[#d1d1d1]">
-            Two steps, about two minutes. You log in with your Instagram
-            account inside Postit — <strong>no Facebook Page and no Facebook
-            account is needed</strong>. Both Business and Creator accounts work
-            the same way; you never have to pick or switch between them.
+            Two steps, about two minutes. Postit uses Meta&apos;s{' '}
+            <strong>Unified Login</strong>, so you log in with Instagram (or
+            Facebook) inside Postit — <strong>no Facebook Page and no Facebook
+            account is required</strong>. Both Business and Creator accounts
+            work the same way; you never have to pick or switch between them.
           </p>
 
           <h2 className={stepClass}>1. Make sure your Instagram account is professional</h2>
@@ -61,14 +62,18 @@ export default function InstagramHelpPage() {
               Open your calendar and click <strong>Add Channel → Instagram</strong>.
             </li>
             <li>
-              Postit opens <strong>Instagram&apos;s own login screen</strong> (on
-              instagram.com). Log in with your Instagram username and password
-              and tap <strong>Allow</strong>.
+              On Meta&apos;s screen, log in with your <strong>Instagram</strong>{' '}
+              account (or Facebook, if you prefer).
             </li>
             <li>
-              You are returned to Postit with the account already connected —
-              no extra screens, no page or business picker. Pick it and schedule
-              your first post.
+              Choose your <strong>business portfolio</strong> and the{' '}
+              <strong>Instagram account</strong> you want Postit to post from,
+              then allow access.
+            </li>
+            <li>
+              You are returned to Postit with the account connected — one shared
+              account is connected automatically. If you share several, pick the
+              one to use and save.
             </li>
           </ul>
 
@@ -80,12 +85,23 @@ export default function InstagramHelpPage() {
             free and takes about a minute.
           </p>
 
-          <h2 className={stepClass}>Do I still need a Facebook Page?</h2>
+          <h2 className={stepClass}>What is a “business portfolio”?</h2>
           <p className={bodyClass}>
-            Not for Instagram. Instagram connects with Instagram login. If you
-            also want to post to a Facebook Page, connect{' '}
-            <strong>Facebook</strong> as a separate channel — that one does use
-            your Facebook Page.
+            It is Meta&apos;s own container for your assets, and every
+            Instagram professional account already has one. Nothing to buy or
+            set up — if Meta offers to create one during login, accept, or make
+            one free at{' '}
+            <code className="rounded bg-white/10 px-[6px] py-[2px]">
+              business.facebook.com
+            </code>
+            . You do not need a Facebook Page.
+          </p>
+
+          <h2 className={stepClass}>Do I need a Facebook Page?</h2>
+          <p className={bodyClass}>
+            No. Instagram connects through Unified Login without a Page. If you
+            also want to post to a Facebook Page, connect <strong>Facebook</strong>{' '}
+            as a separate channel — that one does use your Facebook Page.
           </p>
 
           <h2 className={stepClass}>I don&apos;t want to change my personal account</h2>
