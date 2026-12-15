@@ -56,11 +56,14 @@ time. Leave Yoco, Meta and AI keys empty for now — the app runs without them.
 ## 4. Check the configuration
 
 ```bash
-node deploy/preflight.mjs
+node deploy/preflight.mjs --config-only
 # All checks passed. Safe to start the stack.
 ```
 
 It fails on anything that would break production, and names the variable.
+`--config-only` is required before the first boot: the database, Redis and
+Temporal do not exist on the host yet. Their connectivity is proven after the
+stack starts (step 7).
 
 ## 5. Start the stack
 
@@ -95,6 +98,10 @@ redirects".
 ```bash
 curl -fsS https://yourdomain.co.za/api/health
 # {"ok":true,"checks":{"database":...,"redis":...,"temporal":...}}
+
+# full preflight from inside the running app container (connectivity included):
+docker compose -f deploy/docker-compose.image.yaml exec app node deploy/preflight.mjs
+# All checks passed.
 
 IMG=$(docker compose -f deploy/docker-compose.image.yaml images app --format '{{.Tag}}')
 DOMAIN=yourdomain.co.za IMAGE_TAG=$IMG node deploy/release.mjs

@@ -16,6 +16,11 @@ import net from 'node:net';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
 const warnings = [];
+// Before `docker compose up`, the database, Redis and Temporal do not exist on
+// the host yet, so their probes can only pass once the stack is running. Pass
+// --config-only to check the settings first and prove connectivity afterwards
+// (inside the app container, or with the full check).
+const configOnly = process.argv.includes('--config-only');
 
 function parseEnv(file) {
   const out = {};
@@ -38,12 +43,17 @@ function parseEnv(file) {
 }
 
 const envFile = resolve(root, '.env');
-if (!existsSync(envFile)) {
+let env;
+if (existsSync(envFile)) {
+  env = { ...parseEnv(envFile), ...process.env };
+} else if (process.env.DATABASE_URL) {
+  // Inside the app container the settings come from the environment, not a file.
+  warnings.push('No .env file; checking the process environment instead');
+  env = { ...process.env };
+} else {
   console.error('No .env found at ' + envFile);
   process.exit(1);
 }
-
-const env = { ...parseEnv(envFile), ...process.env };
 const isProduction = env.NODE_ENV === 'production';
 
 function require_(key, detail) {
@@ -189,9 +199,11 @@ probes.push([
   { host: temporal[0], port: Number(temporal[1] || 7233) },
 ]);
 
-const results = await Promise.all(
-  probes.map(([label, target]) => tcp(target.host, label, target.port))
-);
+const results = configOnly
+  ? []
+  : await Promise.all(
+      probes.map(([label, target]) => tcp(target.host, label, target.port))
+    );
 
 for (const result of results) {
   if (!result.ok) {
@@ -204,6 +216,12 @@ console.log('');
 console.log(`Postit preflight --" ${new Date().toISOString()}`);
 console.log(`Node ${process.versions.node}`);
 console.log('');
+
+if (configOnly) {
+  console.log(
+    '  SKIP  connectivity checks (--config-only); run once more after the stack is up'
+  );
+}
 
 for (const result of results) {
   console.log(
