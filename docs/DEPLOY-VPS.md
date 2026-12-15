@@ -47,6 +47,12 @@ Set at minimum:
 | `ENCRYPTION_KEY` | `openssl rand -base64 32` |
 | `FRONTEND_URL`, `MAIN_URL` | `https://www.getpostit.co.za` |
 | `NEXT_PUBLIC_BACKEND_URL` | `https://www.getpostit.co.za/api` |
+| `STORAGE_PROVIDER` | `cloudflare` — R2 bucket `postit-media`, public at `https://media.getpostit.co.za` |
+| `CLOUDFLARE_ACCOUNT_ID` | `11979cee9541daf955dbd48d44f01bda` |
+| `CLOUDFLARE_ACCESS_KEY`, `CLOUDFLARE_SECRET_ACCESS_KEY` | the R2 token's Access Key ID and Secret Access Key |
+| `CLOUDFLARE_BUCKETNAME` | `postit-media` |
+| `CLOUDFLARE_BUCKET_URL` | `https://media.getpostit.co.za` |
+| `CLOUDFLARE_REGION` | `auto` |
 | `EMAIL_PROVIDER` | `resend` once your domain is verified |
 | `YOCO_SECRET_KEY`, `YOCO_WEBHOOK_SECRET` | from the Yoco dashboard |
 
@@ -74,13 +80,18 @@ on boot and then starts nginx, the API, the workers and Next.
 
 ## 5. DNS
 
-Point `A` (and `AAAA` if you have IPv6) for the domain at the server. Caddy asks
-Let's Encrypt for a certificate as soon as DNS resolves and ports 80/443 are
-open. Watch it work:
+`getpostit.co.za` is on Cloudflare's nameservers (`huxley` and `margot`,
+active). Add an `A` record for `@` and one for `www` pointing at the server,
+**DNS only (grey cloud) first** so Caddy can complete the Let's Encrypt
+challenge. Watch it work:
 
 ```bash
 docker compose -f deploy/docker-compose.prod.yaml logs -f caddy
 ```
+
+Then switch both to **proxied (orange cloud)** and set SSL/TLS to **Full
+(strict)**. The Caddyfile also redirects the apex `getpostit.co.za` to
+`www.getpostit.co.za`.
 
 ## 6. Verify
 

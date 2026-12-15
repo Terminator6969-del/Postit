@@ -32,16 +32,22 @@ cp .env.example .env
 Edit `.env` — the only lines that must be right:
 
 ```ini
-DOMAIN="yourdomain.co.za"
+DOMAIN="www.getpostit.co.za"
 POSTGRES_PASSWORD="<openssl rand -hex 24>"
 TEMPORAL_DB_PASSWORD="<openssl rand -hex 24>"
 JWT_SECRET="<openssl rand -hex 32>"
 ENCRYPTION_PROVIDER="local"
 ENCRYPTION_KEY="<openssl rand -base64 32>"
-FRONTEND_URL="https://yourdomain.co.za"
-MAIN_URL="https://yourdomain.co.za"
-NEXT_PUBLIC_BACKEND_URL="https://yourdomain.co.za/api"
-STORAGE_PROVIDER="local"
+FRONTEND_URL="https://www.getpostit.co.za"
+MAIN_URL="https://www.getpostit.co.za"
+NEXT_PUBLIC_BACKEND_URL="https://www.getpostit.co.za/api"
+STORAGE_PROVIDER="cloudflare"
+CLOUDFLARE_ACCOUNT_ID="11979cee9541daf955dbd48d44f01bda"
+CLOUDFLARE_ACCESS_KEY="<R2 token Access Key ID>"
+CLOUDFLARE_SECRET_ACCESS_KEY="<R2 token Secret Access Key>"
+CLOUDFLARE_BUCKETNAME="postit-media"
+CLOUDFLARE_BUCKET_URL="https://media.getpostit.co.za"
+CLOUDFLARE_REGION="auto"
 ```
 
 Generate the three secrets with the commands in the angle brackets, one at a
@@ -68,13 +74,21 @@ Six containers: postgres, redis, temporal-postgres, temporal, app, caddy.
 
 ## 6. DNS
 
-In Cloudflare, an `A` record for `@` and `www` → the server IP, **proxied**.
-Caddy asks Let's Encrypt for a certificate as soon as the name resolves.
+The zone is already in Cloudflare and active (nameservers `huxley` and
+`margot`), with `media.getpostit.co.za` pointing at the R2 bucket. What is
+missing is the app itself: add an `A` record for `@` and one for `www`, both
+pointing at the server IP, **DNS only (grey cloud) first**. Caddy asks Let's
+Encrypt for the certificate as soon as the name resolves:
 
 ```bash
 docker compose -f deploy/docker-compose.image.yaml logs -f caddy
 # certificate obtained
 ```
+
+Once the certificate exists, switch both records to **proxied (orange cloud)**
+and set SSL/TLS mode to **Full (strict)**. Turning the proxy on before the
+certificate exists is the chicken-and-egg that leaves a site on "too many
+redirects".
 
 ## 7. Verify
 

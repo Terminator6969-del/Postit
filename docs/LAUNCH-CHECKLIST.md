@@ -27,9 +27,9 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
 - [ ] **Business bank account** `(you)` — same week as CIPC
 - [ ] **Yoco merchant account** `(you)` — 1–5 days *after* the company exists
   - Needs company registration number + bank account.
-- [ ] **Domain bought** `(you)` — 10 minutes
-- [ ] **Cloudflare account + domain added** `(you)` — free plan
-  - Change nameservers at the registrar to the two Cloudflare gives you.
+- [x] **Domain bought** `(done)` — `getpostit.co.za`, GoDaddy, expires 2027-12-15
+- [x] **Cloudflare account + domain added** `(done)` — zone active, nameservers
+      `huxley.ns.cloudflare.com` / `margot.ns.cloudflare.com`
 - [ ] **HostAfrica C4 VPS ordered** `(you)` — R430/mo, Ubuntu 24.04, SSH key
   - 2 vCPU / 4 GB / 100 GB, Primary IPv4, monthly billing, no backup add-on.
 
@@ -66,7 +66,10 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
 - [ ] **Resend** account + API key + verify the domain (DNS records) `(you)`
   - Then `EMAIL_PROVIDER=resend`.
   - Until then, activation and password reset don't send.
-- [ ] **Cloudflare R2 bucket** for uploads `(you)`
+- [x] **Cloudflare R2 bucket** for uploads `(done)`
+  - `postit-media`, public at `https://media.getpostit.co.za`, bucket-scoped token
+    `postit-media-r2`; `STORAGE_PROVIDER=cloudflare`, verified with a real upload.
+  - Keys live in the local `.env` (gitignored); copy them to the server `.env`.
   - `STORAGE_PROVIDER=cloudflare` + the R2 keys.
   - Keeps media off the VPS and immune to a rebuild.
 - [ ] **Yoco test keys** in `.env` `(you)`
