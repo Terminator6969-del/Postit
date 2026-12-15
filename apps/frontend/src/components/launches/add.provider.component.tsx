@@ -820,6 +820,17 @@ export const AddProviderComponent: FC<{
               )}
             </div>
           )}
+        <div className="mt-[12px] text-[13px] text-textItemBlur">
+          {t('instagram_setup_help', 'Connecting Instagram?')}{' '}
+          <a
+            href="/help/instagram"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline text-white"
+          >
+            {t('instagram_setup_guide', 'Setup guide')}
+          </a>
+        </div>
       </div>
     </div>
   );

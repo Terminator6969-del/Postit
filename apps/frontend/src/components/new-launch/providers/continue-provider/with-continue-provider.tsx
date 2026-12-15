@@ -36,6 +36,7 @@ export interface ContinueProviderConfig<TItem, TSelection> {
   titleKey: string;
   titleDefault: string;
   emptyStateMessages: EmptyStateMessage[];
+  helpLink?: { href: string; label: string };
   getSelectionValue: (item: TItem) => TSelection;
   transformSaveData: (selection: TSelection) => any;
   renderItem: (item: TItem, isSelected: boolean) => ReactNode;
@@ -52,13 +53,13 @@ export function withContinueProvider<TItem, TSelection>(
     titleKey,
     titleDefault,
     emptyStateMessages,
+    helpLink,
     getSelectionValue,
     transformSaveData,
     renderItem,
     isSelected,
     getItemId,
   } = config;
-
   return function ContinueProviderComponent(props: ContinueProviderProps) {
     const { onSave, existingId, initialData, isSaving } = props;
     const call = useCustomProviderFunction();
@@ -120,6 +121,16 @@ export function withContinueProvider<TItem, TSelection>(
               )}
             </span>
           ))}
+          {helpLink && (
+            <a
+              href={helpLink.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-[22px] text-[15px] underline text-white"
+            >
+              {t('setup_guide', helpLink.label)}
+            </a>
+          )}
         </div>
       );
     }

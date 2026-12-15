@@ -41,6 +41,10 @@ export const InstagramContinue = withContinueProvider<
       text: 'Once it is linked, close this window and click Add Channel → Instagram again.',
     },
   ],
+  helpLink: {
+    href: '/help/instagram',
+    label: 'How to connect Instagram — 3-step guide',
+  },
   getItemId: (item) => item.id,
   getSelectionValue: (item) => ({ id: item.id, pageId: item.pageId }),
   transformSaveData: (selection) => selection,
