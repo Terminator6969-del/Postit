@@ -147,6 +147,8 @@ export const AiImage: FC<{
     <div className="relative">
       <div
         onClick={openImageModal}
+        data-tooltip-id="tooltip"
+        data-tooltip-content={t('generate_ai_image', 'Generate AI Image')}
         className={clsx(
           'cursor-pointer h-[30px] mobile:h-[40px] mobile:min-w-[40px] rounded-[6px] mobile:rounded-[8px] justify-center items-center flex bg-newColColor mobile:bg-newSettings px-[8px]'
         )}

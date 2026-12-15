@@ -184,6 +184,8 @@ export const ThirdPartyMedia: FC<{
     <>
       <div className="relative group mobile:hidden">
         <div
+          data-tooltip-id="tooltip"
+          data-tooltip-content={t('integrations', 'Integrations')}
           className={clsx(
             'cursor-pointer h-[30px] rounded-[6px] justify-center items-center flex bg-newColColor px-[8px]'
           )}

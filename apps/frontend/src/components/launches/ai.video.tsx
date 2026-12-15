@@ -213,6 +213,8 @@ export const AiVideo: FC<{
     <div className="relative">
       <div
         onClick={openVideoModal}
+        data-tooltip-id="tooltip"
+        data-tooltip-content={t('generate_ai_video', 'Generate AI Video')}
         className={clsx(
           'cursor-pointer h-[30px] mobile:h-[40px] mobile:min-w-[40px] rounded-[6px] mobile:rounded-[8px] justify-center items-center flex bg-newColColor mobile:bg-newSettings px-[8px]'
         )}
