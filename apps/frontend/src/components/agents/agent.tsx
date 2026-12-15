@@ -47,7 +47,7 @@ export const MediaPortal: FC<{
   const t = useT();
   if (!waitForClass) return null;
   return (
-    <div className="pl-[14px] pr-[24px] whitespace-nowrap editor rm-bg">
+    <div className="editor rm-bg">
       <MultiMediaComponent
         allData={[{ content: value }]}
         text={value}
@@ -59,6 +59,12 @@ export const MediaPortal: FC<{
         onChange={setMedia}
         onOpen={() => {}}
         onClose={() => {}}
+        toolsStyle={{
+          borderTop: 'none',
+          paddingLeft: 0,
+          paddingRight: 0,
+          width: 'auto',
+        }}
       />
     </div>
   );

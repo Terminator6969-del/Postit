@@ -767,6 +767,43 @@ html[dir='rtl'] [dir='ltr'] {
 
   .copilotKitInput {
     width: 100% !important;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .copilotKitInput > textarea {
+    flex: none;
+    width: 100%;
+  }
+
+  .copilotKitInputBar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    .rm-bg {
+      width: auto;
+    }
+
+    .b1,
+    .b2 {
+      width: auto !important;
+      padding: 0 !important;
+    }
+  }
+
+  .copilotKitInputControls {
+    align-items: center;
+  }
+
+  .copilotKitInputControlButton {
+    color: var(--new-btn-text);
+  }
+
+  .copilotKitInputControlButton:disabled {
+    color: #6b6b6b;
+    cursor: default;
   }
 }
 .rm-bg .b2 {

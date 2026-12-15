@@ -197,16 +197,17 @@ const NewInput: FC<InputProps> = (props) => {
   const [value, setValue] = useState('');
   const { properties } = useContext(PropertiesContext);
   return (
-    <>
-      <MediaPortal
-        value={value}
-        media={media}
-        setMedia={(e) => setMedia(e.target.value)}
-      />
-      <Input
-        {...props}
-        onChange={setValue}
-        onSend={(text) => {
+    <Input
+      {...props}
+      toolbar={
+        <MediaPortal
+          value={value}
+          media={media}
+          setMedia={(e) => setMedia(e.target.value)}
+        />
+      }
+      onChange={setValue}
+      onSend={(text) => {
           const send = props.onSend(
             text +
               (media.length > 0
@@ -236,12 +237,11 @@ Use the following social media platforms: ${JSON.stringify(
     : ``
 }`
           );
-          setValue('');
-          setMedia([]);
-          return send;
-        }}
-      />
-    </>
+        setValue('');
+        setMedia([]);
+        return send;
+      }}
+    />
   );
 };
 

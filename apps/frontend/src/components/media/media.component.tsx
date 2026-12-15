@@ -1007,13 +1007,8 @@ export const MultiMediaComponent: FC<{
                 )}
               </div>
             )}
-            {!mediaNotAvailable && (
-              <div
-                className={clsx(
-                  'text-newColColor h-full flex items-center mobile:shrink-0 mobile:px-[4px]',
-                  !toolBar && 'mobile:hidden'
-                )}
-              >
+            {!mediaNotAvailable && !!toolBar && (
+              <div className="text-newColColor h-full flex items-center shrink-0 px-[4px]">
                 <VerticalDividerIcon />
               </div>
             )}

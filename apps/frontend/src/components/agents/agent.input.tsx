@@ -1,5 +1,11 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
-import React, { useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   useCopilotChatInternal,
   useCopilotContext,
@@ -7,7 +13,25 @@ import {
 } from '@copilotkit/react-core';
 import AutoResizingTextarea from '@postitza/frontend/components/agents/agent.textarea';
 import { useChatContext, InputProps } from '@copilotkit/react-ui';
+import { useT } from '@postitza/react/translation/get.transation.service.client';
 const MAX_NEWLINES = 6;
+
+type SpeechRecognitionLike = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: any) => void) | null;
+  onerror: ((event: any) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
+const getSpeechRecognition = (): (new () => SpeechRecognitionLike) | null => {
+  if (typeof window === 'undefined') return null;
+  const w = window as any;
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+};
 
 export const Input = ({
   inProgress,
@@ -17,9 +41,14 @@ export const Input = ({
   onUpload,
   hideStopButton = false,
   onChange,
-}: InputProps & { onChange: (value: string) => void }) => {
+  toolbar,
+}: InputProps & {
+  onChange: (value: string) => void;
+  toolbar?: React.ReactNode;
+}) => {
   const context = useChatContext();
   const copilotContext = useCopilotContext();
+  const t = useT();
   const showPoweredBy = !copilotContext.copilotApiConfig?.publicApiKey;
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -39,10 +68,98 @@ export const Input = ({
   };
 
   const [text, setText] = useState('');
+  const textRef = useRef('');
+  const [listening, setListening] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const baseTextRef = useRef('');
+  const finalTextRef = useRef('');
+
+  useEffect(() => {
+    setVoiceSupported(!!getSpeechRecognition());
+    return () => {
+      recognitionRef.current?.stop?.();
+      recognitionRef.current = null;
+    };
+  }, []);
+
+  const updateText = useCallback(
+    (value: string) => {
+      textRef.current = value;
+      setText(value);
+      onChange(value);
+    },
+    [onChange]
+  );
+
+  const stopVoice = useCallback(() => {
+    recognitionRef.current?.stop?.();
+    recognitionRef.current = null;
+    setListening(false);
+  }, []);
+
+  const startVoice = useCallback(() => {
+    const SpeechRecognition = getSpeechRecognition();
+    if (!SpeechRecognition || recognitionRef.current) return;
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = navigator.language || 'en-ZA';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    baseTextRef.current = textRef.current;
+    finalTextRef.current = '';
+
+    recognition.onresult = (event: any) => {
+      let interim = '';
+      let final = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const result = event.results[i];
+        if (result.isFinal) {
+          final += result[0]?.transcript ?? '';
+        } else {
+          interim += result[0]?.transcript ?? '';
+        }
+      }
+      if (final) {
+        finalTextRef.current += final;
+      }
+      const base = baseTextRef.current;
+      const spoken = (finalTextRef.current + interim).trim();
+      const joiner = base && spoken && !/\s$/.test(base) ? ' ' : '';
+      updateText(`${base}${joiner}${spoken}`);
+    };
+    recognition.onerror = () => {
+      recognitionRef.current = null;
+      setListening(false);
+    };
+    recognition.onend = () => {
+      recognitionRef.current = null;
+      setListening(false);
+    };
+
+    recognitionRef.current = recognition;
+    setListening(true);
+    try {
+      recognition.start();
+    } catch {
+      recognitionRef.current = null;
+      setListening(false);
+    }
+  }, [updateText]);
+
+  const toggleVoice = useCallback(() => {
+    if (listening) {
+      stopVoice();
+    } else {
+      startVoice();
+    }
+  }, [listening, startVoice, stopVoice]);
+
   const send = () => {
     if (inProgress) return;
-    onSend(text);
-    setText('');
+    stopVoice();
+    onSend(textRef.current);
+    updateText('');
 
     textareaRef.current?.focus();
   };
@@ -71,6 +188,49 @@ export const Input = ({
       }`}
     >
       <div className="copilotKitInput" onClick={handleDivClick}>
+        {(toolbar || voiceSupported) && (
+          <div className="copilotKitInputBar">
+            {toolbar}
+            {voiceSupported && (
+              <button
+                type="button"
+                onClick={toggleVoice}
+                data-tooltip-id="tooltip"
+                data-tooltip-content={
+                  listening
+                    ? t('stop_voice_input', 'Stop voice input')
+                    : t('voice_input', 'Voice input')
+                }
+                aria-label={
+                  listening
+                    ? t('stop_voice_input', 'Stop voice input')
+                    : t('voice_input', 'Voice input')
+                }
+                className={`cursor-pointer h-[30px] min-w-[32px] rounded-[6px] flex justify-center items-center px-[8px] ${
+                  listening
+                    ? 'bg-btnPrimary text-white'
+                    : 'bg-newColColor text-textColor'
+                }`}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth="1.5"
+                  stroke="currentColor"
+                  width="16"
+                  height="16"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"
+                  />
+                </svg>
+              </button>
+            )}
+          </div>
+        )}
         <AutoResizingTextarea
           ref={textareaRef}
           placeholder={context.labels.placeholder}
@@ -78,8 +238,7 @@ export const Input = ({
           maxRows={MAX_NEWLINES}
           value={text}
           onChange={(event) => {
-            onChange(event.target.value);
-            setText(event.target.value);
+            updateText(event.target.value);
           }}
           onCompositionStart={() => setIsComposing(true)}
           onCompositionEnd={() => setIsComposing(false)}
