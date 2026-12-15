@@ -30,7 +30,9 @@ export class InstagramStandaloneProvider
   implements SocialProvider
 {
   identifier = 'instagram-standalone';
-  requiredEnv = ['FACEBOOK_APP_ID', 'FACEBOOK_APP_SECRET'];
+  // Standalone Instagram Login has its own app credentials in Meta (Instagram
+  // product -> API setup), separate from the Facebook app id/secret.
+  requiredEnv = ['INSTAGRAM_APP_ID', 'INSTAGRAM_APP_SECRET'];
   name = 'Instagram\n(Standalone)';
   isBetweenSteps = false;
   refreshCron = true;
