@@ -35,21 +35,25 @@ export default function InstagramHelpPage() {
             Instagram is owned by Meta, and Meta only lets scheduling tools
             publish through its API to an <strong>Instagram professional
             account</strong> (Business or Creator) that is linked to a Facebook
-            Page. It is free, keeps your followers and posts, and can be switched
-            back at any time. Here is the whole process — about five minutes.
+            Page. <strong>Both types work the same in Postit</strong> — you
+            don't need a specific one, and you never have to switch between
+            them. It is free, keeps your followers and posts, and can be
+            switched back at any time. Here is the whole process — about five
+            minutes.
           </p>
 
-          <h2 className={stepClass}>1. Switch Instagram to a professional account</h2>
+          <h2 className={stepClass}>1. Make sure your Instagram account is professional</h2>
           <ul className={listClass}>
-            <li>Open the Instagram app and go to your profile.</li>
             <li>
-              Tap the menu (☰) → <strong>Settings and activity</strong> →{' '}
-              <strong>Account type and tools</strong> →{' '}
-              <strong>Switch to professional account</strong>.
+              <strong>Already on Business or Creator? Skip to step 2</strong> —
+              both work identically here.
             </li>
             <li>
-              Choose <strong>Business</strong> (recommended — it works with
-              every Meta scheduling feature) or <strong>Creator</strong>.
+              To switch: open your profile → menu (☰) →{' '}
+              <strong>Settings and activity</strong> →{' '}
+              <strong>Account type and tools</strong> →{' '}
+              <strong>Switch to professional account</strong> → choose{' '}
+              <strong>Business</strong> or <strong>Creator</strong>.
             </li>
             <li>
               You do not lose followers, posts or messages, and you can switch
@@ -59,8 +63,9 @@ export default function InstagramHelpPage() {
 
           <h2 className={stepClass}>2. Link it to a Facebook Page</h2>
           <p className={bodyClass}>
-            Meta publishes through the Facebook Page that your Instagram
-            account is linked to.
+            Meta publishes through the Facebook Page your Instagram account is
+            linked to. This is the one requirement for connecting — Business
+            and Creator accounts do it the same way.
           </p>
           <ul className={listClass}>
             <li>
@@ -71,16 +76,20 @@ export default function InstagramHelpPage() {
               (a Facebook account of your own is required by Meta).
             </li>
             <li>
-              <strong>Link from Instagram:</strong> Instagram → Settings →{' '}
-              <strong>Business tools and controls</strong> (Business account) or{' '}
-              <strong>Creator tools and controls</strong> (Creator account) →{' '}
-              <strong>Connect a Facebook Page</strong> → choose your Page.
-            </li>
-            <li>
-              <strong>Or from Facebook (works for both account types):</strong>{' '}
+              <strong>From Facebook (easiest — works for both account types):</strong>{' '}
               your Page → Settings → <strong>Linked accounts</strong> →{' '}
               <strong>Instagram</strong> → Connect → pick your Instagram
               account.
+            </li>
+            <li>
+              <strong>From Instagram:</strong> Settings →{' '}
+              <strong>Business tools and controls</strong> (Business account) or{' '}
+              <strong>Creator tools and controls</strong> (Creator account) →{' '}
+              <strong>Connect a Facebook Page</strong>.
+            </li>
+            <li>
+              <strong>Check it worked:</strong> Instagram → Settings →{' '}
+              <strong>Professional profile</strong> should show your Page name.
             </li>
           </ul>
 

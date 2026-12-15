@@ -34,7 +34,7 @@ export const InstagramContinue = withContinueProvider<
     },
     {
       key: 'instagram_no_linked_account_help',
-      text: 'Instagram needs a free professional (Business or Creator) account linked to that Page. In the Instagram app: Settings → Business tools and controls (Business) or Creator tools and controls (Creator) → Connect a Facebook Page. Or on Facebook: Page → Settings → Linked accounts → Instagram.',
+      text: 'Instagram needs a free professional account — Business or Creator both work — linked to that Page. Easiest: on Facebook open the Page → Settings → Linked accounts → Instagram → Connect. Or in Instagram: Settings → Business tools and controls (Business) / Creator tools and controls (Creator) → Connect a Facebook Page.',
     },
     {
       key: 'instagram_no_linked_account_retry',

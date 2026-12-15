@@ -154,7 +154,7 @@ export class InstagramProvider
       return {
         type: 'refresh-token' as const,
         value:
-          'Your Instagram account is not a business account, please convert it to a business account',
+          'Your Instagram account is not a professional account (Business or Creator). Switch it to a professional account and link it to a Facebook Page, then reconnect.',
       };
     }
 
