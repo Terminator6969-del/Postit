@@ -17,6 +17,11 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
 - [x] **Trading name**: decided — **Postit**. Registered company name is
       **KRP Technologies (Pty) Ltd**, trading as Postit. `(done)`
 - [x] **Domain name**: `getpostit.co.za` — bought and on Cloudflare. `(done)`
+- [ ] **New-signup plan before Yoco exists**: every new account is FREE
+      (0 channels, 0 credits, no Subscription row), so signup currently dead-ends
+      until a plan is granted. Decide: manual grants for the PoC/creators, or a
+      starter trial (e.g. 14 days Standard / 50 credits) so strangers can try it.
+      `(you + me)`
 
 ---
 
@@ -61,10 +66,13 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
 
 ## 3. Keys and services
 
-- [ ] **AI key** — Vercel AI Gateway, OpenRouter or OpenAI `(you)`
-  - Paste into `.env`, restart, confirm the assistant answers.
-  - Cheapest working option: Ember 1.1 via OpenRouter (a few rand/month at your
-    volume).
+- [ ] **AI key** — currently on the Vercel AI Gateway **free tier** `(you)`
+  - `meta/muse-ember-1.1` returns 403 on the free tier ("Free tier users do not
+    have access to this model") — top up AI Gateway credit (~$10) to unlock it,
+    or wire OpenRouter's free `z-ai/glm-5.3:free` (tools supported).
+  - `nvidia/nemotron-3.5-lightning-free` is free but fails the generator's
+    JSON-structured prompts, so post drafts do not complete with it.
+  - Key already in the server `.env`; model names are `AI_MODEL_*`.
 - [ ] **Resend** account + API key + verify the domain (DNS records) `(you)`
   - Then `EMAIL_PROVIDER=resend`.
   - Until then, activation and password reset don't send.
