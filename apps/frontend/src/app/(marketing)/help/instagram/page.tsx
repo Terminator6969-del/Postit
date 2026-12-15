@@ -72,12 +72,15 @@ export default function InstagramHelpPage() {
             </li>
             <li>
               <strong>Link from Instagram:</strong> Instagram → Settings →{' '}
-              <strong>Business tools and controls</strong> →{' '}
+              <strong>Business tools and controls</strong> (Business account) or{' '}
+              <strong>Creator tools and controls</strong> (Creator account) →{' '}
               <strong>Connect a Facebook Page</strong> → choose your Page.
             </li>
             <li>
-              <strong>Or from Facebook:</strong> your Page → Settings →{' '}
-              <strong>Linked accounts</strong> → Instagram → Connect.
+              <strong>Or from Facebook (works for both account types):</strong>{' '}
+              your Page → Settings → <strong>Linked accounts</strong> →{' '}
+              <strong>Instagram</strong> → Connect → pick your Instagram
+              account.
             </li>
           </ul>
 
