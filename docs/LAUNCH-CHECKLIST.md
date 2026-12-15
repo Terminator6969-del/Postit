@@ -14,24 +14,31 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
   - Below threshold → prices stay as-is, no VAT on invoices (site copy already
     says "prices are in rand").
   - Registering → prices must be restated: either absorb 15% or add it.
-- [ ] **Trading name**: the logo says *postit*, the copy says *PostitZA*.
-      Pick one before the domain, because invoices and the app must agree. `(you)`
-- [ ] **Domain name**: decided and available. `(you)`
+- [x] **Trading name**: decided — **Postit**. Registered company name is
+      **KRP Technologies (Pty) Ltd**, trading as Postit. `(done)`
+- [x] **Domain name**: `getpostit.co.za` — bought and on Cloudflare. `(done)`
 
 ---
 
 ## 1. Accounts (the long poles — start these first)
 
-- [ ] **CIPC company registration** `(you)` — 3–10 working days
-  - Needs: 1–4 name choices, ID, address, and a bank that matches the name.
-- [ ] **Business bank account** `(you)` — same week as CIPC
+- [x] **CIPC company registration** `(done)` — **KRP Technologies (Pty) Ltd**,
+      registered 15 December 2026, R175 including name reservation and B-BBEE EME
+      affidavit (Level 4, not majority black-owned). Download CoR14.3, CoR14.1,
+      CoR15.1A from BizPortal when the certificate email arrives.
+- [ ] **Business bank account** `(you)` — next after the CIPC certificate
+  - Needs: CIPC certificate + MOI, company tax number, director ID + proof of
+    address, proof of company address.
 - [ ] **Yoco merchant account** `(you)` — 1–5 days *after* the company exists
   - Needs company registration number + bank account.
 - [x] **Domain bought** `(done)` — `getpostit.co.za`, GoDaddy, expires 2027-12-15
 - [x] **Cloudflare account + domain added** `(done)` — zone active, nameservers
       `huxley.ns.cloudflare.com` / `margot.ns.cloudflare.com`
-- [ ] **HostAfrica C4 VPS ordered** `(you)` — R430/mo, Ubuntu 24.04, SSH key
-  - 2 vCPU / 4 GB / 100 GB, Primary IPv4, monthly billing, no backup add-on.
+- [x] **Cloudflare Email Routing** `(done)` — `hello@`, `privacy@`, `support@`,
+      `info@`, `noreply@getpostit.co.za` forward to the verified inbox
+- [ ] **Absolute Hosting Budget EPYC VPS Osmium** `(you)` — R236/mo (+R114.19
+      first month), Ubuntu 24.04, SSH key, monthly, no VLAN/add-ons
+  - 4 vCPU / 4 GB RAM / 80 GB NVMe / 1 IPv4. Ordered when money allows.
 
 ---
 
@@ -99,13 +106,16 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
 ## 5. Before the first paying customer
 
 - [ ] Register the **Information Officer** with the Information Regulator (`(you)`, free, 10 min)
-- [ ] Privacy policy: fill `[LEGAL ENTITY NAME]` and `[INFORMATION OFFICER EMAIL]` `(me)`
+  - Contact: privacy@getpostit.co.za (forwards to the founder inbox).
+- [x] Privacy policy: entity and contact filled — **KRP Technologies (Pty) Ltd**,
+      privacy@getpostit.co.za `(done)`
 - [ ] Privacy policy: state where data is processed (South Africa, Cloudflare, Yoco) `(me)`
 - [ ] Make the source repo **public** (AGPL-3.0 §13 — required when you serve it) `(you)`
 - [ ] `NEXT_PUBLIC_SOURCE_URL` points at the public repo `(me)`
 - [ ] Nightly backup cron on the server, and **one restore tested** `(both)`
 - [ ] Refund/cancellation policy written somewhere a customer can find it `(you)`
-- [ ] Support inbox or WhatsApp number on the site `(you)`
+- [x] Support inbox exists — hello@getpostit.co.za / support@getpostit.co.za
+      forward to the founder inbox `(done)`
 
 ---
 

@@ -6,20 +6,20 @@ export const metadata = {
 
 /**
  * Postit privacy notice, aligned with POPIA (Act 4 of 2013).
- * TODO(legal): replace [LEGAL ENTITY NAME] and [INFORMATION OFFICER EMAIL],
- * register the Information Officer, and have an attorney review before launch.
+ * TODO(legal): register the Information Officer with the Information Regulator
+ * and have an attorney review before launch.
  */
 export default function PrivacyPage() {
   return (
     <main className="max-w-[720px] mx-auto py-[40px] px-[20px] text-white [&_h1]:text-[32px] [&_h1]:font-bold [&_h1]:mb-[10px] [&_h2]:text-[20px] [&_h2]:font-semibold [&_h2]:mt-[28px] [&_h2]:mb-[8px] [&_p]:text-[15px] [&_p]:leading-[26px] [&_p]:text-white/80 [&_p]:mb-[12px] [&_ul]:list-disc [&_ul]:pl-[22px] [&_ul]:mb-[14px] [&_li]:text-[15px] [&_li]:leading-[26px] [&_li]:text-white/80 [&_li]:mb-[6px] [&_strong]:text-white [&_a]:underline">
       <h1>Privacy Policy</h1>
-      <p className="text-sm opacity-70">Last updated: 11 December 2026</p>
+      <p className="text-sm opacity-70">Last updated: 15 December 2026</p>
 
       <p>
-        Postit is operated from South Africa by [LEGAL ENTITY NAME]. We
+        Postit is operated from South Africa by KRP Technologies (Pty) Ltd. We
         process personal information in line with the Protection of Personal
         Information Act, 2013 (POPIA). Our Information Officer can be reached
-        at [INFORMATION OFFICER EMAIL].
+        at privacy@getpostit.co.za.
       </p>
 
       <h2>What we collect</h2>
@@ -88,7 +88,7 @@ export default function PrivacyPage() {
         You can delete your account from the account settings at any time. That
         removes your profile, your scheduled content and your connected-account
         records, and it disconnects every platform we publish to. If you cannot
-        sign in, email our Information Officer at [INFORMATION OFFICER EMAIL]
+        sign in, email our Information Officer at privacy@getpostit.co.za
         and we will delete the account for you within 30 days. We keep only what
         tax and accounting law requires us to keep, and we tell you what that is
         when you ask.
