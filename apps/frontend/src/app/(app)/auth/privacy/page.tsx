@@ -115,7 +115,7 @@ export default function PrivacyPage() {
       </p>
 
       <p>
-        See our <Link href="/terms" className="underline">Terms of Service</Link>.
+        See our <Link href="/auth/terms" className="underline">Terms of Service</Link>.
       </p>
     </main>
   );

@@ -46,6 +46,18 @@ const nextConfig = {
           process.env.STORAGE_PROVIDER === 'local' ? '/uploads/:path*' : '/404',
         permanent: true,
       },
+      // The legal pages live under /auth. Keep the short URLs working: Meta
+      // app review and the privacy policy both advertise /privacy.
+      {
+        source: '/privacy',
+        destination: '/auth/privacy',
+        permanent: true,
+      },
+      {
+        source: '/terms',
+        destination: '/auth/terms',
+        permanent: true,
+      },
     ];
   },
   async rewrites() {

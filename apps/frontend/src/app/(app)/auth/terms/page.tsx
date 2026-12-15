@@ -71,7 +71,7 @@ export default function TermsPage() {
       </p>
 
       <p>
-        See our <Link href="/privacy" className="underline">Privacy Policy</Link>.
+        See our <Link href="/auth/privacy" className="underline">Privacy Policy</Link>.
       </p>
     </main>
   );

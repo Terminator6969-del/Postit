@@ -24,9 +24,9 @@ anything else.
    have none.
 4. App settings → Basic:
    - **App Domains**: `getpostit.co.za`
-   - **Privacy Policy URL**: `https://www.getpostit.co.za/privacy`
-   - **Terms of Service URL**: `https://www.getpostit.co.za/terms`
-   - **Data Deletion Instructions URL**: `https://www.getpostit.co.za/privacy#deletion`
+   - **Privacy Policy URL**: `https://www.getpostit.co.za/auth/privacy`
+   - **Terms of Service URL**: `https://www.getpostit.co.za/auth/terms`
+   - **Data Deletion Instructions URL**: `https://www.getpostit.co.za/auth/privacy#deletion`
    - **Category**: Business and pages
 
 ## 2. Add the products
