@@ -5,7 +5,7 @@ export const LogoTextComponent = () => {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/postit-logo.png"
+      src="/postit-logo.png?v=2"
       alt="Postit"
       width={150}
       height={55}

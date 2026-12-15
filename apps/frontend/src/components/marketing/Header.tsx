@@ -11,7 +11,7 @@ export default function Header() {
         <div className="flex w-full lg:w-auto lg:shrink-0 justify-between items-center">
           <Link aria-label="Postit home" href="/" className="flex items-center">
             <img
-              src="/postit-logo.png"
+              src="/postit-logo.png?v=2"
               alt="Postit"
               width={150}
               height={55}
