@@ -64,6 +64,14 @@ function require_(key, detail) {
   return true;
 }
 
+// A non-empty string is truthy in JavaScript, so BILLING_ENABLED="false" would
+// otherwise enable billing and demand Yoco keys. Accept the spellings people
+// actually write for off.
+function flag(key) {
+  const value = (env[key] || '').trim().toLowerCase();
+  return !!value && !['false', '0', 'no', 'off'].includes(value);
+}
+
 function check(key, ok, message) {
   if (!ok) failures.push(message ?? `${key} is invalid`);
 }
@@ -121,7 +129,7 @@ function with_(keys, fn) {
 }
 
 // --- billing -------------------------------------------------------------
-if (env.BILLING_ENABLED) {
+if (flag('BILLING_ENABLED')) {
   require_('YOCO_SECRET_KEY', 'billing is enabled');
   require_('YOCO_WEBHOOK_SECRET', 'billing is enabled');
 

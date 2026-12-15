@@ -48,6 +48,12 @@ ufw allow 80/tcp >/dev/null
 ufw allow 443/tcp >/dev/null
 ufw --force enable >/dev/null
 
+log "Node.js 22 for the host scripts (preflight, release, backup)"
+if ! command -v node >/dev/null 2>&1; then
+  curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null 2>&1
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nodejs >/dev/null 2>&1
+fi
+
 log "Application user ${APP_USER}"
 if ! id "${APP_USER}" >/dev/null 2>&1; then
   adduser --disabled-password --gecos "" "${APP_USER}"
@@ -66,6 +72,9 @@ if [ ! -d "${APP_DIR}/.git" ]; then
   mkdir -p "${APP_DIR}"
   git clone "${REPO_URL}" "${APP_DIR}"
 fi
+# docker compose reads DOMAIN and the database passwords from the .env next to
+# the compose file (deploy/), not from the repo root where the app's env lives.
+ln -sf ../.env "${APP_DIR}/deploy/.env"
 chown -R "${APP_USER}:${APP_USER}" "${APP_DIR}"
 
 log "Done"
@@ -79,13 +88,13 @@ Next, as ${APP_USER}:
                        # JWT_SECRET (openssl rand -hex 32),
                        # ENCRYPTION_PROVIDER=local,
                        # ENCRYPTION_KEY (openssl rand -base64 32)
-  node deploy/preflight.mjs
+                       # Leave BILLING_ENABLED empty until Yoco keys exist.
+  node deploy/preflight.mjs --config-only
 
 Then bring it up (prebuilt image, built by GitHub Actions):
 
-  echo <github-token> | docker login ghcr.io -u <github-user> --password-stdin
   docker compose -f deploy/docker-compose.image.yaml up -d
-  IMAGE_TAG=<sha> DOMAIN=<domain> node deploy/release.mjs
+  docker compose -f deploy/docker-compose.image.yaml exec app node deploy/preflight.mjs
 
 Health:  curl -fsS http://localhost:3000/health
 EOF

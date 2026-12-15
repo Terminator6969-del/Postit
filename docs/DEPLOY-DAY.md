@@ -52,6 +52,16 @@ CLOUDFLARE_REGION="auto"
 
 Generate the three secrets with the commands in the angle brackets, one at a
 time. Leave Yoco, Meta and AI keys empty for now — the app runs without them.
+Leave `BILLING_ENABLED` **empty** until you have Yoco keys (`false` is accepted
+too, but empty is the project's convention for off).
+
+`docker compose` reads `DOMAIN`, `POSTGRES_PASSWORD` and `TEMPORAL_DB_PASSWORD`
+for interpolation from a `.env` **next to the compose file**, so make sure the
+link exists (the bootstrap creates it):
+
+```bash
+ln -sf ../.env deploy/.env
+```
 
 ## 4. Check the configuration
 
@@ -128,6 +138,16 @@ docker compose -f deploy/docker-compose.image.yaml ps
 - restarts in a loop → usually Postgres not ready; wait a minute, then `ps`
 - `connect ECONNREFUSED …:7233` → Temporal is not up yet; the app retries on restart
 - no certificate → DNS not resolving to this IP yet, or port 80 blocked
+- `required variable DOMAIN is missing a value` → `deploy/.env` symlink is missing
+- temporal restarting, `dynamic config … no such file` → pull latest compose
+  (the `DYNAMIC_CONFIG_FILE_PATH` line was removed)
+- `cannot have more than 3 search attribute of type Text` → the auto-setup image
+  seeded demo Text attributes; the current image removes them automatically. On
+  an older image:
+  `docker compose exec temporal temporal operator search-attribute remove --name CustomTextField --namespace default --address temporal:7233`
+  and the same for `CustomStringField`
+- `node: command not found` → the host needs Node 22 for preflight/release; the
+  bootstrap installs it (`curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs`)
 
 ## Updating later
 

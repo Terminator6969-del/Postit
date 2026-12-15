@@ -36,30 +36,25 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
       `huxley.ns.cloudflare.com` / `margot.ns.cloudflare.com`
 - [x] **Cloudflare Email Routing** `(done)` — `hello@`, `privacy@`, `support@`,
       `info@`, `noreply@getpostit.co.za` forward to the verified inbox
-- [ ] **Absolute Hosting Budget EPYC VPS Osmium** `(you)` — R236/mo (+R114.19
-      first month), Ubuntu 24.04, SSH key, monthly, no VLAN/add-ons
-  - 4 vCPU / 4 GB RAM / 80 GB NVMe / 1 IPv4. Ordered when money allows.
+- [x] **Absolute Hosting Budget EPYC VPS Osmium** `(done)` — `102.202.194.125`,
+      Ubuntu 24.04, 4 vCPU / 4 GB / 80 GB NVMe, Docker 29, bootstrapped
 
 ---
 
-## 2. Server bring-up (an evening, once §1 server exists)
+## 2. Server bring-up — DONE, live at https://www.getpostit.co.za
 
-- [ ] Bootstrap the box `(you run, me guides)`:
-      `bash <(curl -fsSL https://raw.githubusercontent.com/Terminator6969-del/Postit/main/deploy/bootstrap.sh)`
-- [ ] Create `.env` on the server from `.env.example` `(both)`
-  - [ ] `DOMAIN`
-  - [ ] `POSTGRES_PASSWORD`, `TEMPORAL_DB_PASSWORD` (long random)
-  - [ ] `JWT_SECRET` (`openssl rand -hex 32`)
-  - [ ] `ENCRYPTION_PROVIDER=local`, `ENCRYPTION_KEY` (`openssl rand -base64 32`)
-  - [ ] `FRONTEND_URL`, `MAIN_URL`, `NEXT_PUBLIC_BACKEND_URL`
-- [ ] `node deploy/preflight.mjs` passes `(both)`
-- [ ] Cloudflare DNS: `A` record → server IP, proxied `(you/me)`
-- [ ] Point `@` and `www` both at the box
-- [ ] Pull the image from GHCR and start the stack `(you run, me guides)`
-  - `docker compose -f deploy/docker-compose.image.yaml up -d`
-- [ ] `node deploy/release.mjs` — health gate + smoke test `(both)`
-- [ ] **HTTPS works**: `https://<domain>/pricing` shows three plans `(both)`
-- [ ] `/api/health` returns all three dependencies green `(both)`
+- [x] Bootstrap the box `(done)` — Docker, swap, firewall, repo in `/srv/postitza`
+- [x] Create `.env` on the server from `.env.example` `(done)`
+  - [x] `DOMAIN=www.getpostit.co.za`, generated DB/Temporal/JWT/encryption secrets
+  - [x] R2 credentials copied from the local env; `STORAGE_PROVIDER=cloudflare`
+- [x] `node deploy/preflight.mjs --config-only` passed `(done)`
+- [x] Cloudflare DNS: `A @` and `A www` → `102.202.194.125`, proxied, Full (strict) `(done)`
+- [x] Stack started from the GHCR image `(done)` — 7 containers up
+- [x] `node deploy/release.mjs` — health gate + smoke test passed `(done)`
+- [x] **HTTPS works**: `https://www.getpostit.co.za/pricing` shows three plans `(done)`
+- [x] `/api/health` returns database, redis and temporal green `(done)`
+- [x] Smoke test 8/8 with a real account (`smoke@getpostit.co.za`) `(done)`
+- [x] Apex `getpostit.co.za` redirects 301 to `www` `(done)`
 - [ ] Uptime monitor pointed at `/api/health` `(you)` — BetterStack free tier
 
 ---
