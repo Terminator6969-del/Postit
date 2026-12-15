@@ -154,14 +154,16 @@ export class InstagramStandaloneProvider
 
   async generateAuthUrl() {
     const state = makeSecureId(6);
+    // Same shape Meta's "Login URL" renders for the Unified Login
+    // configuration: client id + config id, popup display and a fresh login.
     return {
       url:
-        `https://www.facebook.com/${META_GRAPH_API_VERSION}/dialog/oauth` +
+        `https://www.facebook.com/dialog/oauth` +
         `?client_id=${process.env.FACEBOOK_APP_ID}` +
-        `&redirect_uri=${encodeURIComponent(redirectUri())}` +
         `&config_id=${process.env.INSTAGRAM_CONFIG_ID}` +
-        `&response_type=code&override_default_response_type=true` +
-        `&state=${state}`,
+        `&display=popup&override_default_response_type=true` +
+        `&redirect_uri=${encodeURIComponent(redirectUri())}` +
+        `&response_type=code&state=${state}&prompt=login`,
       codeVerifier: makeSecureId(10),
       state,
     };
