@@ -106,8 +106,12 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
       `docs/app-review/postit-app-icon.jpg`) saved. The Publish page reports
       "All required app settings are complete"; the app stays Unpublished until
       App Review.
-  - App domains: `getpostit.co.za` did not stick — verify the domain in the
-    business portfolio first (Brand safety → Domains), then add it.
+  - Domain: **www.getpostit.co.za** verified in the KRP portfolio (DNS TXT
+    `facebook-domain-verification=9io379lagdc5q8q1aelh54duoyl8gl` on `www`,
+    added 16 Dec). App domains still won't keep a value: the root
+    `getpostit.co.za` is already verified by another business ("domains can
+    only be added to one business but can be shared"). Not blocking — the
+    Publish page reports all required app settings complete.
 - [ ] **Business verification** submitted — needs the CIPC certificate `(you)`
   - The KRP Technologies portfolio (30590238873912242) was created on 15 Dec
     during the Instagram Unified Login setup (the app dashboard required a

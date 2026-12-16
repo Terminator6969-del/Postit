@@ -155,8 +155,11 @@ App settings → Basic are complete: Privacy Policy URL (`/auth/privacy`), Terms
 (`/auth/terms`), data-deletion URL (`/auth/privacy#deletion`), Category
 (`Business and pages`) and the app icon (2048px, kept at
 `docs/app-review/postit-app-icon.jpg`). The Publish page reports "All required
-app settings are complete". Still open there: verify `getpostit.co.za` in the
-portfolio (Brand safety → Domains, via a DNS TXT record) before it sticks in App
+app settings are complete". `www.getpostit.co.za` is verified in the portfolio
+via a DNS TXT record (`facebook-domain-verification=9io379lagdc5q8q1aelh54duoyl8gl`
+on `www`). App domains still refuses a value because the root `getpostit.co.za`
+is verified by another business; if it ever matters, request access or have that
+business share the domain. It is not blocking publishing.
 domains.
 
 ## 7. Common rejection reasons
