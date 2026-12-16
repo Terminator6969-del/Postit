@@ -180,4 +180,8 @@ export class UsersService {
   updateTimezone(userId: string, body: TimezoneDto) {
     return this._usersRepository.updateTimezone(userId, body);
   }
+
+  listUsersForAdmin(params: { search?: string; page: number; limit: number }) {
+    return this._usersRepository.listUsersForAdmin(params);
+  }
 }

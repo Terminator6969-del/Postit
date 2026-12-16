@@ -315,4 +315,68 @@ export class UsersRepository {
       },
     });
   }
+
+  async listUsersForAdmin(params: {
+    search?: string;
+    page: number;
+    limit: number;
+  }) {
+    const search = params.search?.trim();
+    const where = search
+      ? {
+          OR: [
+            { email: { contains: search, mode: 'insensitive' as const } },
+            { name: { contains: search, mode: 'insensitive' as const } },
+            {
+              organizations: {
+                some: {
+                  organization: {
+                    name: { contains: search, mode: 'insensitive' as const },
+                  },
+                },
+              },
+            },
+          ],
+        }
+      : {};
+    const [users, total] = await Promise.all([
+      this._user.model.user.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: params.page * params.limit,
+        take: params.limit,
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          providerName: true,
+          createdAt: true,
+          lastOnline: true,
+          activated: true,
+          isSuperAdmin: true,
+          organizations: {
+            select: {
+              role: true,
+              organization: {
+                select: {
+                  id: true,
+                  name: true,
+                  subscription: {
+                    select: {
+                      subscriptionTier: true,
+                      period: true,
+                      totalChannels: true,
+                      isLifetime: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      }),
+      this._user.model.user.count({ where }),
+    ]);
+    return { users, total };
+  }
 }

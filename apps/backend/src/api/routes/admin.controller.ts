@@ -10,6 +10,7 @@ import { User } from '@prisma/client';
 import { ApiTags } from '@nestjs/swagger';
 import { ErrorsService } from '@postitza/nestjs-libraries/database/prisma/errors/errors.service';
 import { AdminStatsService } from '@postitza/nestjs-libraries/database/prisma/admin-stats/admin-stats.service';
+import { UsersService } from '@postitza/nestjs-libraries/database/prisma/users/users.service';
 import dayjs from 'dayjs';
 
 @ApiTags('Admin')
@@ -17,7 +18,8 @@ import dayjs from 'dayjs';
 export class AdminController {
   constructor(
     private _errorsService: ErrorsService,
-    private _adminStatsService: AdminStatsService
+    private _adminStatsService: AdminStatsService,
+    private _usersService: UsersService
   ) {}
 
   private assertSuperAdmin(user: User) {
@@ -68,5 +70,26 @@ export class AdminController {
       to: toDate.endOf('day').toDate(),
       unknownOnly: unknownOnly === 'true' || unknownOnly === '1',
     });
+  }
+
+  @Get('/users')
+  async listUsers(
+    @GetUserFromRequest() user: User,
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string
+  ) {
+    this.assertSuperAdmin(user);
+
+    const pageNumber = Math.max(parseInt(page || '0', 10) || 0, 0);
+    const limitNumber = Math.min(Math.max(parseInt(limit || '25', 10) || 25, 1), 100);
+
+    const result = await this._usersService.listUsersForAdmin({
+      search: search?.trim().slice(0, 120) || undefined,
+      page: pageNumber,
+      limit: limitNumber,
+    });
+
+    return { ...result, page: pageNumber, limit: limitNumber };
   }
 }
