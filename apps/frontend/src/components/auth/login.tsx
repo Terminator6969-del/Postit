@@ -6,7 +6,7 @@ import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import Link from 'next/link';
 import { Button } from '@postitza/react/form/button';
 import { Input } from '@postitza/react/form/input';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
 import { LoginUserDto } from '@postitza/nestjs-libraries/dtos/auth/login.user.dto';
 import { GithubProvider } from '@postitza/frontend/components/auth/providers/github.provider';
@@ -32,6 +32,9 @@ export function Login() {
   const t = useT();
   const [loading, setLoading] = useState(false);
   const [notActivated, setNotActivated] = useState(false);
+  // "Admin Log In" sends the ordinary credential check, then returns to the
+  // admin Users tab once the backend's reload header is handled.
+  const adminLoginRequested = useRef(false);
   const {
     isGeneral,
     neynarClientId,
@@ -109,6 +112,17 @@ export function Login() {
   };
 
   const onSubmit: SubmitHandler<Inputs> = async (data) => {
+    if (adminLoginRequested.current) {
+      adminLoginRequested.current = false;
+      try {
+        window.localStorage.setItem(
+          'returnUrl',
+          `${window.location.origin}/admin/users`
+        );
+      } catch (e) {
+        /** storage disabled **/
+      }
+    }
     setLoading(true);
     setNotActivated(false);
     const login = await fetchData('/auth/login', {
@@ -208,6 +222,19 @@ export function Login() {
                     loading={loading}
                   >
                     {t('sign_in_1', 'Sign in')}
+                  </Button>
+                </div>
+                <div className="w-full flex flex-col gap-[8px] mt-[12px]">
+                  <Button
+                    type="button"
+                    className="flex-1 rounded-[10px] !h-[52px] border border-newColColor"
+                    loading={loading}
+                    onClick={() => {
+                      adminLoginRequested.current = true;
+                      void form.handleSubmit(onSubmit)();
+                    }}
+                  >
+                    {t('admin_log_in', 'Admin Log In')}
                   </Button>
                 </div>
                 {devBypass && (
