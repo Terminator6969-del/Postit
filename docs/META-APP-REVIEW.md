@@ -146,7 +146,7 @@ App settings → Basic are already filled: Privacy Policy URL
 (`/auth/privacy`), Terms (`/auth/terms`), data-deletion URL
 (`/auth/privacy#deletion`) and Category (`Business and pages`). Two things are
 still open there: upload the 1024px app icon
-(`docs/app-review/postit-app-icon-1024.png` — Meta's uploader answered "Upload
+(`docs/app-review/postit-app-icon.jpg`, 2048x2048 — Meta's uploader answered "Upload
 is unavailable" when last tried) and verify `getpostit.co.za` in the portfolio
 (Brand safety → Domains, via a DNS TXT record) before it sticks in App domains.
 

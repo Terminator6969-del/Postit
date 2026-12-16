@@ -102,7 +102,7 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
 - [x] **App settings → Basic** `(done)` — Privacy Policy URL
       (`/auth/privacy`), Terms (`/auth/terms`), data-deletion URL
       (`/auth/privacy#deletion`) and Category (`Business and pages`) saved.
-  - App icon: file ready at `docs/app-review/postit-app-icon-1024.png`; Meta's
+  - App icon: file ready at `docs/app-review/postit-app-icon.jpg` (2048x2048); Meta's
     uploader returned "Upload is unavailable", so upload it manually.
   - App domains: `getpostit.co.za` did not stick — verify the domain in the
     business portfolio first (Brand safety → Domains).
