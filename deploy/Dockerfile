@@ -3,7 +3,9 @@
 #
 # Build from the repository root:
 #   docker build -f deploy/Dockerfile -t postitza-app .
-FROM node:22.23.4-bookworm-slim
+# Pull the official Node image through Google's Docker Hub mirror: the shared
+# GitHub-hosted runner IP hits Docker Hub's anonymous rate limit (429).
+FROM mirror.gcr.io/library/node:22.23.4-bookworm-slim
 
 ARG NEXT_PUBLIC_VERSION
 ENV NEXT_PUBLIC_VERSION=$NEXT_PUBLIC_VERSION
