@@ -112,18 +112,20 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
     `getpostit.co.za` is already verified by another business ("domains can
     only be added to one business but can be shared"). Not blocking — the
     Publish page reports all required app settings complete.
-- [ ] **Business verification** submitted — needs the CIPC certificate `(you)`
+- [x] **Business verification** submitted `(done)` — 16 Dec 2026, status
+      **In review** (~2 working days).
   - The KRP Technologies portfolio (30590238873912242) was created on 15 Dec
     during the Instagram Unified Login setup (the app dashboard required a
     business portfolio). Access was blocked by a pending "Confirm your business
     email address" email to krodriguez219@gmail.com; confirming it restored
     access — Kevin is the sole admin (Full access).
-  - `2026/997481/07` — KRP TECHNOLOGIES (CIPC email 15 Dec). Business details in
-    Business info are still empty (legal name / address / phone / website).
-    Need the CIPC certificate + registered address + phone, then Security
-    Centre → Business verification → Start verification → verify details →
-    confirm connection → upload CIPC certificate + proof of address + bank
-    statement.
+  - Details submitted: **KRP TECHNOLOGIES** (2026/997481/07, alt name Postit),
+    13 Jennings Street, Magaliesburg, Gauteng, 1791, phone +27 69 997 3243,
+    website https://www.getpostit.co.za. Meta's public-record lookup found no
+    KRP match (only MDP Technologies), so the **SARS Notice of Registration
+    (TaxNumber.pdf)** was uploaded as a "Business tax document" for both the
+    legal name and the address/phone check, and the connection was confirmed
+    through the verified domain www.getpostit.co.za.
 - [ ] **App review submitted** with the screencast `(both)`
 - [ ] **Approved** — 2–6 weeks `(Meta)`
 - [ ] `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` in `.env`, restart `(both)`

@@ -142,6 +142,16 @@ phone and website, and to upload the **CIPC registration certificate**, proof of
 address and a matching bank statement. Submit it in the same week the app goes
 in — verification can take as long as the review.
 
+**Submitted on 16 Dec 2026 — status: In review (~2 working days).** Meta's
+public-record lookup returned only MDP Technologies, so KRP submitted the
+**SARS Notice of Registration (TaxNumber.pdf)** as a Business tax document for
+the legal-name and address/phone checks, and confirmed the connection through
+the verified domain `www.getpostit.co.za` (DNS TXT
+`facebook-domain-verification=9io379lagdc5q8q1aelh54duoyl8gl`). If Meta asks for
+more, the CIPC registration certificate (printed from CIPC eServices →
+Certificates & Disclosures → MOI (Incorporation) Documents) is the next
+document to send.
+
 That portfolio was created from the app dashboard on 15 Dec 2026 while setting
 up Unified login (the app requires one). If Business Suite says the portfolio
 is not available, the likely cause is an unconfirmed **"Confirm your business
