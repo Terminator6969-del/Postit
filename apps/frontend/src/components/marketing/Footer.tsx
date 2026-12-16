@@ -122,7 +122,10 @@ export default function Footer() {
 
         <div className="flex flex-col-reverse lg:flex-row justify-between items-center gap-8">
           <div className="flex flex-col-reverse md:flex-row items-center gap-2 sm:gap-8">
-            <p className="text-[14px] leading-[18.23px] text-[#D1D1D1]">© Postit, 2026. All rights reserved.</p>
+            <p className="text-[14px] leading-[18.23px] text-[#D1D1D1]">
+              © Postit, 2026. All rights reserved. Postit is a product of KRP
+              Technologies (Pty) Ltd, Reg. 2026/997481/07.
+            </p>
             <div className="text-[14px] leading-[18.23px] text-[#D1D1D1]">
               Made in South Africa · Built for creators and businesses
             </div>
