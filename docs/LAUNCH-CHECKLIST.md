@@ -96,9 +96,23 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
 
 ## 4. Publishing (the Meta gate)
 
-- [ ] **Meta app created** `(you)` — [META-APP-REVIEW.md](META-APP-REVIEW.md)
-  - Redirect URIs, privacy URL, data-deletion URL all in the doc.
+- [x] **Meta app created** `(done)` — Postit, app id 2570416100148784, in the
+      KRP Technologies business portfolio (id 30590238873912242). See
+      [META-APP-REVIEW.md](META-APP-REVIEW.md).
+- [x] **App settings → Basic** `(done)` — Privacy Policy URL
+      (`/auth/privacy`), Terms (`/auth/terms`), data-deletion URL
+      (`/auth/privacy#deletion`) and Category (`Business and pages`) saved.
+  - App icon: file ready at `docs/app-review/postit-app-icon-1024.png`; Meta's
+    uploader returned "Upload is unavailable", so upload it manually.
+  - App domains: `getpostit.co.za` did not stick — verify the domain in the
+    business portfolio first (Brand safety → Domains).
 - [ ] **Business verification** submitted — needs the CIPC certificate `(you)`
+  - ⚠️ The app's business portfolio (KRP Technologies, 30590238873912242) is
+    **not accessible** from Kevin's Facebook login: Business Suite rejects it
+    and redirects to the "Kevin Rodriguez Pinillo | Physician & Online Fitness
+    Coach" portfolio (4678627885715841). Log in with the account that
+    administers KRP Technologies, then Business info → Business verification →
+    Start verification (CIPC certificate + proof of address + bank statement).
 - [ ] **App review submitted** with the screencast `(both)`
 - [ ] **Approved** — 2–6 weeks `(Meta)`
 - [ ] `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` in `.env`, restart `(both)`
