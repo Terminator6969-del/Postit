@@ -25,18 +25,9 @@ import { useVariables } from '@postitza/react/helpers/variable.context';
 import { useTrack } from '@postitza/react/helpers/use.track';
 import { TrackEnum } from '@postitza/nestjs-libraries/user/track.enum';
 import { FarcasterProvider } from '@postitza/frontend/components/auth/providers/farcaster.provider';
-import dynamic from 'next/dynamic';
-import { WalletUiProvider } from '@postitza/frontend/components/auth/providers/placeholder/wallet.ui.provider';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
 import useCookie from 'react-use-cookie';
 import { useAttribution } from '@postitza/frontend/components/auth/attribution.component';
-const WalletProvider = dynamic(
-  () => import('@postitza/frontend/components/auth/providers/wallet.provider'),
-  {
-    ssr: false,
-    loading: () => <WalletUiProvider />,
-  }
-);
 type Inputs = {
   email: string;
   password: string;
@@ -104,7 +95,6 @@ export function RegisterAfter({
     googleAuthEnabled,
     neynarClientId,
     appleClientId,
-    billingEnabled,
     backendUrl,
   } = useVariables();
   // Social buttons only appear when at least one can complete a signup.
@@ -113,8 +103,7 @@ export function RegisterAfter({
     genericOauth ||
     googleAuthEnabled ||
     !!appleClientId ||
-    !!neynarClientId ||
-    billingEnabled;
+    !!neynarClientId;
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const fireEvents = useFireEvents();
@@ -238,7 +227,6 @@ export function RegisterAfter({
                   )}
                   {!!appleClientId && <AppleProvider />}
                   {!!neynarClientId && <FarcasterProvider />}
-                  {billingEnabled && <WalletProvider />}
                 </div>
               ))}
             {hasSocialLogin && !isAfterProvider && (

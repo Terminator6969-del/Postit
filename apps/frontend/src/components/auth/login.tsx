@@ -15,7 +15,6 @@ import { GoogleProvider } from '@postitza/frontend/components/auth/providers/goo
 import { AppleProvider } from '@postitza/frontend/components/auth/providers/apple.provider';
 import { useVariables } from '@postitza/react/helpers/variable.context';
 import { FarcasterProvider } from '@postitza/frontend/components/auth/providers/farcaster.provider';
-import WalletProvider from '@postitza/frontend/components/auth/providers/wallet.provider';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
 import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
@@ -37,7 +36,6 @@ export function Login() {
     isGeneral,
     neynarClientId,
     appleClientId,
-    billingEnabled,
     genericOauth,
     googleAuthEnabled,
     backendUrl,
@@ -50,8 +48,7 @@ export function Login() {
     genericOauth ||
     googleAuthEnabled ||
     !!appleClientId ||
-    !!neynarClientId ||
-    billingEnabled;
+    !!neynarClientId;
   const resolver = useMemo(() => {
     return classValidatorResolver(LoginUserDto);
   }, []);
@@ -157,7 +154,6 @@ export function Login() {
                 {googleAuthEnabled && <GoogleProvider />}
                 {!!appleClientId && <AppleProvider />}
                 {!!neynarClientId && <FarcasterProvider />}
-                {billingEnabled && <WalletProvider />}
               </div>
             ) : null}
             {hasSocialLogin && (
