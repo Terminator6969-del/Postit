@@ -284,6 +284,9 @@ module.exports = {
     function ({ addVariant }) {
       addVariant('child', '& > *');
       addVariant('child-hover', '& > *:hover');
+      // The raw screens above (mobile, tablet, ...) disable Tailwind's built-in
+      // max-* variants, so declare the one the marketing pages use explicitly.
+      addVariant('max-sm', '@media not all and (min-width: 640px)');
     },
   ],
 };

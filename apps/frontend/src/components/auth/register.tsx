@@ -273,12 +273,12 @@ export function RegisterAfter({
                   </>
                 )}
                 <Input
-                  label="Company"
-                  translationKey="label_company"
+                  label="Company (optional)"
+                  translationKey="label_company_optional"
                   {...form.register('company')}
                   autoComplete="off"
                   type="text"
-                  placeholder={t('label_company', 'Company')}
+                  placeholder={t('label_company_optional', 'Company (optional)')}
                 />
               </div>
               <div className={clsx('text-[12px]')}>
