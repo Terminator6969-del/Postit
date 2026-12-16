@@ -60,7 +60,9 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
 - [x] `/api/health` returns database, redis and temporal green `(done)`
 - [x] Smoke test 8/8 with a real account (`smoke@getpostit.co.za`) `(done)`
 - [x] Apex `getpostit.co.za` redirects 301 to `www` `(done)`
-- [ ] Uptime monitor pointed at `/api/health` `(you)` — BetterStack free tier
+- [x] Uptime monitor pointed at `/api/health` `(done)` — GitHub Actions check
+      (`.github/workflows/uptime.yml`) + host monitor (`deploy/monitor.sh`) with
+      ntfy alerts
 
 ---
 
@@ -115,7 +117,9 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
 - [ ] Privacy policy: state where data is processed (South Africa, Cloudflare, Yoco) `(me)`
 - [ ] Make the source repo **public** (AGPL-3.0 §13 — required when you serve it) `(you)`
 - [ ] `NEXT_PUBLIC_SOURCE_URL` points at the public repo `(me)`
-- [ ] Nightly backup cron on the server, and **one restore tested** `(both)`
+- [x] Nightly backup cron on the server, and **one restore tested** `(done)` —
+      02:30 `deploy/backup.sh`; restore drill into a scratch DB passed. Offsite
+      (R2) copy not set yet
 - [ ] Refund/cancellation policy written somewhere a customer can find it `(you)`
 - [x] Support inbox exists — hello@getpostit.co.za / support@getpostit.co.za
       forward to the founder inbox `(done)`

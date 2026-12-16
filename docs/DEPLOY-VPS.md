@@ -103,9 +103,13 @@ docker compose -f deploy/docker-compose.prod.yaml ps
 ```
 
 `/api/health` is the one to watch: it returns **503** the moment the database,
-Redis or Temporal stops answering, and names which one. Point an uptime monitor
-(BetterStack free tier, or `curl` from another box) at it — a scheduler that
-silently stops firing is worse than one that is down.
+Redis or Temporal stops answering, and names which one. Two monitors cover it:
+[.github/workflows/uptime.yml](<.github/workflows/uptime.yml>) hits `/api/health`
+and the homepage from GitHub every 5 minutes (so it still fires when the VPS
+itself is unreachable; a failed run emails the workflow owner), and
+[deploy/monitor.sh](<deploy/monitor.sh>) runs on the host every 5 minutes to
+check health, disk, memory, every compose service and the age of the latest
+database dump, pushing state changes to ntfy (`NTFY_TOPIC` in `.env`).
 
 For a fuller check after every deploy:
 
@@ -125,15 +129,22 @@ Then in the browser: register an account, activate it from the email, sign in.
 
 [deploy/backup.mjs](<deploy/backup.mjs>) verifies every dump with
 `pg_restore --list` before keeping it, and can push the file to R2 with
-`rclone`. On the VPS it needs a Postgres client, or it can run inside the
-database container:
+`rclone`. [deploy/backup.sh](<deploy/backup.sh>) is the wrapper for the VPS: it
+reads `DATABASE_URL` from `.env`, sets `BACKUP_DIR=/srv/backups` and
+`RETENTION_DAYS=14`, and runs the backup. The compose files publish Postgres on
+`127.0.0.1:5432` only, so the host `pg_dump` 17 can reach it.
 
 ```bash
-# host install, then a nightly cron for the postitza user
-sudo apt install -y postgresql-client rclone
+# once, on Ubuntu 24.04: the client must match the server (Postgres 17)
+sudo install -d /usr/share/postgresql-common/pgdg
+curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+  https://www.postgresql.org/media/keys/ACCC4CF8.asc
+echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' \
+  | sudo tee /etc/apt/sources.list.d/pgdg.list
+sudo apt-get update && sudo apt-get install -y postgresql-client-17
 
-# 30 2 * * * cd /srv/postitza && DATABASE_URL=postgresql://postitza:<pass>@localhost:5432/postitza \
-#   BACKUP_DIR=/srv/backups R2_REMOTE=r2:postitza node deploy/backup.mjs >> /var/log/postitza-backup.log 2>&1
+# nightly cron
+# 30 2 * * * /srv/postitza/deploy/backup.sh >> /var/log/postitza-backup.log 2>&1
 ```
 
 Restore one into a scratch database before you trust the schedule — the drill is

@@ -1,0 +1,27 @@
+---
+name: "Uptime"
+
+# External uptime check: runs from GitHub, so it still notices when the VPS
+# itself is unreachable. A failed run shows up in the Actions tab and GitHub
+# emails the workflow's owner. Host-side checks (disk, memory, backups, docker
+# services, ntfy alerts) live in deploy/monitor.sh on the server.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: API health
+        run: |
+          set -euo pipefail
+          body=$(curl --fail --silent --show-error --max-time 20 https://www.getpostit.co.za/api/health)
+          echo "$body"
+          echo "$body" | grep -q '"ok":true'
+
+      - name: Homepage loads
+        run: curl --fail --silent --show-error --output /dev/null --max-time 20 https://www.getpostit.co.za/
