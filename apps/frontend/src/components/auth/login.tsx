@@ -224,7 +224,7 @@ export function Login() {
                     {t('sign_in_1', 'Sign in')}
                   </Button>
                 </div>
-                <div className="w-full flex flex-col gap-[8px] mt-[12px]">
+                <div className="w-full flex mt-[12px]">
                   <Button
                     type="button"
                     className="flex-1 rounded-[10px] !h-[52px] border border-newColColor"
