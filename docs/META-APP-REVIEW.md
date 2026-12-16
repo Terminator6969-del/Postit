@@ -152,6 +152,14 @@ more, the CIPC registration certificate (printed from CIPC eServices →
 Certificates & Disclosures → MOI (Incorporation) Documents) is the next
 document to send.
 
+The first submission bounced with *"We can't verify that your business website
+is associated with the business KRP TECHNOLOGIES because your legal business
+name must be present on the website."* The legal name now sits in the marketing
+footer on every page (`© Postit, 2026. … Postit is a product of KRP
+Technologies (Pty) Ltd, Reg. 2026/997481/07.`), deployed in `aa9ef53`, and the
+verification was resubmitted the same day. Keep that line on the site — Meta
+re-checks the website.
+
 That portfolio was created from the app dashboard on 15 Dec 2026 while setting
 up Unified login (the app requires one). If Business Suite says the portfolio
 is not available, the likely cause is an unconfirmed **"Confirm your business

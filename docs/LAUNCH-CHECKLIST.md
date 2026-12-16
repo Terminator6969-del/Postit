@@ -126,6 +126,13 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
     (TaxNumber.pdf)** was uploaded as a "Business tax document" for both the
     legal name and the address/phone check, and the connection was confirmed
     through the verified domain www.getpostit.co.za.
+  - First attempt (16 Dec) came back **"Needs more information"**: *"We can't
+    verify that your business website is associated with the business KRP
+    TECHNOLOGIES because your legal business name must be present on the
+    website."* The homepage only said "Postit". Fixed in `aa9ef53` — the
+    marketing footer now reads "Postit is a product of KRP Technologies (Pty)
+    Ltd, Reg. 2026/997481/07." (confirmed in the live HTML) — and the
+    verification was resubmitted 16 Dec → **In review** again.
 - [ ] **App review submitted** with the screencast `(both)`
 - [ ] **Approved** — 2–6 weeks `(Meta)`
 - [ ] `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` in `.env`, restart `(both)`
