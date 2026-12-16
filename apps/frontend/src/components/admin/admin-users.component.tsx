@@ -193,7 +193,7 @@ export const AdminUsersComponent: FC = () => {
               <div className="min-w-0">
                 <div className="flex items-center gap-[6px]">
                   <span className="font-[600] truncate">
-                    {row.name || 'No name'}
+                    {row.name || row.email}
                   </span>
                   {row.isSuperAdmin && (
                     <span className="text-[10px] uppercase bg-purple-700 text-white rounded-[4px] px-[6px] py-[1px]">
@@ -206,7 +206,9 @@ export const AdminUsersComponent: FC = () => {
                     </span>
                   )}
                 </div>
-                <div className="opacity-70 truncate">{row.email}</div>
+                {row.name && (
+                  <div className="opacity-70 truncate">{row.email}</div>
+                )}
               </div>
               <div className="min-w-0">
                 {row.organizations.length === 0 ? (
