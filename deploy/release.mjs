@@ -104,5 +104,17 @@ if (!process.env.SKIP_SMOKE && !dryRun) {
   }
 }
 
-if (!dryRun) writeFileSync(stateFile, tag);
+if (!dryRun) {
+  writeFileSync(stateFile, tag);
+  // Each app image is several GB, so pruning the old one after a successful
+  // release keeps repeated deploys from filling the disk before the daily
+  // prune cron runs.
+  try {
+    execFileSync('docker', ['image', 'prune', '-af'], { stdio: 'inherit' });
+  } catch (error) {
+    console.warn(
+      'Could not prune unused Docker images (the daily prune cron still runs).'
+    );
+  }
+}
 console.log(`Released ${tag}.`);
