@@ -101,11 +101,13 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
       [META-APP-REVIEW.md](META-APP-REVIEW.md).
 - [x] **App settings → Basic** `(done)` — Privacy Policy URL
       (`/auth/privacy`), Terms (`/auth/terms`), data-deletion URL
-      (`/auth/privacy#deletion`) and Category (`Business and pages`) saved.
-  - App icon: file ready at `docs/app-review/postit-app-icon.jpg` (2048x2048); Meta's
-    uploader returned "Upload is unavailable", so upload it manually.
+      (`/auth/privacy#deletion`), Category (`Business and pages`) and the app
+      icon (`Rename_to_Postit_5a05b160_2K.png`, 2048px — also kept at
+      `docs/app-review/postit-app-icon.jpg`) saved. The Publish page reports
+      "All required app settings are complete"; the app stays Unpublished until
+      App Review.
   - App domains: `getpostit.co.za` did not stick — verify the domain in the
-    business portfolio first (Brand safety → Domains).
+    business portfolio first (Brand safety → Domains), then add it.
 - [ ] **Business verification** submitted — needs the CIPC certificate `(you)`
   - ⚠️ The app's business portfolio (KRP Technologies, 30590238873912242) is
     **not accessible** from Kevin's Facebook login: Business Suite rejects it

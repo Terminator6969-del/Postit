@@ -142,13 +142,13 @@ phone and website, and to upload the **CIPC registration certificate**, proof of
 address and a matching bank statement. Submit it in the same week the app goes
 in — verification can take as long as the review.
 
-App settings → Basic are already filled: Privacy Policy URL
-(`/auth/privacy`), Terms (`/auth/terms`), data-deletion URL
-(`/auth/privacy#deletion`) and Category (`Business and pages`). Two things are
-still open there: upload the 1024px app icon
-(`docs/app-review/postit-app-icon.jpg`, 2048x2048 — Meta's uploader answered "Upload
-is unavailable" when last tried) and verify `getpostit.co.za` in the portfolio
-(Brand safety → Domains, via a DNS TXT record) before it sticks in App domains.
+App settings → Basic are complete: Privacy Policy URL (`/auth/privacy`), Terms
+(`/auth/terms`), data-deletion URL (`/auth/privacy#deletion`), Category
+(`Business and pages`) and the app icon (2048px, kept at
+`docs/app-review/postit-app-icon.jpg`). The Publish page reports "All required
+app settings are complete". Still open there: verify `getpostit.co.za` in the
+portfolio (Brand safety → Domains, via a DNS TXT record) before it sticks in App
+domains.
 
 ## 7. Common rejection reasons
 
