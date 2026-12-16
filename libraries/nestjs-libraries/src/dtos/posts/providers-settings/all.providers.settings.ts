@@ -11,7 +11,6 @@ import { SlackDto } from '@postitza/nestjs-libraries/dtos/posts/providers-settin
 import { KickDto } from '@postitza/nestjs-libraries/dtos/posts/providers-settings/kick.dto';
 import { TwitchDto } from '@postitza/nestjs-libraries/dtos/posts/providers-settings/twitch.dto';
 import { InstagramDto } from '@postitza/nestjs-libraries/dtos/posts/providers-settings/instagram.dto';
-import { LinkedinDto } from '@postitza/nestjs-libraries/dtos/posts/providers-settings/linkedin.dto';
 import { IsIn } from 'class-validator';
 import { MediumSettingsDto } from '@postitza/nestjs-libraries/dtos/posts/providers-settings/medium.settings.dto';
 import { DevToSettingsDto } from '@postitza/nestjs-libraries/dtos/posts/providers-settings/dev.to.settings.dto';
@@ -42,8 +41,6 @@ export type AllProvidersSettings =
   | ProviderExtension<'kick', KickDto>
   | ProviderExtension<'twitch', TwitchDto>
   | ProviderExtension<'x', XDto>
-  | ProviderExtension<'linkedin', LinkedinDto>
-  | ProviderExtension<'linkedin-page', LinkedinDto>
   | ProviderExtension<'instagram', InstagramDto>
   | ProviderExtension<'instagram-standalone', InstagramDto>
   | ProviderExtension<'medium', MediumSettingsDto>
@@ -82,8 +79,6 @@ export const allProviders = (setEmpty?: any) => {
     { value: KickDto, name: 'kick' },
     { value: TwitchDto, name: 'twitch' },
     { value: XDto, name: 'x' },
-    { value: LinkedinDto, name: 'linkedin' },
-    { value: LinkedinDto, name: 'linkedin-page' },
     { value: InstagramDto, name: 'instagram' },
     { value: InstagramDto, name: 'instagram-standalone' },
     { value: MediumSettingsDto, name: 'medium' },

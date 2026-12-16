@@ -100,20 +100,7 @@ fewer will break publishing or analytics; requesting more triggers extra review.
 - **Review:** OAuth consent screen needs verification; the default daily quota
   may need raising once real users are connected.
 
-### 6. LinkedIn
-- **Provider files:** `linkedin.provider.ts` (`linkedin`) and
-  `linkedin.page.provider.ts` (`linkedin-page`)
-- **Redirect URIs:**
-  - `{FRONTEND_URL}/integrations/social/linkedin`
-  - `{FRONTEND_URL}/integrations/social/linkedin-page`
-- **Portal:** https://www.linkedin.com/developers/apps/
-- **Scopes:** `openid`, `profile`, `w_member_social`, `r_basicprofile`,
-  `rw_organization_admin`, `w_organization_social`, `r_organization_social`
-- **Env keys:** `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`
-- **Review:** `w_member_social` and the organization admin scopes are
-  review-gated. You need a LinkedIn Company Page to request the page scopes.
-
-### 7. Pinterest
+### 6. Pinterest
 - **Provider file:** `pinterest.provider.ts`, identifier `pinterest`
 - **Redirect URI:** `{FRONTEND_URL}/integrations/social/pinterest`
 - **Portal:** https://developers.pinterest.com/apps/
@@ -141,6 +128,6 @@ fewer will break publishing or analytics; requesting more triggers extra review.
   confirm the destination before submitting an application.
 - Env variable names in this doc were cross-checked against `.env.example` and
   the provider source.
-- `ALLOWED_PLATFORMS` lists ten provider identifiers across seven platforms.
-  Instagram, TikTok and LinkedIn each have two connection variants. Other
+- `ALLOWED_PLATFORMS` lists eight provider identifiers across six platforms.
+  Instagram and TikTok each have two connection variants. Other
   provider modules remain in the repo but are not offered for new connections.

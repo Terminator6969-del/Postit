@@ -25,7 +25,6 @@ const allowedIntegrations = [
   'facebook',
   'instagram',
   'instagram-standalone',
-  'linkedin-page',
   'tiktok',
   'tiktok-business',
   'youtube',
@@ -85,7 +84,6 @@ export const PlatformAnalytics = () => {
         'facebook',
         'instagram',
         'instagram-standalone',
-        'linkedin-page',
         'pinterest',
         'youtube',
         'threads',
@@ -105,7 +103,6 @@ export const PlatformAnalytics = () => {
         'facebook',
         'instagram',
         'instagram-standalone',
-        'linkedin-page',
         'pinterest',
         'youtube',
         'threads',
@@ -121,7 +118,7 @@ export const PlatformAnalytics = () => {
       });
     }
     if (
-      ['facebook', 'linkedin-page', 'pinterest', 'youtube', 'x', 'gmb'].indexOf(
+      ['facebook', 'pinterest', 'youtube', 'x', 'gmb'].indexOf(
         currentIntegration.identifier
       ) !== -1
     ) {

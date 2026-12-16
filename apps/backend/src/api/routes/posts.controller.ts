@@ -82,7 +82,7 @@ export class PostsController {
 
   @Post('/should-shortlink')
   async shouldShortlink(@Body() body: { messages: string[] }) {
-    return { ask: this._shortLinkService.askShortLinkedin(body.messages) };
+    return { ask: this._shortLinkService.shouldShortlink(body.messages) };
   }
 
   @Post('/:id/comments')

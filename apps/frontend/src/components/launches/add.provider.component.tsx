@@ -733,7 +733,7 @@ export const AddProviderComponent: FC<{
               }
 
               // One entry per platform for customers: secondary connection
-              // variants (Instagram Standalone, TikTok Business, LinkedIn Page)
+              // variants (Instagram Standalone, TikTok Business)
               // only appear once they are actually configured.
               if (
                 item.configured === false &&

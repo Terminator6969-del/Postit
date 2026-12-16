@@ -83,7 +83,7 @@ export class IntegrationSchedulePostTool implements AgentToolInterface {
 Use this when the user wants to create a draft, scheduled, or immediate social media post on their connected channels, based on the integrationSchema tool.
 Examples of the input shape:
 
-A single LinkedIn post with one comment
+A single Facebook post with one comment
 - socialPost array length will be one
 - postsAndComments array length will be two (one for the post, one for the comment)
 

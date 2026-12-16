@@ -31,9 +31,8 @@ export default async function AuthLayout({
         </div>
         <div className="text-[36px] flex-1 pt-[88px] hidden lg:flex flex-col items-center">
           <div className="text-center max-w-[560px] leading-[1.3]">
-            Schedule posts to Instagram, TikTok, Facebook, YouTube,
-            <br />
-            LinkedIn, Threads and Pinterest.
+            Schedule posts to Instagram, TikTok, Facebook, YouTube, Threads and
+            Pinterest.
             <br />
             <span className="text-[24px] opacity-70">
               Built in South Africa, priced in rand.

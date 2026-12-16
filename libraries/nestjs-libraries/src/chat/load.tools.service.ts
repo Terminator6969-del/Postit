@@ -148,7 +148,7 @@ export class LoadToolsService {
       - When scheduling a post, you must follow the social media rules and best practices.
       - When scheduling a post, you can pass an array for list of posts for a social media platform, But it has different behavior depending on the platform.
         - For platforms like Threads, Bluesky and X (Twitter), each post in the array will be a separate post in the thread.
-        - For platforms like LinkedIn and Facebook, second part of the array will be added as "comments" to the first post.
+        - For platforms like Facebook, second part of the array will be added as "comments" to the first post.
         - If the social media platform has the concept of "threads", we need to ask the user if they want to create a thread or one long post.
         - For X, if you don't have Premium, don't suggest a long post because it won't work.
         - Platform format will also be passed can be "normal", "markdown", "html", make sure you use the correct format for each platform.

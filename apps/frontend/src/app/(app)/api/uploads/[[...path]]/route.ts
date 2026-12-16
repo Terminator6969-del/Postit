@@ -40,7 +40,7 @@ export const GET = async (
   const contentType = mime.getType(filePath) || 'application/octet-stream';
 
   // Honor ranged requests: providers that push video in chunks (TikTok,
-  // YouTube, LinkedIn, X) fetch byte windows with a Range header and reject
+  // YouTube, X) fetch byte windows with a Range header and reject
   // anything but a 206, so ignoring Range breaks their uploads.
   const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('range') || '');
   const start = range ? Number(range[1]) : 0;

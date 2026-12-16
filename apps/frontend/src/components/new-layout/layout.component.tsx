@@ -20,7 +20,6 @@ import useSWR from 'swr';
 import { CheckPayment } from '@postitza/frontend/components/layout/check.payment';
 import { ToolTip } from '@postitza/frontend/components/layout/top.tip';
 import { ShowMediaBoxModal } from '@postitza/frontend/components/media/media.component';
-import { ShowLinkedinCompany } from '@postitza/frontend/components/launches/helpers/linkedin.component';
 import { MediaSettingsLayout } from '@postitza/frontend/components/launches/helpers/media.settings.component';
 import { Toaster } from '@postitza/react/toaster/toaster';
 import { ShowPostSelector } from '@postitza/frontend/components/post-url-selector/post.url.selector';
@@ -108,7 +107,6 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
           <TrialTracker />
           <CheckPayment check={searchParams.get('check') || ''} mutate={mutate}>
             <ShowMediaBoxModal />
-            <ShowLinkedinCompany />
             <MediaSettingsLayout />
             <ShowPostSelector />
             <PreConditionComponent />

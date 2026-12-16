@@ -7,9 +7,9 @@ import {
 } from '@nestjs/common';
 
 export type PostValidationError = {
-  /** Provider identifier, e.g. "x", "linkedin-page". */
+  /** Provider identifier, e.g. "x", "tiktok-business". */
   provider: string;
-  /** Human readable provider name, e.g. "X", "LinkedIn Page". */
+  /** Human readable provider name, e.g. "X", "TikTok Business". */
   name: string;
   /** The readable validation error. */
   error: string;

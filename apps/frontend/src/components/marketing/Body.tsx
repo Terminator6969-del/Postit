@@ -160,11 +160,9 @@ const RESULT_CARDS = [
   { t: 'x2', s: 'Boost in engagement rate', i: 'Reddit', n: 'Lisa Anders', g: 'linear-gradient(to left, #1457db, #002ea6)' },
   { t: 'x4', s: 'Increase in traffic', i: 'Facebook', n: 'Cindy Goodman', g: 'linear-gradient(to left, #1427db, #002991)' },
   { t: '+15%', s: 'Followers', i: 'Dribbble', n: 'Larry Williams', g: 'linear-gradient(to left, #4714db, #260091)' },
-  { t: '+50%', s: 'Increase in followers', i: 'Linkedin', n: 'Paula Wright', g: 'linear-gradient(to left, #5f14db, #260091)' },
   { t: '+3k', s: 'Saved per month', i: 'Instagram', n: 'Gilbert Ward', g: 'linear-gradient(to left, #6c10df, #410093)' },
   { t: '+20%', s: 'Followers', i: 'Youtube', n: 'Sherry Porter', g: 'linear-gradient(to left, #9110df, #4b0086)' },
   { t: '+10%', s: 'Grew following', i: 'TikTok', n: 'Raymond Harrison', g: 'linear-gradient(to left, #8d00bf, #5e008a)' },
-  { t: '+3k', s: 'Followers', i: 'Linkedin', n: 'Frank Grant', g: 'linear-gradient(to left, #6c10df, #410093)' },
   { t: '2k', s: 'Saved per month', i: 'Reddit', n: 'Bernice Wilson', g: 'linear-gradient(to left, #9110df, #4b0086)' },
   { t: '+10%', s: 'Increase in impressions', i: 'TikTok', n: 'Joel Johnson', g: 'linear-gradient(to left, #8d00bf, #5e008a)' },
   { t: '+15%', s: 'Increase in engagement', i: 'Dribbble', n: 'Jason Smith', g: 'linear-gradient(to left, #ae19d7, #62007d)' },
@@ -466,7 +464,7 @@ export function Channels() {
         </span>
       </h2>
       <p className="max-w-[700px] px-2 text-[18px] leading-[23.44px] sm:text-[22px] sm:leading-[28.64px] font-normal text-[#d1d1d1] text-center">
-        Connect Instagram, TikTok, Facebook, YouTube, LinkedIn, Threads and Pinterest, and manage them all from one calendar.
+        Connect Instagram, TikTok, Facebook, YouTube, Threads and Pinterest, and manage them all from one calendar.
       </p>
 
       <div className="flex flex-col gap-2 relative w-full">

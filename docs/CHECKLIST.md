@@ -1,6 +1,6 @@
 # Postiz ZA — Complete Build Checklist
 
-**Product:** Postiz fork, South Africa only, English only, seven social platforms (Instagram, TikTok, Facebook, YouTube, LinkedIn, Threads, Pinterest), Yoco payments.
+**Product:** Postiz fork, South Africa only, English only, six social platforms (Instagram, TikTok, Facebook, YouTube, Threads, Pinterest), Yoco payments.
 **Repo:** `C:\Users\Kevin\Desktop\REA\artifacts\postiz` (forked at `e2949f1`)
 **Legend:** `[x]` done in this session · `[ ]` to do · ⛔ blocking · ⚠️ easy to get wrong
 
@@ -20,7 +20,6 @@ You cannot rebrand without these, and rebranding is the first code work.
   - Meta/Threads app — Threads API access and publishing permissions
   - TikTok for Developers app — Content Posting API access request
   - Google Cloud project — YouTube Data API v3, OAuth consent screen, quota review
-  - LinkedIn developer app — `w_member_social` (profile) and Page publishing scopes
   - Pinterest developer app — production access for pin creation
 - [ ] **Buy a server** — see Phase 6 for sizing.
 
@@ -294,9 +293,9 @@ so those items stay open.
 - English-only: `languages = ['en']`, language pinned in i18next, switcher
   removed from both layouts, 14 unused locale directories and `i18n.lock`
   deleted, `i18n.json` targets emptied.
-- Seven platforms: `ALLOWED_PLATFORMS` set in `integration.manager.ts` covers
+- Six platforms: `ALLOWED_PLATFORMS` set in `integration.manager.ts` covers
   `instagram`, `instagram-standalone`, `facebook`, `tiktok`, `tiktok-business`,
-  `youtube`, `linkedin`, `linkedin-page`, `threads`, `pinterest`.
+  `youtube`, `threads`, `pinterest`.
   The provider modules were kept, but the catalogue, linkable list and plugs
   are filtered to that set.
 - SA defaults: `Africa/Johannesburg` is now the timezone fallback in
@@ -362,3 +361,11 @@ treatment of Instagram and TikTok. All other upstream provider modules remain
 registered but gated. The login and billing headlines were updated. Developer
 app requirements for the four added platforms were added to Phase 0 above —
 these are external review queues, not code, and are still open.
+
+### Scope change â€” 16 December 2026: LinkedIn removed
+
+LinkedIn support was removed completely: the `linkedin` and `linkedin-page`
+providers, their DTOs, frontend provider/preview components, env keys, chat
+tool wording and product/marketing copy mentions. Creating a LinkedIn Company
+Page required workplace verification that a freelancer account cannot pass.
+`ALLOWED_PLATFORMS` now has eight identifiers across six platforms.

@@ -23,7 +23,7 @@ export const testimonials1 = [
         Exactly what I wish there was a few years back, I even thought of
         building one myself at one point, but didn't have the time to. {'\n'}
         What I like about it so far: {'\n\n'}
-        It connects to LinkedIn, X, Instagram, Facebook (and others) from one
+        It connects to X, Instagram, Facebook (and others) from one
         dashboard. {'\n'}
         {'\n'}
         Because it's open-source, you can see how it works and even tweak it if
@@ -130,7 +130,7 @@ export const testimonials2 = [
         Why did I choose Postit? The ability to self-host it means significant
         savings for me! 💰 {'\n\n'}
         Postit is an open-source scheduling tool that allows you to plan and
-        automate posts across 19+ platforms, including X, LinkedIn, BlueSky, and
+        automate posts across 19+ platforms, including X, BlueSky, and
         Mastodon. {'\n\n'}
         With its powerful editor, you can easily connect your accounts, create
         rich scheduled posts, and manage multiple channels all in one place.
@@ -149,7 +149,7 @@ export const testimonials2 = [
     description: 'Content Creator',
     content: (
       <>
-        The unified dashboard helps me manage Instagram, Facebook, and LinkedIn
+        The unified dashboard helps me manage Instagram and Facebook
         from one place. I love that it saves time and keeps our campaigns
         aligned across all platforms.
       </>

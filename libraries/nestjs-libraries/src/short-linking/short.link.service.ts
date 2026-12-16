@@ -33,7 +33,7 @@ const getProvider = (): ShortLinking => {
 export class ShortLinkService {
   static provider = getProvider();
 
-  askShortLinkedin(messages: string[]): boolean {
+  shouldShortlink(messages: string[]): boolean {
     if (ShortLinkService.provider.shortLinkDomain === 'empty') {
       return false;
     }

@@ -111,7 +111,6 @@ export const CHANNELS: Channel[] = [
   { "slug": "facebook", "label": "Facebook", "icon": "Facebook" },
   { "slug": "tiktok", "label": "TikTok", "icon": "TikTok" },
   { "slug": "youtube", "label": "YouTube", "icon": "Youtube" },
-  { "slug": "linkedin", "label": "LinkedIn", "icon": "Linkedin" },
   { "slug": "threads", "label": "Threads", "icon": "Threads" },
   { "slug": "pinterest", "label": "Pinterest", "icon": "Pinterest" },
 ];
@@ -119,11 +118,11 @@ export const CHANNELS: Channel[] = [
 export const FAQS: Faq[] = [
   {
     q: "What is Postit?",
-    a: "<p>Postit is a social media scheduler built in South Africa. You write a post once, choose the channels, and everything lands in one visual calendar where you can review and reschedule before it goes out.</p><p>It supports Instagram, TikTok, Facebook, YouTube, LinkedIn, Threads and Pinterest. Each connected account counts as one channel.</p>"
+    a: "<p>Postit is a social media scheduler built in South Africa. You write a post once, choose the channels, and everything lands in one visual calendar where you can review and reschedule before it goes out.</p><p>It supports Instagram, TikTok, Facebook, YouTube, Threads and Pinterest. Each connected account counts as one channel.</p>"
   },
   {
     q: "Which social networks does Postit support?",
-    a: "<p>This build supports seven networks: Instagram, TikTok, Facebook, YouTube, LinkedIn (profiles and pages), Threads and Pinterest.</p><p>Each connected account counts as one channel, and you can swap channels at any time.</p>"
+    a: "<p>This build supports six networks: Instagram, TikTok, Facebook, YouTube, Threads and Pinterest.</p><p>Each connected account counts as one channel, and you can swap channels at any time.</p>"
   },
   {
     q: "How much does it cost?",
@@ -173,8 +172,8 @@ export const HERO_ROTATOR = [
 ];
 
 // Only platforms enabled in ALLOWED_PLATFORMS (integration.manager.ts).
-export const HERO_SOCIALS = ["Instagram", "Youtube", "Facebook", "TikTok", "Linkedin", "Threads", "Pinterest"];
+export const HERO_SOCIALS = ["Instagram", "Youtube", "Facebook", "TikTok", "Threads", "Pinterest"];
 
 export const CHANNEL_GRID: string[][] = [
-  ["Instagram", "Youtube", "Facebook", "TikTok", "Linkedin", "Threads", "Pinterest"],
+  ["Instagram", "Youtube", "Facebook", "TikTok", "Threads", "Pinterest"],
 ];

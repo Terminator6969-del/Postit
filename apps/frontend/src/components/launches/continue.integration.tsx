@@ -284,7 +284,6 @@ export const ContinueIntegration: FC<{
     const names: Record<string, string> = {
       facebook: 'Facebook',
       instagram: 'Instagram',
-      'linkedin-page': 'LinkedIn',
       youtube: 'YouTube',
       gmb: 'Google Business',
       tumblr: 'Tumblr',

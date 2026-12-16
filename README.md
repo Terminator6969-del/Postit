@@ -2,7 +2,7 @@
 
 PostitZA is a South-African fork of [Postiz](https://github.com/gitroomhq/postiz-app),
 licensed under AGPL-3.0. It schedules posts to **Instagram, TikTok, Facebook,
-YouTube, LinkedIn, Threads and Pinterest**,
+YouTube, Threads and Pinterest**,
 uses **Yoco** for once-off ZAR payments, ships **English only**, and defaults to
 **Africa/Johannesburg** time.
 

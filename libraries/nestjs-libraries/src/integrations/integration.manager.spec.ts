@@ -4,7 +4,6 @@ import 'reflect-metadata';
 // loading the providers' SDKs or initializing any external services.
 const providerModules = [
   ['x', 'XProvider', 'x'],
-  ['linkedin', 'LinkedinProvider', 'linkedin'],
   ['reddit', 'RedditProvider', 'reddit'],
   ['dev.to', 'DevToProvider', 'devto'],
   ['hashnode', 'HashnodeProvider', 'hashnode'],
@@ -16,7 +15,6 @@ const providerModules = [
   ['tiktok.business', 'TiktokBusinessProvider', 'tiktok-business'],
   ['pinterest', 'PinterestProvider', 'pinterest'],
   ['dribbble', 'DribbbleProvider', 'dribbble'],
-  ['linkedin.page', 'LinkedinPageProvider', 'linkedin-page'],
   ['threads', 'ThreadsProvider', 'threads'],
   ['discord', 'DiscordProvider', 'discord'],
   ['slack', 'SlackProvider', 'slack'],
@@ -61,8 +59,6 @@ const supportedIdentifiers = [
   'facebook',
   'instagram',
   'instagram-standalone',
-  'linkedin',
-  'linkedin-page',
   'pinterest',
   'threads',
   'tiktok',
@@ -83,7 +79,7 @@ describe(IntegrationManager.name, () => {
     jest.restoreAllMocks();
   });
 
-  it('offers only the ten supported provider identifiers in both discovery lists', async () => {
+  it('offers only the eight supported provider identifiers in both discovery lists', async () => {
     const { social } = await manager.getAllIntegrations();
 
     expect(manager.getAllowedSocialsIntegrations().sort()).toEqual(

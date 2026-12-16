@@ -3,7 +3,6 @@
 
 import DevtoProvider from '@postitza/frontend/components/new-launch/providers/devto/devto.provider';
 import XProvider from '@postitza/frontend/components/new-launch/providers/x/x.provider';
-import LinkedinProvider from '@postitza/frontend/components/new-launch/providers/linkedin/linkedin.provider';
 import RedditProvider from '@postitza/frontend/components/new-launch/providers/reddit/reddit.provider';
 import MediumProvider from '@postitza/frontend/components/new-launch/providers/medium/medium.provider';
 import HashnodeProvider from '@postitza/frontend/components/new-launch/providers/hashnode/hashnode.provider';
@@ -50,14 +49,6 @@ export const Providers = [
   {
     identifier: 'x',
     component: XProvider,
-  },
-  {
-    identifier: 'linkedin',
-    component: LinkedinProvider,
-  },
-  {
-    identifier: 'linkedin-page',
-    component: LinkedinProvider,
   },
   {
     identifier: 'reddit',

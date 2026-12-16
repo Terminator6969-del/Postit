@@ -184,7 +184,7 @@ export const FacebookPreview: FC<{
           ))}
         </div>
       )}
-      <div className="flex text-textLinkedin text-[12px] font-[400] items-center">
+      <div className="flex text-textPreviewMuted text-[12px] font-[400] items-center">
         <div className="flex flex-1 gap-[10px] items-center">
           <Icons />
           <div className="">You & 12 other</div>
@@ -193,7 +193,7 @@ export const FacebookPreview: FC<{
           <div>20 Comments</div>
         </div>
       </div>
-      <div className="pt-[8px] flex text-[14px] font-[700] px-[32px] justify-between border-t border-borderLinkedin text-textLinkedin">
+      <div className="pt-[8px] flex text-[14px] font-[700] px-[32px] justify-between border-t border-borderPreviewMuted text-textPreviewMuted">
         <div className="flex gap-[4px] items-center">
           <svg
             width="24"
@@ -322,7 +322,7 @@ export const FacebookPreview: FC<{
                       </div>
                     )}
                   </div>
-                  <div className="flex font-[400] text-[12px] text-textLinkedin items-center">
+                  <div className="flex font-[400] text-[12px] text-textPreviewMuted items-center">
                     <div className="flex gap-[16px] flex-1">
                       <div className="font-[700]">9h</div>
                       <div className="font-[700]">Like</div>

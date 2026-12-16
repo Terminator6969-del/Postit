@@ -4,7 +4,6 @@ import 'reflect-metadata';
 import { Injectable } from '@nestjs/common';
 import { XProvider } from '@postitza/nestjs-libraries/integrations/social/x.provider';
 import { SocialProvider } from '@postitza/nestjs-libraries/integrations/social/social.integrations.interface';
-import { LinkedinProvider } from '@postitza/nestjs-libraries/integrations/social/linkedin.provider';
 import { RedditProvider } from '@postitza/nestjs-libraries/integrations/social/reddit.provider';
 import { DevToProvider } from '@postitza/nestjs-libraries/integrations/social/dev.to.provider';
 import { HashnodeProvider } from '@postitza/nestjs-libraries/integrations/social/hashnode.provider';
@@ -16,7 +15,6 @@ import { TiktokProvider } from '@postitza/nestjs-libraries/integrations/social/t
 import { TiktokBusinessProvider } from '@postitza/nestjs-libraries/integrations/social/tiktok.business.provider';
 import { PinterestProvider } from '@postitza/nestjs-libraries/integrations/social/pinterest.provider';
 import { DribbbleProvider } from '@postitza/nestjs-libraries/integrations/social/dribbble.provider';
-import { LinkedinPageProvider } from '@postitza/nestjs-libraries/integrations/social/linkedin.page.provider';
 import { ThreadsProvider } from '@postitza/nestjs-libraries/integrations/social/threads.provider';
 import { DiscordProvider } from '@postitza/nestjs-libraries/integrations/social/discord.provider';
 import { SlackProvider } from '@postitza/nestjs-libraries/integrations/social/slack.provider';
@@ -41,8 +39,8 @@ import { MeweProvider } from '@postitza/nestjs-libraries/integrations/social/mew
 import { TumblrProvider } from '@postitza/nestjs-libraries/integrations/social/tumblr.provider';
 
 /**
- * Ten provider identifiers cover seven supported publishing platforms:
- * Instagram, TikTok and LinkedIn each have two connection variants.
+ * Eight provider identifiers cover six supported publishing platforms:
+ * Instagram and TikTok each have two connection variants.
  * Other upstream providers stay registered for their icons, editor shapes
  * and migration mappings, but the allowlist keeps them out of the supported
  * catalogue. Verify these identifiers against the provider files after
@@ -55,16 +53,12 @@ export const ALLOWED_PLATFORMS: ReadonlySet<string> = new Set([
   'tiktok',
   'tiktok-business',
   'youtube',
-  'linkedin',
-  'linkedin-page',
   'threads',
   'pinterest',
 ]);
 
 export const socialIntegrationList: Array<SocialAbstract & SocialProvider> = [
   new XProvider(),
-  new LinkedinProvider(),
-  new LinkedinPageProvider(),
   new RedditProvider(),
   new InstagramProvider(),
   new InstagramStandaloneProvider(),

@@ -72,10 +72,10 @@ https://www.getpostit.co.za/integrations/social/facebook
 https://www.getpostit.co.za/integrations/social/instagram
 ```
 
-If you later add Threads or LinkedIn the pattern is the same:
+If you later add Threads the pattern is the same:
 `https://<domain>/integrations/social/<provider>`. The full set of providers
 this build supports: facebook, instagram, tiktok, tiktok-business, youtube,
-linkedin, linkedin-page, pinterest, threads, mastodon, bluesky, and the rest in
+pinterest, threads, mastodon, bluesky, and the rest in
 `libraries/nestjs-libraries/src/integrations/social/`.
 
 ## 4. Permissions to request, with the justification text
@@ -102,7 +102,7 @@ provider `scopes` arrays) when comment management and page insights are needed,
 then justify them here.
 
 **Customer experience:** the picker shows one card per platform. Secondary
-variants (`instagram-standalone`, `tiktok-business`, `linkedin-page`) stay hidden
+variants (`instagram-standalone`, `tiktok-business`) stay hidden
 until they are configured. Instagram shows a note that a professional account
 linked to a Facebook Page is required, and its empty state explains how to link
 one — because Meta's consent flow is five screens of its own, not ours.
@@ -209,7 +209,6 @@ domains.
 | Meta (Facebook + Instagram) | now | longest review, biggest market |
 | TikTok | same week | review is quick but content-policy checks are strict |
 | YouTube (Google) | same week | OAuth verification takes weeks for upload scope |
-| LinkedIn | week 2 | needs a company page |
 | Pinterest | week 2 | simple, low volume |
 | Threads | after Meta | same app, extra product |
 
