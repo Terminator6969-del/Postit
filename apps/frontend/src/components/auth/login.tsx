@@ -32,7 +32,7 @@ export function Login() {
   const t = useT();
   const [loading, setLoading] = useState(false);
   const [notActivated, setNotActivated] = useState(false);
-  // "Admin Log In" sends the ordinary credential check, then returns to the
+  // "Admin Sign in" sends the ordinary credential check, then returns to the
   // admin Users tab once the backend's reload header is handled.
   const adminLoginRequested = useRef(false);
   const {
@@ -234,7 +234,7 @@ export function Login() {
                       void form.handleSubmit(onSubmit)();
                     }}
                   >
-                    {t('admin_log_in', 'Admin Log In')}
+                    {t('admin_sign_in', 'Admin Sign in')}
                   </Button>
                 </div>
                 {devBypass && (
