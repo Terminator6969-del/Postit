@@ -109,12 +109,17 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
   - App domains: `getpostit.co.za` did not stick — verify the domain in the
     business portfolio first (Brand safety → Domains), then add it.
 - [ ] **Business verification** submitted — needs the CIPC certificate `(you)`
-  - ⚠️ The app's business portfolio (KRP Technologies, 30590238873912242) is
-    **not accessible** from Kevin's Facebook login: Business Suite rejects it
-    and redirects to the "Kevin Rodriguez Pinillo | Physician & Online Fitness
-    Coach" portfolio (4678627885715841). Log in with the account that
-    administers KRP Technologies, then Business info → Business verification →
-    Start verification (CIPC certificate + proof of address + bank statement).
+  - The KRP Technologies portfolio (30590238873912242) was created on 15 Dec
+    during the Instagram Unified Login setup (the app dashboard required a
+    business portfolio). Access was blocked by a pending "Confirm your business
+    email address" email to krodriguez219@gmail.com; confirming it restored
+    access — Kevin is the sole admin (Full access).
+  - `2026/997481/07` — KRP TECHNOLOGIES (CIPC email 15 Dec). Business details in
+    Business info are still empty (legal name / address / phone / website).
+    Need the CIPC certificate + registered address + phone, then Security
+    Centre → Business verification → Start verification → verify details →
+    confirm connection → upload CIPC certificate + proof of address + bank
+    statement.
 - [ ] **App review submitted** with the screencast `(both)`
 - [ ] **Approved** — 2–6 weeks `(Meta)`
 - [ ] `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` in `.env`, restart `(both)`

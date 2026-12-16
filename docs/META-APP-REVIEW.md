@@ -137,10 +137,19 @@ Verification belongs to the business portfolio that owns the app (KRP
 Technologies, id 30590238873912242): business.facebook.com → Settings →
 Business info → **Business verification** → start verification (or Security
 Center → Start verification). It asks for the legal entity name (KRP
-Technologies (Pty) Ltd), registration number (K2026997481), business address,
+Technologies (Pty) Ltd), registration number (2026/997481/07), business address,
 phone and website, and to upload the **CIPC registration certificate**, proof of
 address and a matching bank statement. Submit it in the same week the app goes
 in — verification can take as long as the review.
+
+That portfolio was created from the app dashboard on 15 Dec 2026 while setting
+up Unified login (the app requires one). If Business Suite says the portfolio
+is not available, the likely cause is an unconfirmed **"Confirm your business
+email address"** email (it goes to krodriguez219@gmail.com) — clicking Confirm
+Now restores access. The Business info page carries no legal name, address,
+phone or website yet; the verification flow collects them, so have the CIPC
+certificate ready (printed from CIPC eServices → Certificates & Disclosures →
+MOI (Incorporation) Documents).
 
 App settings → Basic are complete: Privacy Policy URL (`/auth/privacy`), Terms
 (`/auth/terms`), data-deletion URL (`/auth/privacy#deletion`), Category
