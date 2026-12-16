@@ -118,8 +118,8 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
 - [ ] Make the source repo **public** (AGPL-3.0 §13 — required when you serve it) `(you)`
 - [ ] `NEXT_PUBLIC_SOURCE_URL` points at the public repo `(me)`
 - [x] Nightly backup cron on the server, and **one restore tested** `(done)` —
-      02:30 `deploy/backup.sh`; restore drill into a scratch DB passed. Offsite
-      (R2) copy not set yet
+      02:30 `deploy/backup.sh`; restore drill into a scratch DB passed; every dump
+      is also copied to the private R2 bucket `postit-backups`
 - [ ] Refund/cancellation policy written somewhere a customer can find it `(you)`
 - [x] Support inbox exists — hello@getpostit.co.za / support@getpostit.co.za
       forward to the founder inbox `(done)`

@@ -150,6 +150,19 @@ sudo apt-get update && sudo apt-get install -y postgresql-client-17
 Restore one into a scratch database before you trust the schedule — the drill is
 in [DEPLOY.md](<docs/DEPLOY.md#backups>).
 
+The dump is also copied offsite to a **private** R2 bucket (`postit-backups` —
+never the public `postit-media` bucket). Create the bucket, then an R2 API token
+with "Object Read & Write" scoped to that one bucket, and put these in `.env`
+([deploy/backup.sh](<deploy/backup.sh>) wires rclone through environment
+variables, so no `rclone.conf` is needed):
+
+```bash
+R2_BACKUPS_ACCESS_KEY="<token Access Key ID>"
+R2_BACKUPS_SECRET="<token Secret Access Key>"
+R2_BACKUPS_ENDPOINT="https://<account-id>.r2.cloudflarestorage.com"
+R2_BACKUPS_BUCKET="postit-backups"
+```
+
 ## 8. Updating
 
 The server never builds. [.github/workflows/release.yml](<.github/workflows/release.yml>)
