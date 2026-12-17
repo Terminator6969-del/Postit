@@ -8,6 +8,8 @@ import { TimezoneDto } from '@postitza/nestjs-libraries/dtos/users/timezone.dto'
 import { OrganizationRepository } from '@postitza/nestjs-libraries/database/prisma/organizations/organization.repository';
 import { IntegrationRepository } from '@postitza/nestjs-libraries/database/prisma/integrations/integration.repository';
 import { NotificationService } from '@postitza/nestjs-libraries/database/prisma/notifications/notification.service';
+import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
+import { Organization } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
@@ -15,7 +17,8 @@ export class UsersService {
     private _usersRepository: UsersRepository,
     private _organizationRepository: OrganizationRepository,
     private _integrationRepository: IntegrationRepository,
-    private _notificationService: NotificationService
+    private _notificationService: NotificationService,
+    private _subscriptionService: SubscriptionService
   ) {}
 
   private readonly _logger = new Logger(UsersService.name);
@@ -181,7 +184,48 @@ export class UsersService {
     return this._usersRepository.updateTimezone(userId, body);
   }
 
-  listUsersForAdmin(params: { search?: string; page: number; limit: number }) {
-    return this._usersRepository.listUsersForAdmin(params);
+  async listUsersForAdmin(params: {
+    search?: string;
+    page: number;
+    limit: number;
+  }) {
+    const result = await this._usersRepository.listUsersForAdmin(params);
+
+    const users = await Promise.all(
+      result.users.map(async (user) => ({
+        ...user,
+        organizations: await Promise.all(
+          user.organizations.map(async (membership) => {
+            if (!membership.organization.subscription) {
+              return {
+                ...membership,
+                organization: {
+                  ...membership.organization,
+                  creditBalance: null,
+                },
+              };
+            }
+
+            const balance = await this._subscriptionService.checkCredits(
+              membership.organization as unknown as Organization
+            );
+
+            return {
+              ...membership,
+              organization: {
+                ...membership.organization,
+                creditBalance: {
+                  remaining: balance.credits,
+                  total: balance.total ?? 0,
+                  used: balance.used ?? 0,
+                },
+              },
+            };
+          })
+        ),
+      }))
+    );
+
+    return { ...result, users };
   }
 }

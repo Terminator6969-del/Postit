@@ -367,6 +367,7 @@ export class UsersRepository {
                       period: true,
                       totalChannels: true,
                       isLifetime: true,
+                      createdAt: true,
                     },
                   },
                 },

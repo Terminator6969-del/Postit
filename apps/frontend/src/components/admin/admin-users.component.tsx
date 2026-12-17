@@ -13,12 +13,19 @@ interface AdminUserSubscription {
   isLifetime: boolean;
 }
 
+interface AdminUserCreditBalance {
+  remaining: number;
+  total: number;
+  used: number;
+}
+
 interface AdminUserOrganization {
   role: string;
   organization: {
     id: string;
     name: string;
     subscription: AdminUserSubscription | null;
+    creditBalance: AdminUserCreditBalance | null;
   };
 }
 
@@ -69,6 +76,9 @@ const useAdminUsers = (search: string, page: number) => {
 };
 
 const formatDate = (value: string) => new Date(value).toLocaleDateString();
+
+const creditBalanceOf = (user: AdminUser) =>
+  user.organizations[0]?.organization?.creditBalance ?? null;
 
 const planOf = (user: AdminUser) => {
   const subscription = user.organizations[0]?.organization?.subscription;
@@ -163,11 +173,12 @@ export const AdminUsersComponent: FC = () => {
       )}
 
       <div className="border border-newTableBorder rounded-[8px] overflow-x-auto">
-        <div className="min-w-[920px]">
-          <div className="grid grid-cols-[minmax(200px,1.5fr)_minmax(160px,1fr)_100px_110px_110px_130px] gap-[12px] px-[12px] py-[10px] bg-newBgColorInner text-[12px] uppercase opacity-70 border-b border-newTableBorder">
+        <div className="min-w-[1040px]">
+          <div className="grid grid-cols-[minmax(200px,1.5fr)_minmax(160px,1fr)_100px_150px_110px_110px_130px] gap-[12px] px-[12px] py-[10px] bg-newBgColorInner text-[12px] uppercase opacity-70 border-b border-newTableBorder">
             <div>User</div>
             <div>Workspace</div>
             <div>Plan</div>
+            <div>Credits left</div>
             <div>Joined</div>
             <div>Last online</div>
             <div />
@@ -188,7 +199,7 @@ export const AdminUsersComponent: FC = () => {
           {data?.users.map((row) => (
             <div
               key={row.id}
-              className="grid grid-cols-[minmax(200px,1.5fr)_minmax(160px,1fr)_100px_110px_110px_130px] gap-[12px] items-center px-[12px] py-[10px] text-[13px] border-b border-newTableBorder last:border-b-0"
+              className="grid grid-cols-[minmax(200px,1.5fr)_minmax(160px,1fr)_100px_150px_110px_110px_130px] gap-[12px] items-center px-[12px] py-[10px] text-[13px] border-b border-newTableBorder last:border-b-0"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-[6px]">
@@ -229,6 +240,25 @@ export const AdminUsersComponent: FC = () => {
                 )}
               </div>
               <div>{planOf(row)}</div>
+              <div>
+                {(() => {
+                  const credit = creditBalanceOf(row);
+                  if (!credit) {
+                    return <span className="opacity-60">—</span>;
+                  }
+                  return (
+                    <>
+                      <div className="font-[600]">
+                        {credit.remaining.toLocaleString()} left
+                      </div>
+                      <div className="opacity-60 text-[12px]">
+                        {credit.used.toLocaleString()} used of{' '}
+                        {credit.total.toLocaleString()}
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
               <div>{formatDate(row.createdAt)}</div>
               <div>{formatDate(row.lastOnline)}</div>
               <div className="flex justify-end">
