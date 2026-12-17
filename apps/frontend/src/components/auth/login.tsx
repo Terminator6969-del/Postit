@@ -1,12 +1,12 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
-import { useForm, SubmitHandler, FormProvider } from 'react-hook-form';
+import { useForm, FormProvider } from 'react-hook-form';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import Link from 'next/link';
 import { Button } from '@postitza/react/form/button';
 import { Input } from '@postitza/react/form/input';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
 import { LoginUserDto } from '@postitza/nestjs-libraries/dtos/auth/login.user.dto';
 import { GithubProvider } from '@postitza/frontend/components/auth/providers/github.provider';
@@ -32,9 +32,6 @@ export function Login() {
   const t = useT();
   const [loading, setLoading] = useState(false);
   const [notActivated, setNotActivated] = useState(false);
-  // "Admin Sign in" sends the ordinary credential check, then returns to the
-  // admin Users tab once the backend's reload header is handled.
-  const adminLoginRequested = useRef(false);
   const {
     isGeneral,
     neynarClientId,
@@ -111,10 +108,15 @@ export function Login() {
     }
   };
 
-  const onSubmit: SubmitHandler<Inputs> = async (data) => {
-    if (adminLoginRequested.current) {
-      adminLoginRequested.current = false;
+  // "Admin Sign in" sends the ordinary credential check, then returns to the
+  // admin Users tab once the backend's reload header is handled. The entry
+  // point travels with the submit (not a ref) so a failed validation cannot
+  // leave a later ordinary sign-in pointing at the admin page.
+  const onSubmit = async (data: Inputs, adminEntry: boolean) => {
+    let previousReturnUrl: string | null = null;
+    if (adminEntry) {
       try {
+        previousReturnUrl = window.localStorage.getItem('returnUrl');
         window.localStorage.setItem(
           'returnUrl',
           `${window.location.origin}/admin/users`
@@ -141,12 +143,28 @@ export function Login() {
           message: errorMessage,
         });
       }
+      if (adminEntry) {
+        // A failed admin attempt must not redirect the next, ordinary sign-in
+        // to the admin page: put the previous return URL back.
+        try {
+          if (previousReturnUrl === null) {
+            window.localStorage.removeItem('returnUrl');
+          } else {
+            window.localStorage.setItem('returnUrl', previousReturnUrl);
+          }
+        } catch (e) {
+          /** storage disabled **/
+        }
+      }
       setLoading(false);
     }
   };
   return (
     <FormProvider {...form}>
-      <form className="flex-1 flex" onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        className="flex-1 flex"
+        onSubmit={form.handleSubmit((data) => onSubmit(data, false))}
+      >
         <div className="flex flex-col flex-1">
           <div>
             <h1 className="text-[40px] font-[500] -tracking-[0.8px] text-start cursor-pointer">
@@ -230,8 +248,7 @@ export function Login() {
                     className="flex-1 rounded-[10px] !h-[52px] border border-newColColor"
                     loading={loading}
                     onClick={() => {
-                      adminLoginRequested.current = true;
-                      void form.handleSubmit(onSubmit)();
+                      void form.handleSubmit((data) => onSubmit(data, true))();
                     }}
                   >
                     {t('admin_sign_in', 'Admin Sign in')}
