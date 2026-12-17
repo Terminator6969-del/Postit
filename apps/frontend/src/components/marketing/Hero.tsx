@@ -52,7 +52,7 @@ export default function Hero() {
           </a>
         </div>
 
-        <div className="grid grid-cols-4 sm:grid-cols-7 gap-[16px] sm:gap-[24px] place-items-center">
+        <div className="flex flex-wrap items-center justify-center gap-[16px] sm:gap-[24px]">
           {HERO_SOCIALS.map((name) => (
             <img
               key={name}
