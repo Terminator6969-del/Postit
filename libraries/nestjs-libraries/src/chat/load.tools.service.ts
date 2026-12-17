@@ -186,6 +186,15 @@ export class LoadToolsService {
       },
       model: agentModel(),
       tools,
+      // The AI SDK's OpenAI Responses provider sends stored tool calls back as
+      // item_reference entries, which the Vercel AI Gateway cannot resolve, so
+      // the second step of any tool loop fails with "No function call found
+      // for function call output with call_id ...". Sending the full function
+      // call items (store: false) makes tool calls work again on every agent
+      // model, including Muse Ember 1.1.
+      defaultOptions: {
+        providerOptions: { openai: { store: false } },
+      },
       memory: new Memory({
         storage: pStore,
         options: {
