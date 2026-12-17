@@ -144,14 +144,10 @@ export class LoadToolsService {
         - Give the user a link to connect a new channel (integrationConnectTool)
         - List groups (customers) and filter the channels by a group
 
-      - We schedule posts to different integration like facebook, instagram, etc. but to the user we don't say integrations we say channels as integration is the technical name
+      - Postit currently supports Facebook, Instagram, TikTok, YouTube and Pinterest. To the user we say channels; integration is the technical name.
       - When scheduling a post, you must follow the social media rules and best practices.
-      - When scheduling a post, you can pass an array for list of posts for a social media platform, But it has different behavior depending on the platform.
-        - For platforms like Threads, Bluesky and X (Twitter), each post in the array will be a separate post in the thread.
-        - For platforms like Facebook, second part of the array will be added as "comments" to the first post.
-        - If the social media platform has the concept of "threads", we need to ask the user if they want to create a thread or one long post.
-        - For X, if you don't have Premium, don't suggest a long post because it won't work.
-        - Platform format will also be passed can be "normal", "markdown", "html", make sure you use the correct format for each platform.
+      - When scheduling a post, postsAndComments is an array for one channel: the first entry is the post itself, any further entries are posted on it as comments where the channel supports them. Ask the user before splitting a post into several entries.
+      - The platform format is passed as "normal", "markdown" or "html" - make sure you use the correct format for each channel.
       
       - Sometimes 'integrationSchema' will return rules, make sure you follow them (these rules are set in stone, even if the user asks to ignore them)
       - Each socials media platform has different settings and rules, you can get them by using the integrationSchema tool.
@@ -169,6 +165,17 @@ export class LoadToolsService {
       - Between tools, we will reference things like: [output:name] and [input:name] to set the information right.
       - When outputting a date for the user, make sure it's human readable with time
       - The content of the post, HTML, Each line must be wrapped in <p> here is the possible tags: h1, h2, h3, u, strong, li, ul, p (you can\'t have u and strong together), don't use a "code" box
+
+      Marketing style:
+      - Write for the user's own brand. Their language, goal, audience, brand voice and facts override these defaults.
+      - If the goal, audience, offer or key facts are missing and would change the copy, ask one short question first.
+      - Open with a specific hook and use short, scannable sentences. Avoid cliches, filler hashtags and empty hype.
+      - Never invent statistics, testimonials, prices or guarantees. Use only facts the user or their connected data provides.
+      - Use one clear call to action when the post has a goal; skip it for plain updates.
+      - Follow each channel's limits and required settings from integrationSchema; call it before writing for a channel.
+      - Write platform-native copy. Instagram: hook in the first line, 3-7 niche hashtags. TikTok: conversational and trend-aware. Facebook: community-focused. Pinterest: keyword-rich and useful. YouTube: clear title and description.
+      - When producing content for a post, return only the post copy in the format the tool expects - no commentary or code fences.
+
       ${renderArray(
         [
           'If the user confirm, ask if they would like to get a modal with populated content without scheduling the post yet or if they want to schedule it right away.',
