@@ -42,7 +42,7 @@ const useFaqList = () => {
       title: t('faq_what_are_channels', 'What are channels?'),
       description: t(
         'faq_postitza_postitza_allows_you_to_schedule_posts',
-        'A channel is a connected account or page you can schedule posts to. Postit supports Instagram, Facebook Pages, Threads, TikTok, YouTube, and Pinterest.'
+        'A channel is a connected account or page you can schedule posts to. Postit supports Instagram, Facebook Pages, TikTok, YouTube, and Pinterest.'
       ),
     },
     {

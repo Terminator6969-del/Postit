@@ -13,7 +13,6 @@ const PRODUCT = [
   { label: "TikTok", href: "/#channels" },
   { label: "Facebook", href: "/#channels" },
   { label: "YouTube", href: "/#channels" },
-  { label: "Threads", href: "/#channels" },
   { label: "Pinterest", href: "/#channels" },
 ];
 

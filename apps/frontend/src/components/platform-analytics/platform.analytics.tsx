@@ -30,7 +30,6 @@ const allowedIntegrations = [
   'youtube',
   'gmb',
   'pinterest',
-  'threads',
   'x',
 ];
 export const PlatformAnalytics = () => {
@@ -86,7 +85,6 @@ export const PlatformAnalytics = () => {
         'instagram-standalone',
         'pinterest',
         'youtube',
-        'threads',
         'gmb',
         'x',
         'tiktok',
@@ -105,7 +103,6 @@ export const PlatformAnalytics = () => {
         'instagram-standalone',
         'pinterest',
         'youtube',
-        'threads',
         'gmb',
         'x',
         'tiktok',

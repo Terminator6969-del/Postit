@@ -43,9 +43,5 @@ export const countLength = (integrationType: string, text: string): number => {
     return weightedLength(text);
   }
 
-  if (integrationType === 'threads') {
-    return [...text].length;
-  }
-
   return text.length;
 };

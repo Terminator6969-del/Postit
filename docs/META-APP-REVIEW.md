@@ -72,11 +72,11 @@ https://www.getpostit.co.za/integrations/social/facebook
 https://www.getpostit.co.za/integrations/social/instagram
 ```
 
-If you later add Threads the pattern is the same:
-`https://<domain>/integrations/social/<provider>`. The full set of providers
-this build supports: facebook, instagram, tiktok, tiktok-business, youtube,
-pinterest, threads, mastodon, bluesky, and the rest in
-`libraries/nestjs-libraries/src/integrations/social/`.
+Other providers use the same pattern:
+`https://<domain>/integrations/social/<provider>`. The providers this build
+supports: facebook, instagram, tiktok, tiktok-business, youtube, pinterest.
+Other upstream provider modules remain in
+`libraries/nestjs-libraries/src/integrations/social/` but are not offered.
 
 ## 4. Permissions to request, with the justification text
 
@@ -210,7 +210,6 @@ domains.
 | TikTok | same week | review is quick but content-policy checks are strict |
 | YouTube (Google) | same week | OAuth verification takes weeks for upload scope |
 | Pinterest | week 2 | simple, low volume |
-| Threads | after Meta | same app, extra product |
 
 Everything except Meta can start while Meta is in review — the OAuth apps do not
 depend on each other.

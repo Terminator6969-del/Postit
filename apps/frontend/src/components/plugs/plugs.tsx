@@ -103,8 +103,8 @@ export const Plugs = () => {
             )}
             <br />
             {t(
-              'you_have_to_add_x_threads_or_bluesky',
-              'You have to add: X, Threads or Bluesky'
+              'you_have_to_add_x_or_bluesky',
+              'You have to add: X or Bluesky'
             )}
           </div>
           <Button onClick={() => router.push('/launches')}>

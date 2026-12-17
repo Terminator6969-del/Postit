@@ -15,7 +15,6 @@ import { TiktokProvider } from '@postitza/nestjs-libraries/integrations/social/t
 import { TiktokBusinessProvider } from '@postitza/nestjs-libraries/integrations/social/tiktok.business.provider';
 import { PinterestProvider } from '@postitza/nestjs-libraries/integrations/social/pinterest.provider';
 import { DribbbleProvider } from '@postitza/nestjs-libraries/integrations/social/dribbble.provider';
-import { ThreadsProvider } from '@postitza/nestjs-libraries/integrations/social/threads.provider';
 import { DiscordProvider } from '@postitza/nestjs-libraries/integrations/social/discord.provider';
 import { SlackProvider } from '@postitza/nestjs-libraries/integrations/social/slack.provider';
 import { MastodonProvider } from '@postitza/nestjs-libraries/integrations/social/mastodon.provider';
@@ -39,7 +38,7 @@ import { MeweProvider } from '@postitza/nestjs-libraries/integrations/social/mew
 import { TumblrProvider } from '@postitza/nestjs-libraries/integrations/social/tumblr.provider';
 
 /**
- * Eight provider identifiers cover six supported publishing platforms:
+ * Seven provider identifiers cover five supported publishing platforms:
  * Instagram and TikTok each have two connection variants.
  * Other upstream providers stay registered for their icons, editor shapes
  * and migration mappings, but the allowlist keeps them out of the supported
@@ -53,7 +52,6 @@ export const ALLOWED_PLATFORMS: ReadonlySet<string> = new Set([
   'tiktok',
   'tiktok-business',
   'youtube',
-  'threads',
   'pinterest',
 ]);
 
@@ -63,7 +61,6 @@ export const socialIntegrationList: Array<SocialAbstract & SocialProvider> = [
   new InstagramProvider(),
   new InstagramStandaloneProvider(),
   new FacebookProvider(),
-  new ThreadsProvider(),
   new YoutubeProvider(),
   new GmbProvider(),
   new TiktokProvider(),

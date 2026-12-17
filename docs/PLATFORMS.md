@@ -52,18 +52,7 @@ fewer will break publishing or analytics; requesting more triggers extra review.
 - **Env keys:** same Meta app credentials
 - **Review:** `pages_manage_posts` requires Advanced Access.
 
-### 3. Threads
-- **Provider file:** `threads.provider.ts`, identifier `threads`
-- **Redirect URI:** check the provider file — this one does not use the
-  standard `FRONTEND_URL` pattern in all code paths; confirm before submitting.
-- **Portal:** Threads developer console is reached from the Meta app dashboard
-  (Threads API is part of the Meta app family).
-- **Scopes:** `threads_basic`, `threads_content_publish`,
-  `threads_manage_replies`, `threads_manage_insights`
-- **Env keys:** `THREADS_APP_ID`, `THREADS_APP_SECRET`
-- **Review:** Threads content-publishing access is review-gated.
-
-### 4. TikTok
+### 3. TikTok
 - **Provider file:** `tiktok.provider.ts`, identifier `tiktok`
 - **Redirect URI:** `{FRONTEND_URL}/integrations/social/tiktok`
 - **Portal:** https://developers.tiktok.com/
@@ -82,7 +71,7 @@ fewer will break publishing or analytics; requesting more triggers extra review.
 - **Scopes:** `user.info.basic`, `user.info.username`, `user.info.stats`,
   `video.list`, `video.upload`, `video.publish`
 
-### 5. YouTube
+### 4. YouTube
 - **Provider file:** `youtube.provider.ts`, identifier `youtube`
 - **Redirect URI:** `{FRONTEND_URL}/integrations/social/youtube`
 - **Portal:** https://console.cloud.google.com/apis/credentials
@@ -100,7 +89,7 @@ fewer will break publishing or analytics; requesting more triggers extra review.
 - **Review:** OAuth consent screen needs verification; the default daily quota
   may need raising once real users are connected.
 
-### 6. Pinterest
+### 5. Pinterest
 - **Provider file:** `pinterest.provider.ts`, identifier `pinterest`
 - **Redirect URI:** `{FRONTEND_URL}/integrations/social/pinterest`
 - **Portal:** https://developers.pinterest.com/apps/
@@ -128,6 +117,6 @@ fewer will break publishing or analytics; requesting more triggers extra review.
   confirm the destination before submitting an application.
 - Env variable names in this doc were cross-checked against `.env.example` and
   the provider source.
-- `ALLOWED_PLATFORMS` lists eight provider identifiers across six platforms.
+- `ALLOWED_PLATFORMS` lists seven provider identifiers across five platforms.
   Instagram and TikTok each have two connection variants. Other
   provider modules remain in the repo but are not offered for new connections.

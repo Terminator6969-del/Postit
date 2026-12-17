@@ -12,7 +12,6 @@ import YoutubeProvider from '@postitza/frontend/components/new-launch/providers/
 import TiktokProvider from '@postitza/frontend/components/new-launch/providers/tiktok/tiktok.provider';
 import PinterestProvider from '@postitza/frontend/components/new-launch/providers/pinterest/pinterest.provider';
 import DribbbleProvider from '@postitza/frontend/components/new-launch/providers/dribbble/dribbble.provider';
-import ThreadsProvider from '@postitza/frontend/components/new-launch/providers/threads/threads.provider';
 import DiscordProvider from '@postitza/frontend/components/new-launch/providers/discord/discord.provider';
 import SlackProvider from '@postitza/frontend/components/new-launch/providers/slack/slack.provider';
 import KickProvider from '@postitza/frontend/components/new-launch/providers/kick/kick.provider';
@@ -93,10 +92,6 @@ export const Providers = [
   {
     identifier: 'dribbble',
     component: DribbbleProvider,
-  },
-  {
-    identifier: 'threads',
-    component: ThreadsProvider,
   },
   {
     identifier: 'discord',

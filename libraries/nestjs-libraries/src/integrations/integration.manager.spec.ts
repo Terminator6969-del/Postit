@@ -15,7 +15,6 @@ const providerModules = [
   ['tiktok.business', 'TiktokBusinessProvider', 'tiktok-business'],
   ['pinterest', 'PinterestProvider', 'pinterest'],
   ['dribbble', 'DribbbleProvider', 'dribbble'],
-  ['threads', 'ThreadsProvider', 'threads'],
   ['discord', 'DiscordProvider', 'discord'],
   ['slack', 'SlackProvider', 'slack'],
   ['mastodon', 'MastodonProvider', 'mastodon'],
@@ -60,7 +59,6 @@ const supportedIdentifiers = [
   'instagram',
   'instagram-standalone',
   'pinterest',
-  'threads',
   'tiktok',
   'tiktok-business',
   'youtube',
@@ -79,7 +77,7 @@ describe(IntegrationManager.name, () => {
     jest.restoreAllMocks();
   });
 
-  it('offers only the eight supported provider identifiers in both discovery lists', async () => {
+  it('offers only the seven supported provider identifiers in both discovery lists', async () => {
     const { social } = await manager.getAllIntegrations();
 
     expect(manager.getAllowedSocialsIntegrations().sort()).toEqual(

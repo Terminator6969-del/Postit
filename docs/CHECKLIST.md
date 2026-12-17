@@ -1,6 +1,6 @@
 # Postiz ZA — Complete Build Checklist
 
-**Product:** Postiz fork, South Africa only, English only, six social platforms (Instagram, TikTok, Facebook, YouTube, Threads, Pinterest), Yoco payments.
+**Product:** Postiz fork, South Africa only, English only, five social platforms (Instagram, TikTok, Facebook, YouTube, Pinterest), Yoco payments.
 **Repo:** `C:\Users\Kevin\Desktop\REA\artifacts\postiz` (forked at `e2949f1`)
 **Legend:** `[x]` done in this session · `[ ]` to do · ⛔ blocking · ⚠️ easy to get wrong
 
@@ -17,7 +17,6 @@ You cannot rebrand without these, and rebranding is the first code work.
 - [ ] **Decide pricing** — the ZAR table is set to R199 / R399 / R799 monthly. Sanity-check against what SA creators actually pay for tools.
 - [ ] **Reserve the social developer apps** (each has review queues, start early):
   - Meta app (covers Instagram Graph + Facebook Pages) — App Review for `instagram_content_publish`, `pages_manage_posts`
-  - Meta/Threads app — Threads API access and publishing permissions
   - TikTok for Developers app — Content Posting API access request
   - Google Cloud project — YouTube Data API v3, OAuth consent screen, quota review
   - Pinterest developer app — production access for pin creation
@@ -293,9 +292,9 @@ so those items stay open.
 - English-only: `languages = ['en']`, language pinned in i18next, switcher
   removed from both layouts, 14 unused locale directories and `i18n.lock`
   deleted, `i18n.json` targets emptied.
-- Six platforms: `ALLOWED_PLATFORMS` set in `integration.manager.ts` covers
+- Five platforms: `ALLOWED_PLATFORMS` set in `integration.manager.ts` covers
   `instagram`, `instagram-standalone`, `facebook`, `tiktok`, `tiktok-business`,
-  `youtube`, `threads`, `pinterest`.
+  `youtube`, `pinterest`.
   The provider modules were kept, but the catalogue, linkable list and plugs
   are filtered to that set.
 - SA defaults: `Africa/Johannesburg` is now the timezone fallback in
@@ -369,3 +368,12 @@ providers, their DTOs, frontend provider/preview components, env keys, chat
 tool wording and product/marketing copy mentions. Creating a LinkedIn Company
 Page required workplace verification that a freelancer account cannot pass.
 `ALLOWED_PLATFORMS` now has eight identifiers across six platforms.
+
+### Scope change — 17 December 2026: Threads removed
+
+Threads support was removed completely: the `threads` provider and DTO, the
+frontend editor component, its icons, env keys, the Meta app's "Access the
+Threads API" use case and the four threads permissions it requested, plus all
+product/marketing copy mentions. `ALLOWED_PLATFORMS` now has seven identifiers
+across five platforms. Instagram, TikTok, Facebook, YouTube and Pinterest
+remain.

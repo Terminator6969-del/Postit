@@ -139,7 +139,7 @@ const WHO = [
   {
     icon: "/svgs/smiley.svg",
     title: "Creators",
-    text: "Write a post once and schedule it to Instagram, TikTok, YouTube and Threads. Keep your calendar full without posting every day.",
+    text: "Write a post once and schedule it to Instagram, TikTok and YouTube. Keep your calendar full without posting every day.",
   },
   {
     icon: "/svgs/briefcase.svg",
@@ -464,7 +464,7 @@ export function Channels() {
         </span>
       </h2>
       <p className="max-w-[700px] px-2 text-[18px] leading-[23.44px] sm:text-[22px] sm:leading-[28.64px] font-normal text-[#d1d1d1] text-center">
-        Connect Instagram, TikTok, Facebook, YouTube, Threads and Pinterest, and manage them all from one calendar.
+        Connect Instagram, TikTok, Facebook, YouTube and Pinterest, and manage them all from one calendar.
       </p>
 
       <div className="flex flex-col gap-2 relative w-full">

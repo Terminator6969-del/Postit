@@ -1,4 +1,4 @@
-PostitZA schedules posts to six social platforms using eight provider identifiers. Instagram and TikTok each have two connection variants.
+PostitZA schedules posts to five social platforms using seven provider identifiers. Instagram and TikTok each have two connection variants.
 You can add posts to the calendar, they will be added into a workflow and posted at the right time.
 You can find things like:
 - Schedule posts

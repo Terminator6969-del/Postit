@@ -89,7 +89,7 @@ export const FirstBillingComponent = () => {
         <div className="text-[46px] font-[600] leading-[110%] tablet:text-[36px] mobile:!text-[30px] whitespace-pre-line text-balance">
           {t(
             'billing_headline',
-            'Schedule posts to Instagram, TikTok, Facebook, YouTube, Threads and Pinterest.'
+            'Schedule posts to Instagram, TikTok, Facebook, YouTube and Pinterest.'
           )}
         </div>
         <div className="mt-[24px] text-[18px] text-textItemBlur">
