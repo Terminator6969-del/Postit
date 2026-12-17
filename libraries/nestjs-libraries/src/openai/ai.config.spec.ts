@@ -2,6 +2,7 @@ import {
   aiBaseUrl,
   fallbackFor,
   fallbackReasoningFor,
+  imageProviderOptionsFor,
   modelFor,
   reasoningFor,
 } from './ai.config';
@@ -80,5 +81,12 @@ describe('AI model configuration', () => {
     expect(aiBaseUrl()).toBeUndefined();
     process.env.AI_BASE_URL = 'https://gateway.example.com/v1';
     expect(aiBaseUrl()).toBe('https://gateway.example.com/v1');
+  });
+
+  it('uses FLUX 3.1 Image fast mode with PNG output, and leaves other image models alone', () => {
+    expect(imageProviderOptionsFor('bfl/flux-3.1-image')).toEqual({
+      blackForestLabs: { mode: 'fast', outputFormat: 'png' },
+    });
+    expect(imageProviderOptionsFor('microsoft/mai-image-2.7-flash')).toBeUndefined();
   });
 });

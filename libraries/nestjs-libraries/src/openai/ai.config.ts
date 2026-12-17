@@ -201,9 +201,23 @@ export const assertImagePixelBudget = (size: string | undefined): void => {
   }
 };
 
+// FLUX 3.1 Image defaults to its slow, double-priced quality mode and JPEG
+// output. Fast mode scores the same in the arena for half the price, and PNG
+// is what the media upload expects. These gateway-only options belong to
+// FLUX 3.1 Image; other image models (like MAI) get the plain payload.
+export const imageProviderOptionsFor = (model: string) =>
+  model.includes('flux-3.1-image')
+    ? { blackForestLabs: { mode: 'fast', outputFormat: 'png' } }
+    : undefined;
+
 export const aiImage = (params: Record<string, any>): Promise<any> => {
   assertImagePixelBudget(params.size);
-  return withFallback('image', (model) =>
-    aiClient('image').images.generate({ ...params, model } as any)
-  );
+  return withFallback('image', (model) => {
+    const providerOptions = imageProviderOptionsFor(model);
+    return aiClient('image').images.generate({
+      ...params,
+      ...(providerOptions ? { providerOptions } : {}),
+      model,
+    } as any);
+  });
 };
