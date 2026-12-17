@@ -15,7 +15,7 @@ const useFaqList = () => {
       title: t('faq_how_does_billing_work', 'How does billing work?'),
       description: t(
         'faq_prepaid_billing_description',
-        'Pay upfront in South African rand (ZAR) for a month or a year. There are no free trials, card verification holds, or automatic renewals. Renew manually to keep your paid plan active.'
+        'Every new account starts with a free 14-day Starter trial: 1 channel and 50 credits, no card required. Paid plans are prepaid in South African rand (ZAR) for a month or a year, with no automatic renewals. Renew manually to keep your paid plan active.'
       ),
     },
     {

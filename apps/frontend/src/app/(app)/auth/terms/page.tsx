@@ -20,7 +20,7 @@ export default function TermsPage() {
         className="mb-[8px]"
       />
       <h1>Terms of Service</h1>
-      <p className="text-sm opacity-70">Last updated: 15 December 2026</p>
+      <p className="text-sm opacity-70">Last updated: 17 December 2026</p>
 
       <p>
         These Terms govern your use of Postit, a social-media scheduling
@@ -52,27 +52,56 @@ export default function TermsPage() {
         charged only once we are registered for it.
       </p>
 
-      <h2>4. Availability and changes</h2>
+      <h2>4. Cancellations and refunds</h2>
+      <p>
+        Every new account starts with a free 14-day Starter trial (one channel
+        and 50 credits). No payment details are required for the trial and it
+        does not auto-renew.
+      </p>
+      <p>
+        Paid plans are prepaid for the period shown at checkout and do not
+        renew automatically, so there is no subscription to cancel: simply do
+        not pay again and access ends when the paid period ends. You may also
+        delete your account at any time.
+      </p>
+      <p>
+        If you bought a paid plan online, you may cancel the purchase within
+        7 days of paying and receive a full refund. Email
+        support@getpostit.co.za from the address on your account with your
+        order reference. After that 7-day period, payments are non-refundable
+        for a change of mind, and unused time is not refunded on a pro-rata
+        basis; your plan stays active until the end of the period you paid
+        for.
+      </p>
+      <p>
+        If a paid plan is materially unavailable or fails to work as described,
+        contact us at support@getpostit.co.za within 30 days of payment and we
+        will repair the problem or refund the affected payment. Nothing here
+        limits your rights under the Consumer Protection Act 68 of 2008 or the
+        Electronic Communications and Transactions Act 25 of 2002.
+      </p>
+
+      <h2>5. Availability and changes</h2>
       <p>
         We aim to keep the service available but do not guarantee uninterrupted
         operation. We may change or discontinue features with reasonable
         notice.
       </p>
 
-      <h2>5. Liability</h2>
+      <h2>6. Liability</h2>
       <p>
         To the extent permitted by South African law, we are not liable for
         indirect or consequential loss, including lost followers or revenue,
         arising from use of the service.
       </p>
 
-      <h2>6. Termination</h2>
+      <h2>7. Termination</h2>
       <p>
         You may delete your account at any time. We may suspend or terminate
         accounts that breach these Terms or abuse the service.
       </p>
 
-      <h2>7. Governing law</h2>
+      <h2>8. Governing law</h2>
       <p>
         These Terms are governed by the laws of the Republic of South Africa.
       </p>

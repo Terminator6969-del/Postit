@@ -3,7 +3,10 @@ import { Command } from 'nestjs-command';
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '@postitza/nestjs-libraries/database/prisma/prisma.service';
 import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
-import { YOCO_PROVIDER } from '@postitza/nestjs-libraries/services/payment/payment.providers';
+import {
+  STARTER_TRIAL_PROVIDER,
+  YOCO_PROVIDER,
+} from '@postitza/nestjs-libraries/services/payment/payment.providers';
 
 /**
  * Yoco bills one period at a time and cannot charge a stored card, so nothing
@@ -28,7 +31,7 @@ export class ExpireSubscriptions {
 
   @Command({
     command: 'expire-subscriptions',
-    describe: 'Drop Yoco plans whose paid period has ended',
+    describe: 'Drop Yoco plans and starter trials whose period has ended',
   })
   async expire() {
     const now = new Date();
@@ -36,7 +39,7 @@ export class ExpireSubscriptions {
     // `lt` alone excludes NULL rows, so only dated subscriptions are swept.
     const expired = await this._prisma.subscription.findMany({
       where: {
-        provider: YOCO_PROVIDER,
+        provider: { in: [YOCO_PROVIDER, STARTER_TRIAL_PROVIDER] },
         deletedAt: null,
         cancelAt: { lt: now },
       },
@@ -44,6 +47,7 @@ export class ExpireSubscriptions {
         organizationId: true,
         subscriptionTier: true,
         cancelAt: true,
+        provider: true,
       },
     });
 
@@ -52,7 +56,7 @@ export class ExpireSubscriptions {
       try {
         const expired = await this._subscriptionService.expireSubscriptionByOrgId(
           subscription.organizationId,
-          YOCO_PROVIDER,
+          subscription.provider,
           now
         );
         if (!expired) continue;

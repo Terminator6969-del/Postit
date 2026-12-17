@@ -241,7 +241,7 @@ export class SubscriptionRepository {
     identifier: string,
     customerId: string,
     totalChannels: number,
-    billing: 'STANDARD' | 'PRO' | 'ULTIMATE',
+    billing: 'STANDARD' | 'PRO' | 'ULTIMATE' | 'STARTER',
     period: 'MONTHLY' | 'YEARLY',
     cancelAt: number | null,
     code?: string,

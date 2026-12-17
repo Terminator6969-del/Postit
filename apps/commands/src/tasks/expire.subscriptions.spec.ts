@@ -35,13 +35,22 @@ describe(ExpireSubscriptions.name, () => {
     jest.restoreAllMocks();
   });
 
-  it('queries active Yoco subscriptions with cancelAt strictly before the current time', async () => {
+  it('queries active Yoco and starter-trial subscriptions with cancelAt strictly before the current time', async () => {
     await command.expire();
 
     expect(findMany).toHaveBeenCalledTimes(1);
     expect(findMany).toHaveBeenCalledWith({
-      where: { provider: 'yoco', deletedAt: null, cancelAt: { lt: now } },
-      select: { organizationId: true, subscriptionTier: true, cancelAt: true },
+      where: {
+        provider: { in: ['yoco', 'starter-trial'] },
+        deletedAt: null,
+        cancelAt: { lt: now },
+      },
+      select: {
+        organizationId: true,
+        subscriptionTier: true,
+        cancelAt: true,
+        provider: true,
+      },
     });
     expect(expireSubscriptionByOrgId).not.toHaveBeenCalled();
   });
@@ -49,8 +58,18 @@ describe(ExpireSubscriptions.name, () => {
   it('logs a rejected deletion and still expires the next organization', async () => {
     const cancelAt = new Date(now.getTime() - 1);
     findMany.mockResolvedValue([
-      { organizationId: 'org-fails', subscriptionTier: 'STANDARD', cancelAt },
-      { organizationId: 'org-next', subscriptionTier: 'PRO', cancelAt },
+      {
+        organizationId: 'org-fails',
+        subscriptionTier: 'STANDARD',
+        cancelAt,
+        provider: 'yoco',
+      },
+      {
+        organizationId: 'org-next',
+        subscriptionTier: 'PRO',
+        cancelAt,
+        provider: 'yoco',
+      },
     ]);
     const error = new Error('could not expire subscription');
     expireSubscriptionByOrgId.mockRejectedValueOnce(error);

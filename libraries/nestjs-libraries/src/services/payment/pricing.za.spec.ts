@@ -34,6 +34,7 @@ describe('ZA billing catalogue', () => {
     expect(zaTiers).toEqual(['STANDARD', 'PRO', 'ULTIMATE']);
     expect(Object.keys(pricing)).toEqual([
       'FREE',
+      'STARTER',
       'STANDARD',
       'PRO',
       'ULTIMATE',
@@ -48,6 +49,14 @@ describe('ZA billing catalogue', () => {
       posts_per_month: 0,
       team_members: false,
       credits: 0,
+    });
+    expect(pricing.STARTER).toMatchObject({
+      month_price: 0,
+      year_price: 0,
+      channel: 1,
+      credits: 50,
+      team_members: false,
+      ai: true,
     });
   });
 

@@ -123,6 +123,7 @@ export class AuthService {
           ip,
           userAgent
         );
+        await this._subscriptionService.startStarterTrial(create.id);
 
         this._attributionService
           .lead(create.users[0].user, body.attribution)
@@ -259,6 +260,7 @@ export class AuthService {
       ip,
       userAgent
     );
+    await this._subscriptionService.startStarterTrial(create.id);
 
     this._track('register', providerUser.email, body.datafast_visitor_id).catch(
       (err) => {}

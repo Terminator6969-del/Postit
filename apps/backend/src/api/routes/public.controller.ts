@@ -121,7 +121,7 @@ export class PublicController {
     try {
       const load = AuthService.verifyJWT(params) as {
         orgId: string;
-        billing: 'FREE' | 'STANDARD' | 'PRO' | 'ULTIMATE';
+        billing: 'FREE' | 'STARTER' | 'STANDARD' | 'PRO' | 'ULTIMATE';
       };
 
       if (

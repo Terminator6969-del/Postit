@@ -1818,6 +1818,7 @@ enum State {
 }
 
 enum SubscriptionTier {
+  STARTER
   STANDARD
   PRO
   TEAM

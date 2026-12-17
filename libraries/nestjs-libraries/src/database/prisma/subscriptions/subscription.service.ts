@@ -1,6 +1,7 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Injectable } from '@nestjs/common';
 import { pricing } from '@postitza/nestjs-libraries/database/prisma/subscriptions/pricing';
+import { STARTER_TRIAL_PROVIDER } from '@postitza/nestjs-libraries/services/payment/payment.providers';
 import { SubscriptionRepository } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.repository';
 import { IntegrationService } from '@postitza/nestjs-libraries/database/prisma/integrations/integration.service';
 import { OrganizationService } from '@postitza/nestjs-libraries/database/prisma/organizations/organization.service';
@@ -167,7 +168,7 @@ export class SubscriptionService {
   async modifySubscriptionByOrg(
     organizationId: string,
     totalChannels: number,
-    billing: 'FREE' | 'STANDARD' | 'PRO' | 'ULTIMATE',
+    billing: 'FREE' | 'STANDARD' | 'PRO' | 'ULTIMATE' | 'STARTER',
     tx?: Prisma.TransactionClient
   ) {
     if (!organizationId) {
@@ -244,7 +245,7 @@ export class SubscriptionService {
   async modifySubscription(
     customerId: string,
     totalChannels: number,
-    billing: 'FREE' | 'STANDARD' | 'PRO' | 'ULTIMATE'
+    billing: 'FREE' | 'STANDARD' | 'PRO' | 'ULTIMATE' | 'STARTER'
   ) {
     if (!customerId) {
       return false;
@@ -331,7 +332,7 @@ export class SubscriptionService {
     identifier: string,
     customerId: string,
     totalChannels: number,
-    billing: 'STANDARD' | 'PRO' | 'ULTIMATE',
+    billing: 'STANDARD' | 'PRO' | 'ULTIMATE' | 'STARTER',
     period: 'MONTHLY' | 'YEARLY',
     cancelAt: number | null,
     code?: string,
@@ -387,7 +388,7 @@ export class SubscriptionService {
     identifier: string;
     allowNewPeriod: boolean;
     totalChannels: number;
-    tier: 'STANDARD' | 'PRO' | 'ULTIMATE';
+    tier: 'STANDARD' | 'PRO' | 'ULTIMATE' | 'STARTER';
     period: 'MONTHLY' | 'YEARLY';
   }) {
     return this._subscriptionRepository.applySubscriptionPayment(
@@ -450,14 +451,19 @@ export class SubscriptionService {
     provider: string,
     identifier: string,
     totalChannels: number,
-    billing: 'STANDARD' | 'PRO' | 'ULTIMATE',
+    billing: 'STANDARD' | 'PRO' | 'ULTIMATE' | 'STARTER',
     period: 'MONTHLY' | 'YEARLY',
     cancelAt: number | null
   ) {
     const current = await this._subscriptionRepository.getSubscriptionByOrgId(
       organizationId
     );
-    if (current && (current.isLifetime || current.provider !== provider)) {
+    if (
+      current &&
+      (current.isLifetime ||
+        (current.provider !== provider &&
+          current.provider !== STARTER_TRIAL_PROVIDER))
+    ) {
       return {};
     }
 
@@ -487,6 +493,33 @@ export class SubscriptionService {
       undefined,
       { id: organizationId }
     );
+  }
+
+  /**
+   * 14-day starter trial for a brand-new organization: 1 channel and 50
+   * credits. The hourly expire-subscriptions sweep drops it back to FREE.
+   * A paid checkout may replace it.
+   */
+  async startStarterTrial(organizationId: string) {
+    const current = await this._subscriptionRepository.getSubscriptionByOrgId(
+      organizationId
+    );
+    if (current) {
+      return false;
+    }
+    await this._subscriptionRepository.createOrUpdateSubscription(
+      STARTER_TRIAL_PROVIDER,
+      true,
+      `starter-trial:${organizationId}`,
+      '',
+      pricing.STARTER.channel || 1,
+      'STARTER',
+      'MONTHLY',
+      dayjs().add(14, 'day').unix(),
+      undefined,
+      { id: organizationId }
+    );
+    return true;
   }
 
   getSubscriptionByIdentifier(identifier: string) {
