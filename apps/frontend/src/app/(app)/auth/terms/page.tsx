@@ -12,6 +12,13 @@ export const metadata = {
 export default function TermsPage() {
   return (
     <main className="max-w-[720px] mx-auto py-[40px] px-[20px] text-white [&_h1]:text-[32px] [&_h1]:font-bold [&_h1]:mb-[10px] [&_h2]:text-[20px] [&_h2]:font-semibold [&_h2]:mt-[28px] [&_h2]:mb-[8px] [&_p]:text-[15px] [&_p]:leading-[26px] [&_p]:text-white/80 [&_p]:mb-[12px] [&_ul]:list-disc [&_ul]:pl-[22px] [&_ul]:mb-[14px] [&_li]:text-[15px] [&_li]:leading-[26px] [&_li]:text-white/80 [&_li]:mb-[6px] [&_strong]:text-white [&_a]:underline">
+      <img
+        src="/postit-icon.png"
+        alt="Postit app icon"
+        width={64}
+        height={64}
+        className="mb-[8px]"
+      />
       <h1>Terms of Service</h1>
       <p className="text-sm opacity-70">Last updated: 15 December 2026</p>
 

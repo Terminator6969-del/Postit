@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: 'Postit — Social media scheduling, built in South Africa',
   description:
     'Postit is a social media scheduler built in South Africa. Plan, schedule and publish to Instagram, TikTok, Facebook, YouTube, Threads and Pinterest from one calendar.',
-  icons: { icon: '/postit-icon.png?v=3', shortcut: '/postit-icon.png?v=3' },
+  icons: { icon: '/postit-icon.png?v=4', shortcut: '/postit-icon.png?v=4' },
 };
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
