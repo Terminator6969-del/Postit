@@ -1,6 +1,10 @@
 import { aiImage } from './ai.config';
 import { OpenaiService } from './openai.service';
 
+const { MAX_IMAGE_PIXELS, assertImagePixelBudget } = jest.requireActual(
+  './ai.config'
+);
+
 jest.mock('./ai.config', () => ({
   aiChat: jest.fn(),
   aiParse: jest.fn(),
@@ -59,5 +63,22 @@ describe('image generation through a gateway', () => {
     await expect(service.generateImage('a coffee shop')).rejects.toThrow(
       'no image data'
     );
+  });
+
+  it('allows FHD in either orientation within the 2.1 MP pixel budget', () => {
+    expect(MAX_IMAGE_PIXELS).toBe(2_100_000);
+    expect(() => assertImagePixelBudget('1920x1080')).not.toThrow();
+    expect(() => assertImagePixelBudget('1080x1920')).not.toThrow();
+    expect(() => assertImagePixelBudget('1024x1024')).not.toThrow();
+  });
+
+  it('rejects images above the pixel budget by total pixels, not by one dimension', () => {
+    expect(() => assertImagePixelBudget('2560x1440')).toThrow(
+      '3686400 pixels'
+    );
+    expect(() => assertImagePixelBudget('2048x2048')).toThrow(
+      '4194304 pixels'
+    );
+    expect(() => assertImagePixelBudget('4096x512')).not.toThrow();
   });
 });

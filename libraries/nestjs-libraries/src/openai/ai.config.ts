@@ -179,7 +179,31 @@ export const aiParse = (
     } as any)
   );
 
-export const aiImage = (params: Record<string, any>): Promise<any> =>
-  withFallback('image', (model) =>
+// Image price tiers are driven by total pixels, not by one side: 1920x1080
+// (~2.07 MP) is the FHD ceiling, and the same budget allows 1080x1920.
+// Charging a flat 3 credits only works while every image stays at or below
+// this; an unchecked 2560x1440 or 2048x2048 is a different price bracket.
+export const MAX_IMAGE_PIXELS = 2_100_000;
+
+export const assertImagePixelBudget = (size: string | undefined): void => {
+  if (!size) {
+    return;
+  }
+  const match = /^(\d+)x(\d+)$/i.exec(size.trim());
+  if (!match) {
+    throw new Error(`Unsupported image size: ${size}`);
+  }
+  const pixels = Number(match[1]) * Number(match[2]);
+  if (pixels > MAX_IMAGE_PIXELS) {
+    throw new Error(
+      `Image size ${size} is ${pixels} pixels, above the ${MAX_IMAGE_PIXELS}-pixel limit (up to 1920x1080)`
+    );
+  }
+};
+
+export const aiImage = (params: Record<string, any>): Promise<any> => {
+  assertImagePixelBudget(params.size);
+  return withFallback('image', (model) =>
     aiClient('image').images.generate({ ...params, model } as any)
   );
+};
