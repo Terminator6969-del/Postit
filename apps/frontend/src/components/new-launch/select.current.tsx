@@ -13,7 +13,6 @@ import {
   PlatformIcon,
 } from '@postitza/frontend/components/ui/platform.icon.component';
 import { useShallow } from 'zustand/react/shallow';
-import { GlobalIcon } from '@postitza/frontend/components/ui/icons';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
 import { Integrations } from '@postitza/frontend/components/launches/calendar.context';
 import { useExistingData } from '@postitza/frontend/components/launches/helpers/use.existing.data';
@@ -109,26 +108,6 @@ export const SelectCurrent: FC = () => {
             locked && 'pointer-events-none'
           )}
         >
-          {/* an existing post opens on its channels, without the global mode */}
-          {!existingData.integration && (
-            <div
-              onClick={() => {
-                setHide(true);
-                setCurrent('global');
-              }}
-              className={clsx(
-                'cursor-pointer flex gap-[8px] rounded-[8px] w-[40px] h-[40px] mobile:w-[44px] mobile:h-[44px] mobile:shrink-0 justify-center items-center bg-newBgLineColor mobile:bg-newSettings',
-                current !== 'global'
-                  ? 'text-[#A3A3A3]'
-                  : 'border mobile:border-[1.5px] border-[#FC69FF] text-[#FC69FF]',
-                locked && 'opacity-50'
-              )}
-            >
-              <div>
-                <GlobalIcon className="mobile:w-[24px] mobile:h-[24px]" />
-              </div>
-            </div>
-          )}
           {/* a locked tab is dimmed, a brand mark can't be: only its avatar is
               (see isBrandMark). It is also bigger than the avatar of a tab, so
               it sits next to it, in a wider tab */}

@@ -1095,38 +1095,48 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                   id="social-content"
                   className="gap-[32px] mobile:gap-[16px] flex flex-col pe-[8px] pt-[20px] ps-[20px] mobile:px-[16px] mobile:pt-[12px] mobile:static mobile:flex-1 absolute top-0 left-0 w-full h-full mobile:h-auto overflow-x-hidden overflow-y-scroll mobile:overflow-y-visible scrollbar scrollbar-thumb-newColColor scrollbar-track-newBgColorInner"
                 >
-                  <div
-                    className={clsx(
-                      'flex w-full',
-                      !existingData.integration && 'mobile:hidden'
+                  <div className="flex w-full flex-col gap-[10px]">
+                    {!existingData.integration && (
+                      <div className="text-[13px] font-[600] text-textItemBlur mobile:hidden">
+                        {t(
+                          'select_accounts_to_post_to',
+                          'Select accounts to post to'
+                        )}
+                      </div>
                     )}
-                  >
-                    <div className="flex flex-1">
-                      <PicksSocialsComponent toolTip={true} />
-                    </div>
-                    <div className="mobile:hidden">
-                      {/* an existing post keeps its channels */}
-                      {!dummy && !existingData.integration && (
-                        <SelectCustomer
-                          onChange={changeCustomer}
-                          integrations={integrations}
-                        />
+                    <div
+                      className={clsx(
+                        'flex w-full',
+                        !existingData.integration && 'mobile:hidden'
+                      )}
+                    >
+                      <div className="flex flex-1">
+                        <PicksSocialsComponent toolTip={true} />
+                      </div>
+                      <div className="mobile:hidden">
+                        {/* an existing post keeps its channels */}
+                        {!dummy && !existingData.integration && (
+                          <SelectCustomer
+                            onChange={changeCustomer}
+                            integrations={integrations}
+                          />
+                        )}
+                      </div>
+                      {!!existingData.integration && (
+                        <>
+                          <div className="hidden mobile:flex items-center">
+                            <CreationMethodBadge
+                              creationMethod={
+                                existingData?.posts?.[0]?.creationMethod
+                              }
+                              size="sm"
+                            />
+                          </div>
+                          {previewButton}
+                          {settingsButton}
+                        </>
                       )}
                     </div>
-                    {!!existingData.integration && (
-                      <>
-                        <div className="hidden mobile:flex items-center">
-                          <CreationMethodBadge
-                            creationMethod={
-                              existingData?.posts?.[0]?.creationMethod
-                            }
-                            size="sm"
-                          />
-                        </div>
-                        {previewButton}
-                        {settingsButton}
-                      </>
-                    )}
                   </div>
                   <div className="flex flex-1 gap-[6px] mobile:gap-[16px] flex-col">
                     <div className="flex mobile:items-center mobile:gap-[4px]">
