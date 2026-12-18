@@ -359,7 +359,8 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
         )}` +
         `&state=${state}` +
         `&response_type=code` +
-        `&scope=${encodeURIComponent(this.scopes.join(','))}`,
+        `&scope=${encodeURIComponent(this.scopes.join(','))}` +
+        `&disable_auto_auth=1`,
       codeVerifier: state,
       state,
     };
