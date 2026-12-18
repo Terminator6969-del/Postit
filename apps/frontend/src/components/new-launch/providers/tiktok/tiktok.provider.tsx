@@ -3,7 +3,9 @@
 
 import {
   FC,
+  useEffect,
   useMemo,
+  useState,
 } from 'react';
 import {
   PostComment,
@@ -20,13 +22,17 @@ import { Input } from '@postitza/react/form/input';
 import { TiktokPreview } from '@postitza/frontend/components/new-launch/providers/tiktok/tiktok.preview';
 import { TikTokMusicSelector } from '@postitza/frontend/components/new-launch/providers/tiktok/tiktok.music';
 import { TikTokLocationSelector } from '@postitza/frontend/components/new-launch/providers/tiktok/tiktok.location';
+import { useTikTokCreatorInfo } from '@postitza/frontend/components/new-launch/providers/tiktok/use.tiktok.creator.info';
 
 const TikTokSettings: FC<{
   values?: any;
 }> = (props) => {
-  const { watch, register } = useSettings();
+  const { watch, register, setError, clearErrors } = useSettings();
   const { value, integration } = useIntegration();
   const t = useT();
+  const { data: creatorInfoData, isLoading: creatorInfoLoading } =
+    useTikTokCreatorInfo(integration?.id);
+  const creatorInfo = creatorInfoData ? creatorInfoData : null;
 
   // Music and location come from the Business API (v1.3) - the legacy Content
   // Posting API used by the "tiktok" identifier has no such fields.
@@ -38,6 +44,39 @@ const TikTokSettings: FC<{
 
   const hasMedia = (value?.[0]?.image?.length ?? 0) > 0;
   const isVideo = hasMedia && !isTitle;
+  const videoPath = value?.[0]?.image?.[0]?.path;
+  const [videoDuration, setVideoDuration] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!isVideo || !videoPath) {
+      setVideoDuration(null);
+      return;
+    }
+
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.src = videoPath;
+    let active = true;
+    const onLoaded = () => {
+      if (active) {
+        setVideoDuration(
+          Number.isFinite(video.duration) ? video.duration : null
+        );
+      }
+    };
+    const onError = () => {
+      if (active) setVideoDuration(null);
+    };
+    video.addEventListener('loadedmetadata', onLoaded);
+    video.addEventListener('error', onError);
+    return () => {
+      active = false;
+      video.removeEventListener('loadedmetadata', onLoaded);
+      video.removeEventListener('error', onError);
+      video.removeAttribute('src');
+      video.load();
+    };
+  }, [isVideo, videoPath]);
 
   const disclose = watch('disclose');
   const autoAddMusic = watch('autoAddMusic');
@@ -45,6 +84,24 @@ const TikTokSettings: FC<{
   const brand_content_toggle = watch('brand_content_toggle');
   const content_posting_method = watch('content_posting_method');
   const isUploadMode = content_posting_method === 'UPLOAD';
+  const maxDurationSeconds = creatorInfo?.maxDurationSeconds || 0;
+  const videoTooLong =
+    !isUploadMode &&
+    isVideo &&
+    !!maxDurationSeconds &&
+    videoDuration !== null &&
+    videoDuration > maxDurationSeconds;
+
+  useEffect(() => {
+    if (videoTooLong) {
+      setError('root', {
+        type: 'tiktok_max_duration',
+        message: `TikTok allows up to ${maxDurationSeconds}s for this account. Choose a shorter video.`,
+      });
+    } else {
+      clearErrors('root');
+    }
+  }, [videoTooLong, maxDurationSeconds, setError, clearErrors]);
 
   // TikTok ignores every setting except the title / content when the posting
   // method is UPLOAD, so we hide them rather than pretend they apply. The fields
@@ -134,21 +191,61 @@ const TikTokSettings: FC<{
         </div>
       )}
       {isTitle && <Input label="Title" {...register('title')} maxLength={89} />}
+      <div className="mb-[16px] text-[13px] leading-[18px] text-balance">
+        By posting, you agree to TikTok's{' '}
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[#B69DEC] hover:underline"
+          href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
+        >
+          Music Usage Confirmation
+        </a>
+        . After publishing, your video may take a few minutes to process and
+        appear on TikTok.
+      </div>
+      {!creatorInfo && (
+        <div className="mb-[14px] text-[13px] leading-[18px] text-balance">
+          {creatorInfoLoading
+            ? 'Loading your TikTok posting options...'
+            : 'We could not load your TikTok posting permissions. Please try again later or reconnect your TikTok account.'}
+        </div>
+      )}
+      {creatorInfo && (
+        <div className="mb-[14px] text-[13px] leading-[18px] text-balance">
+          Posting to{' '}
+          <strong>
+            {creatorInfo.creatorNickname || creatorInfo.creatorUsername}
+          </strong>
+          {creatorInfo.creatorUsername
+            ? ` (@${creatorInfo.creatorUsername})`
+            : ''}
+        </div>
+      )}
       <div className={directPostOnly}>
         <Select
           label={t('label_who_can_see_this_video', 'Who can see this video?')}
-          disabled={isUploadMode}
-          {...register('privacy_level', {
-            value: 'PUBLIC_TO_EVERYONE',
-          })}
+          disabled={isUploadMode || !creatorInfo}
+          {...register('privacy_level')}
         >
           <option value="">{t('select', 'Select')}</option>
-          {privacyLevel.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
+          {creatorInfo &&
+            privacyLevel
+              .filter((item) =>
+                creatorInfo.privacyLevelOptions.includes(item.value)
+              )
+              .map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
         </Select>
+        {videoTooLong && (
+          <div className="mt-[8px] mb-[14px] text-[13px] leading-[18px] text-red-500">
+            This video is {Math.ceil(videoDuration || 0)}s long. TikTok allows up
+            to {maxDurationSeconds}s for this account — choose a shorter video.
+          </div>
+        )}
       </div>
       <div className="text-[14px] mt-[10px] mb-[18px] text-balance">
         {t(
@@ -232,7 +329,12 @@ const TikTokSettings: FC<{
           <Checkbox
             variant="hollow"
             label={t('label_duet', 'Allow Duet')}
-            disabled={isUploadMode}
+            disabled={
+              isUploadMode ||
+              !isVideo ||
+              !creatorInfo ||
+              creatorInfo.duetDisabled
+            }
             {...register('duet', {
               value: false,
             })}
@@ -240,7 +342,12 @@ const TikTokSettings: FC<{
           <Checkbox
             label={t('label_stitch', 'Allow Stitch')}
             variant="hollow"
-            disabled={isUploadMode}
+            disabled={
+              isUploadMode ||
+              !isVideo ||
+              !creatorInfo ||
+              creatorInfo.stitchDisabled
+            }
             {...register('stitch', {
               value: false,
             })}
@@ -259,9 +366,11 @@ const TikTokSettings: FC<{
           <Checkbox
             label={t('label_comments', 'Allow Comments')}
             variant="hollow"
-            disabled={isUploadMode}
+            disabled={
+              isUploadMode || !creatorInfo || creatorInfo.commentDisabled
+            }
             {...register('comment', {
-              value: true,
+              value: false,
             })}
           />
           <Checkbox
