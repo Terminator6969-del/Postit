@@ -2,17 +2,27 @@
 import React, { useCallback } from 'react';
 import { useModals } from '@postitza/frontend/components/layout/new-modal';
 import { fromUtc } from '@postitza/frontend/components/layout/set.timezone';
-import { useCalendar } from '@postitza/frontend/components/launches/calendar.context';
+import {
+  Integrations,
+  useCalendar,
+} from '@postitza/frontend/components/launches/calendar.context';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
 import { SetSelectionModal } from '@postitza/frontend/components/launches/calendar';
 import { AddEditModal } from '@postitza/frontend/components/new-launch/add.edit.modal';
 import { ModalWrapperComponent } from '@postitza/frontend/components/new-launch/modal.wrapper.component';
 
-export const NewPost = () => {
+export const useCreateNewPost = ({
+  integrations,
+  sets,
+  reloadCalendarView,
+}: {
+  integrations: Integrations[];
+  sets: { name: string; id: string; content: string[] }[];
+  reloadCalendarView: () => void;
+}) => {
   const fetch = useFetch();
   const modal = useModals();
-  const { integrations, reloadCalendarView, sets } = useCalendar();
   const t = useT();
 
   const createAPost = useCallback(async () => {
@@ -74,7 +84,20 @@ export const NewPost = () => {
       size: '80%',
       title: ``,
     });
-  }, [integrations, sets]);
+  }, [integrations, reloadCalendarView, sets, fetch, modal, t]);
+
+  return createAPost;
+};
+
+export const NewPost = () => {
+  const { integrations, reloadCalendarView, sets } = useCalendar();
+  const t = useT();
+  const createAPost = useCreateNewPost({
+    integrations,
+    sets,
+    reloadCalendarView,
+  });
+
   return (
     <button
       onClick={createAPost}
