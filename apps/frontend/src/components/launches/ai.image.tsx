@@ -168,7 +168,15 @@ ${style}
   return (
     <div className="flex flex-col gap-[16px]">
       <div className="flex flex-col gap-[6px]">
-        <div className="text-[14px]">{t('prompt', 'Prompt')}</div>
+        <div className="text-[14px]">
+          {t('prompt', 'Prompt')}{' '}
+          <span className="text-[12px] text-textItemBlur">
+            {t(
+              'prompt_be_specific',
+              '(be as specific as possible eg. place, time etc)'
+            )}
+          </span>
+        </div>
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
