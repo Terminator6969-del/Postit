@@ -43,7 +43,6 @@ import { SetsService } from '@postitza/nestjs-libraries/database/prisma/sets/set
 import { SetsRepository } from '@postitza/nestjs-libraries/database/prisma/sets/sets.repository';
 import { ThirdPartyRepository } from '@postitza/nestjs-libraries/database/prisma/third-party/third-party.repository';
 import { ThirdPartyService } from '@postitza/nestjs-libraries/database/prisma/third-party/third-party.service';
-import { VideoManager } from '@postitza/nestjs-libraries/videos/video.manager';
 import { FalService } from '@postitza/nestjs-libraries/openai/fal.service';
 import { RefreshIntegrationService } from '@postitza/nestjs-libraries/integrations/refresh.integration.service';
 import { OAuthRepository } from '@postitza/nestjs-libraries/database/prisma/oauth/oauth.repository';
@@ -111,7 +110,6 @@ import { AdminStatsService } from '@postitza/nestjs-libraries/database/prisma/ad
     ThirdPartyService,
     OAuthRepository,
     OAuthService,
-    VideoManager,
     AnnouncementsRepository,
     AnnouncementsService,
     ErrorsRepository,

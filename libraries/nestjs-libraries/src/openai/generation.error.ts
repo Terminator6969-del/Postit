@@ -10,9 +10,8 @@ const SAFETY_MESSAGE_REGEX =
   /safety system|safety_violations|content[ _]policy|rejected as a result of our safety|moderation/i;
 
 /**
- * Normalizes errors thrown by AI generation providers (OpenAI image/chat,
- * LangChain DALL-E, Fal, Seedance, HeyGen, ElevenLabs, ...) into a clean
- * HttpException so a provider rejection (most notably an OpenAI safety
+ * Normalizes errors thrown by AI generation providers into a clean
+ * HttpException so a provider rejection (most notably a content-safety
  * violation) returns a proper response instead of crashing the backend.
  *
  * When the provider reports a content-safety rejection, the flagged

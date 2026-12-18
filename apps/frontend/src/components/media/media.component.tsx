@@ -33,7 +33,6 @@ import { useT } from '@postitza/react/translation/get.transation.service.client'
 import { ThirdPartyMedia } from '@postitza/frontend/components/third-parties/third-party.media';
 import { ReactSortable } from 'react-sortablejs';
 import { MediaComponentInner } from '@postitza/frontend/components/launches/helpers/media.settings.component';
-import { AiVideo } from '@postitza/frontend/components/launches/ai.video';
 import { useModals } from '@postitza/frontend/components/layout/new-modal';
 import { ThirdPartyMediaLibrary } from '@postitza/frontend/components/third-parties/third-party.media-library';
 import { Dashboard } from '@uppy/react';
@@ -968,12 +967,7 @@ export const MultiMediaComponent: FC<{
                 )}
 
                 {!!user?.tier?.ai && (
-                  <>
-                    <AiImage value={text} onChange={changeMedia} />
-                    {!insertInContent && (
-                      <AiVideo value={text} onChange={changeMedia} />
-                    )}
-                  </>
+                  <AiImage value={text} onChange={changeMedia} />
                 )}
               </div>
             )}

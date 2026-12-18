@@ -31,9 +31,6 @@ export const CREDIT_PRICES = {
   clipping_minute: 1,
   agent_message: 2,
   agent_tool_step: 1,
-  // Not sold in any plan: a render costs R5-15 upstream, so it is metered at
-  // cost whenever the video endpoint is reachable.
-  ai_video: 60,
 } as const;
 
 export type CreditAction = keyof typeof CREDIT_PRICES;
@@ -47,8 +44,6 @@ export const creditTypeFor = (action: CreditAction) =>
     ? 'ai_images'
     : action === 'clipping_minute'
     ? 'clipping_minutes'
-    : action === 'ai_video'
-    ? 'ai_videos'
     : 'ai_text';
 
 interface ZaPlan {

@@ -137,7 +137,6 @@ export class LoadToolsService {
         - Replace the attachments of a scheduled post or draft that was not published yet (postAttachmentsTool)
         - Delete a post (deletePostTool)
         - Generate pictures for posts
-        - Generate videos for posts
         - Generate text for posts
         - Show the analytics of a channel (integrationAnalyticsTool) or of a published post (postAnalyticsTool)
         - List integrations (channels)

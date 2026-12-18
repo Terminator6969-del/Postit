@@ -2,10 +2,6 @@
 import { IntegrationValidationTool } from '@postitza/nestjs-libraries/chat/tools/integration.validation.tool';
 import { IntegrationTriggerTool } from '@postitza/nestjs-libraries/chat/tools/integration.trigger.tool';
 import { IntegrationSchedulePostTool } from './integration.schedule.post';
-import { GenerateVideoOptionsTool } from '@postitza/nestjs-libraries/chat/tools/generate.video.options.tool';
-import { VideoFunctionTool } from '@postitza/nestjs-libraries/chat/tools/video.function.tool';
-import { GenerateVideoTool } from '@postitza/nestjs-libraries/chat/tools/generate.video.tool';
-import { VideoStatusTool } from '@postitza/nestjs-libraries/chat/tools/video.status.tool';
 import { ClippingTool } from '@postitza/nestjs-libraries/chat/tools/clipping.tool';
 import { ClippingStatusTool } from '@postitza/nestjs-libraries/chat/tools/clipping.status.tool';
 import { ClippingWidgetTicketTool } from '@postitza/nestjs-libraries/chat/tools/clipping.widget.ticket.tool';
@@ -39,10 +35,6 @@ export const toolList = [
   DeletePostTool,
   IntegrationAnalyticsTool,
   PostAnalyticsTool,
-  GenerateVideoOptionsTool,
-  VideoFunctionTool,
-  GenerateVideoTool,
-  VideoStatusTool,
   ClippingTool,
   ClippingStatusTool,
   ClippingWidgetTicketTool,

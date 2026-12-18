@@ -84,7 +84,7 @@ export const AgentChat: FC = () => {
                 'agent_welcome_message',
                 `Hello${name ? ` ${name}` : ''}, I am your Postit agent 🙌🏻.
 
-I can schedule a post or multiple posts to multiple channels and generate pictures and videos.
+I can schedule a post or multiple posts to multiple channels and generate pictures.
 
 You can select the channels you want to use from the left menu.
 

@@ -24,8 +24,6 @@ import { streamUploadOptions } from '@postitza/nestjs-libraries/upload/multer.st
 import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { UploadFactory } from '@postitza/nestjs-libraries/upload/upload.factory';
 import { SaveMediaInformationDto } from '@postitza/nestjs-libraries/dtos/media/save.media.information.dto';
-import { VideoDto } from '@postitza/nestjs-libraries/dtos/videos/video.dto';
-import { VideoFunctionDto } from '@postitza/nestjs-libraries/dtos/videos/video.function.dto';
 
 @ApiTags('Media')
 @Controller('/media')
@@ -39,15 +37,6 @@ export class MediaController {
   @Delete('/:id')
   deleteMedia(@GetOrgFromRequest() org: Organization, @Param('id') id: string) {
     return this._mediaService.deleteMedia(org.id, id);
-  }
-
-  @Post('/generate-video')
-  generateVideo(
-    @GetOrgFromRequest() org: Organization,
-    @Body() body: VideoDto
-  ) {
-    console.log('hello');
-    return this._mediaService.generateVideo(org, body);
   }
 
   @Post('/generate-image')
@@ -237,23 +226,4 @@ export class MediaController {
     return this._mediaService.getMedia(org.id, page, search);
   }
 
-  @Get('/video-options')
-  getVideos() {
-    return this._mediaService.getVideoOptions();
-  }
-
-  @Post('/video/function')
-  videoFunction(
-    @Body() body: VideoFunctionDto
-  ) {
-    return this._mediaService.videoFunction(body.identifier, body.functionName, body.params);
-  }
-
-  @Get('/generate-video/:type/allowed')
-  generateVideoAllowed(
-    @GetOrgFromRequest() org: Organization,
-    @Param('type') type: string
-  ) {
-    return this._mediaService.generateVideoAllowed(org, type);
-  }
 }

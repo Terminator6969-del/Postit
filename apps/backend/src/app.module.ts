@@ -9,7 +9,6 @@ import { ThrottlerBehindProxyGuard } from '@postitza/nestjs-libraries/throttler/
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AgentModule } from '@postitza/nestjs-libraries/agent/agent.module';
 import { ThirdPartyModule } from '@postitza/nestjs-libraries/3rdparties/thirdparty.module';
-import { VideoModule } from '@postitza/nestjs-libraries/videos/video.module';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { FILTER } from '@postitza/nestjs-libraries/sentry/sentry.exception';
 import { ChatModule } from '@postitza/nestjs-libraries/chat/chat.module';
@@ -28,7 +27,6 @@ import { ioRedis } from '@postitza/nestjs-libraries/redis/redis.service';
     PublicApiModule,
     AgentModule,
     ThirdPartyModule,
-    VideoModule,
     ChatModule,
     getTemporalModule(false),
     TemporalRegisterMissingSearchAttributesModule,

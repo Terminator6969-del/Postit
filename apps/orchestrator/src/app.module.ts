@@ -6,10 +6,8 @@ import { DatabaseModule } from '@postitza/nestjs-libraries/database/prisma/datab
 import { AutopostActivity } from '@postitza/orchestrator/activities/autopost.activity';
 import { EmailActivity } from '@postitza/orchestrator/activities/email.activity';
 import { IntegrationsActivity } from '@postitza/orchestrator/activities/integrations.activity';
-import { VideoActivity } from '@postitza/orchestrator/activities/video.activity';
 import { MediaActivity } from '@postitza/orchestrator/activities/media.activity';
 import { ClippingActivity } from '@postitza/orchestrator/activities/clipping.activity';
-import { VideoModule } from '@postitza/nestjs-libraries/videos/video.module';
 import { HealthController } from '@postitza/orchestrator/health.controller';
 
 const activities = [
@@ -17,14 +15,12 @@ const activities = [
   AutopostActivity,
   EmailActivity,
   IntegrationsActivity,
-  VideoActivity,
   MediaActivity,
   ClippingActivity,
 ];
 @Module({
   imports: [
     DatabaseModule,
-    VideoModule,
     getTemporalModule(true, require.resolve('./workflows'), activities),
   ],
   controllers: [HealthController],

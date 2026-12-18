@@ -34,8 +34,6 @@ import {
   AuthorizationActions,
   Sections,
 } from '@postitza/backend/services/auth/permissions/permission.exception.class';
-import { VideoDto } from '@postitza/nestjs-libraries/dtos/videos/video.dto';
-import { VideoFunctionDto } from '@postitza/nestjs-libraries/dtos/videos/video.function.dto';
 import { UploadDto } from '@postitza/nestjs-libraries/dtos/media/upload.dto';
 import { GetMediaDto } from '@postitza/nestjs-libraries/dtos/media/get.media.dto';
 import { ClippingDto } from '@postitza/nestjs-libraries/dtos/clipping/clipping.dto';
@@ -536,25 +534,6 @@ export class PublicIntegrationsController {
     return this._notificationService.getNotificationsPaginated(
       org.id,
       query.page ?? 0
-    );
-  }
-
-  @Post('/generate-video')
-  generateVideo(
-    @GetOrgFromRequest() org: Organization,
-    @Body() body: VideoDto
-  ) {
-    Sentry.metrics.count('public_api-request', 1);
-    return this._mediaService.generateVideo(org, body);
-  }
-
-  @Post('/video/function')
-  videoFunction(@Body() body: VideoFunctionDto) {
-    Sentry.metrics.count('public_api-request', 1);
-    return this._mediaService.videoFunction(
-      body.identifier,
-      body.functionName,
-      body.params
     );
   }
 

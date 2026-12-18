@@ -82,10 +82,6 @@ export const startMcp = async (app: INestApplication) => {
   // (/mcp, /mcp/:id, /sse/:id) and the ChatGPT app keep the full toolset.
   const claudeHiddenTools = [
     'generateImageTool',
-    'generateVideoTool',
-    'videoStatusTool',
-    'generateVideoOptions',
-    'videoFunctionTool',
     // clipping renders new videos (AI picked cuts, burned-in captions)
     'clippingTool',
     'clippingStatusTool',

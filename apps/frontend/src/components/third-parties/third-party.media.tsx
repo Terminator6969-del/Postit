@@ -16,7 +16,6 @@ import React, {
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import useSWR from 'swr';
 import { TopTitle } from '@postitza/frontend/components/launches/helpers/top.title.component';
-import './providers/heygen.provider';
 import { thirdPartyList } from '@postitza/frontend/components/third-parties/third-party.wrapper';
 import { useLaunchStore } from '@postitza/frontend/components/new-launch/store';
 import { useModals } from '@postitza/frontend/components/layout/new-modal';
