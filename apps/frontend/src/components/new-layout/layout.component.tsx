@@ -33,7 +33,6 @@ import { Impersonate } from '@postitza/frontend/components/layout/impersonate';
 import { AnnouncementBanner } from '@postitza/frontend/components/layout/announcement.banner';
 import { Title } from '@postitza/frontend/components/layout/title';
 import { TopMenu } from '@postitza/frontend/components/layout/top.menu';
-import { ChromeExtensionComponent } from '@postitza/frontend/components/layout/chrome.extension.component';
 import NotificationComponent from '@postitza/frontend/components/notifications/notification.component';
 import { OrganizationSelector } from '@postitza/frontend/components/layout/organization.selector';
 import { InvoicesComponent } from '@postitza/frontend/components/layout/invoices.component';
@@ -187,10 +186,6 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           <InvoicesComponent />
                           <div className="hover:text-newTextColor">
                             <ModeComponent />
-                          </div>
-                          <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
-                          <div className="contents mobile:hidden">
-                            <ChromeExtensionComponent />
                           </div>
                           <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
                           <div className="contents mobile:hidden">
