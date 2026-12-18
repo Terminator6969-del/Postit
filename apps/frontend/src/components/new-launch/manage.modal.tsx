@@ -45,6 +45,7 @@ import { useModals } from '@postitza/frontend/components/layout/new-modal';
 import { capitalize, sortBy } from 'lodash';
 import { SelectCustomer } from '@postitza/frontend/components/launches/select.customer';
 import { CopilotPopup } from '@copilotkit/react-ui';
+import { AgentPopupButton } from '@postitza/frontend/components/agents/agent.popup.button';
 import { DummyCodeComponent } from '@postitza/frontend/components/new-launch/dummy.code.component';
 import { CreationMethodBadge } from '@postitza/frontend/components/launches/creation.method.badge';
 import {
@@ -1505,6 +1506,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
         </BottomSheet>
       )}
       <CopilotPopup
+        Button={AgentPopupButton}
         className="mobile:!z-[460] mobile:!bottom-[112px]"
         hitEscapeToClose={false}
         clickOutsideToClose={true}
