@@ -24,7 +24,6 @@ import {
 import { HtmlComponent } from '@postitza/frontend/components/layout/html.component';
 import Script from 'next/script';
 import { ChangeDirClient } from '@postitza/frontend/components/new-layout/change.dir.client';
-import { SupportBot } from '@postitza/frontend/components/layout/support-bot.component';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
@@ -106,7 +105,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
               <LayoutContext>
                 <UtmSaver />
                 {children}
-                <SupportBot />
               </LayoutContext>
             </Plausible>
           </SentryComponent>

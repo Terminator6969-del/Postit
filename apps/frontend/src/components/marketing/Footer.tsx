@@ -24,6 +24,29 @@ const COMPANY = [
   { label: "Source (AGPL-3.0)", href: process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/postitza/postitza" },
 ];
 
+const SUPPORT_WHATSAPP = (
+  process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "27699973243"
+).replace(/\D/g, "");
+const SUPPORT_EMAIL =
+  process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@getpostit.co.za";
+
+const SUPPORT_LINKS = [
+  {
+    label: "WhatsApp",
+    href: `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(
+      "Hi Postit Support, I need help with..."
+    )}`,
+    external: true,
+  },
+  {
+    label: "Email",
+    href: `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+      "Postit support request"
+    )}`,
+    external: false,
+  },
+];
+
 function Column({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="space-y-3 sm:space-y-5">
@@ -35,7 +58,7 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
 
 export default function Footer() {
   return (
-    <footer className="flex flex-col items-center">
+    <footer id="contact" className="flex flex-col items-center">
       <div className="flex flex-col items-center gap-[77px] sm:gap-[65px] w-full h-[500px] sm:h-[770px] pt-[80px] sm:pt-[140px] bg-[#1A1919] rounded-t-[20px] px-5 sm:px-12 sm:rounded-t-[32px] overflow-hidden relative">
         <div className="flex flex-col items-center gap-4">
           <h3 className="text-[40px] leading-[44px] sm:text-[60px] sm:leading-[66px] font-jakarta font-bold text-center">
@@ -110,6 +133,21 @@ export default function Footer() {
               {COMPANY.map((l) => (
                 <li key={l.label} className="hover:text-pink transition-all">
                   <a href={l.href}>{l.label}</a>
+                </li>
+              ))}
+            </Column>
+
+            <Column title="Contact">
+              {SUPPORT_LINKS.map((l) => (
+                <li key={l.label} className="hover:text-pink transition-all">
+                  <a
+                    href={l.href}
+                    {...(l.external
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                  >
+                    {l.label}
+                  </a>
                 </li>
               ))}
             </Column>
