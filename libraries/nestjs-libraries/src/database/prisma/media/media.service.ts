@@ -107,7 +107,8 @@ export class MediaService {
   async generateImage(
     prompt: string,
     org: Organization,
-    generatePromptFirst?: boolean
+    generatePromptFirst?: boolean,
+    referenceImages?: string[]
   ) {
     try {
       const generating = await this._subscriptionService.useCredit(
@@ -118,7 +119,7 @@ export class MediaService {
             prompt = await this._openAi.generatePromptForPicture(prompt);
             console.log('Prompt:', prompt);
           }
-          return this._openAi.generateImage(prompt);
+          return this._openAi.generateImage(prompt, false, referenceImages);
         },
         // Flash render is 2 credits; expanding the prompt is one more call.
         generatePromptFirst ? creditsFor('ai_image_expanded') : creditsFor('ai_image')

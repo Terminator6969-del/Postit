@@ -5,6 +5,7 @@ import { z } from 'zod';
 import {
   aiChat,
   aiImage,
+  aiImageWithReferences,
   aiParse,
 } from '@postitza/nestjs-libraries/openai/ai.config';
 
@@ -81,10 +82,29 @@ Clips must not overlap. Write the title and the post in this language, whatever 
     return clips;
   }
 
-  async generateImage(prompt: string, isVertical = false) {
+  async generateImage(
+    prompt: string,
+    isVertical = false,
+    referenceImages?: string[]
+  ) {
+    const size = isVertical ? '1024x1536' : '1024x1024';
+
+    if (referenceImages?.length) {
+      const result = await aiImageWithReferences({
+        prompt,
+        images: referenceImages,
+        size,
+      });
+      const first = result?.[0];
+      if (first?.base64) {
+        return first.base64;
+      }
+      throw new Error('Image generation returned no image data');
+    }
+
     const result = await aiImage({
       prompt,
-      size: isVertical ? '1024x1536' : '1024x1024',
+      size,
       n: 1,
     });
     const generate = result?.data?.[0];

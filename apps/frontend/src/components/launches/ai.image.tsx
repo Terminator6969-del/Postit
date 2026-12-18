@@ -1,6 +1,13 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import { Button } from '@postitza/react/form/button';
-import { FC, useCallback, useState } from 'react';
+import {
+  ChangeEvent,
+  FC,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import clsx from 'clsx';
 import Loading from '@postitza/frontend/components/layout/loading';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
@@ -37,6 +44,56 @@ const AiImageModal: FC<{
   const setLocked = useLaunchStore((p) => p.setLocked);
   const [prompt, setPrompt] = useState('');
   const [style, setStyle] = useState(list[0]);
+  const [reference, setReference] = useState<{
+    file: File;
+    preview: string;
+  } | null>(null);
+  const referenceInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (reference?.preview) {
+        URL.revokeObjectURL(reference.preview);
+      }
+    };
+  }, [reference]);
+
+  const chooseReference = useCallback(() => {
+    referenceInputRef.current?.click();
+  }, []);
+
+  const onReferenceChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+
+      if (!file) {
+        return;
+      }
+
+      if (!file.type.startsWith('image/')) {
+        toaster.show(
+          t('reference_must_be_image', 'The reference must be an image'),
+          'warning'
+        );
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        toaster.show(
+          t(
+            'reference_too_large',
+            'The reference image must be 10 MB or smaller'
+          ),
+          'warning'
+        );
+        return;
+      }
+
+      setReference({ file, preview: URL.createObjectURL(file) });
+    },
+    [t, toaster]
+  );
 
   const generate = useCallback(async () => {
     if (!prompt.trim()) {
@@ -51,8 +108,26 @@ const AiImageModal: FC<{
     close();
     setLocked(true);
     try {
-      const image = await (
-        await fetch('/media/generate-image-with-prompt', {
+      let referenceImageId: string | undefined;
+
+      if (reference) {
+        const formData = new FormData();
+        formData.append('file', reference.file, reference.file.name);
+        const uploadResponse = await fetch('/media/upload-simple', {
+          method: 'POST',
+          body: formData,
+        });
+        if (!uploadResponse.ok) {
+          throw new Error('Could not upload the reference image');
+        }
+        const uploaded = await uploadResponse.json();
+        referenceImageId = uploaded?.id;
+        if (!referenceImageId) {
+          throw new Error('Could not upload the reference image');
+        }
+      }
+
+      const response = await fetch('/media/generate-image-with-prompt', {
           method: 'POST',
           body: JSON.stringify({
             prompt: `
@@ -65,16 +140,30 @@ ${style}
 <!-- /style -->
 
 `,
+            ...(referenceImageId ? { referenceImageId } : {}),
           }),
-        })
-      ).json();
-      if (image) {
-        onChange(image);
+        });
+      if (!response.ok) {
+        throw new Error('Image generation failed');
       }
-    } catch (e) {}
+      const image = await response.json();
+      if (image?.id && image?.path) {
+        onChange(image);
+      } else {
+        throw new Error('Image generation returned no image');
+      }
+    } catch (e) {
+      toaster.show(
+        t(
+          'image_generation_failed',
+          'Image generation failed. Please try again.'
+        ),
+        'warning'
+      );
+    }
     setLocked(false);
     setLoading(false);
-  }, [prompt, style, onChange]);
+  }, [prompt, style, reference, onChange, t, toaster]);
 
   return (
     <div className="flex flex-col gap-[16px]">
@@ -89,6 +178,89 @@ ${style}
           )}
           className="bg-input min-h-[150px] p-[16px] outline-none border-fifth border rounded-[4px] text-inputText placeholder-inputText"
         />
+      </div>
+      <div className="flex flex-col gap-[6px]">
+        <div className="text-[14px]">
+          {t('reference_image', 'Reference image')}{' '}
+          <span className="text-[12px] text-textItemBlur">
+            ({t('optional', 'optional')})
+          </span>
+        </div>
+        <input
+          ref={referenceInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={onReferenceChange}
+        />
+        <div className="flex items-center gap-[12px]">
+          <button
+            type="button"
+            onClick={chooseReference}
+            aria-label={
+              reference
+                ? t('change_reference_image', 'Change reference image')
+                : t('add_reference_image', 'Add reference image')
+            }
+            className="relative flex h-[82px] w-[82px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-dashed border-fifth bg-input text-inputText hover:border-[#612BD3]"
+          >
+            {reference ? (
+              <img
+                src={reference.preview}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span className="flex flex-col items-center gap-[3px] text-[11px]">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 5v14M5 12h14"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {t('add_image', 'Add image')}
+              </span>
+            )}
+          </button>
+          {reference ? (
+            <div className="flex min-w-0 flex-col gap-[4px] text-[12px]">
+              <span className="max-w-[360px] truncate">
+                {reference.file.name}
+              </span>
+              <span className="flex gap-[12px]">
+                <button
+                  type="button"
+                  onClick={chooseReference}
+                  className="text-[#B69DEC] hover:underline"
+                >
+                  {t('replace', 'Replace')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReference(null)}
+                  className="text-[#B69DEC] hover:underline"
+                >
+                  {t('remove', 'Remove')}
+                </button>
+              </span>
+            </div>
+          ) : (
+            <span className="text-[12px] text-textItemBlur">
+              {t(
+                'reference_image_help',
+                'Optional — add a photo to guide the result.'
+              )}
+            </span>
+          )}
+        </div>
       </div>
       <div className="flex flex-col gap-[6px]">
         <div className="text-[14px]">{t('style', 'Style')}</div>

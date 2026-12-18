@@ -1,5 +1,7 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import OpenAI from 'openai';
+import { generateImage } from 'ai';
+import { createGatewayProvider } from '@ai-sdk/gateway';
 
 // Every AI call in the app picks a model by role, never a literal model name.
 // That is what lets a deployment swap providers (OpenAI, Meta, OpenRouter,
@@ -219,5 +221,28 @@ export const aiImage = (params: Record<string, any>): Promise<any> => {
       ...(providerOptions ? { providerOptions } : {}),
       model,
     } as any);
+  });
+};
+
+// Image-only models can also edit or take reference images, but that input is
+// only exposed by the AI SDK generation API (not the OpenAI-compatible
+// images.generate call above). Use the same per-role model and gateway key.
+export const aiImageWithReferences = (params: {
+  prompt: string;
+  images: string[];
+  size?: string;
+}) => {
+  assertImagePixelBudget(params.size);
+  const provider = createGatewayProvider({ apiKey: aiApiKey('image') });
+
+  return withFallback('image', async (model) => {
+    const result = await generateImage({
+      model: provider.image(model as any),
+      prompt: { text: params.prompt, images: params.images },
+      ...(params.size
+        ? { size: params.size as `${number}x${number}` }
+        : {}),
+    } as any);
+    return result.images;
   });
 };

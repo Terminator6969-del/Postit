@@ -55,7 +55,8 @@ export class MediaController {
     @GetOrgFromRequest() org: Organization,
     @Req() req: Request,
     @Body('prompt') prompt: string,
-    isPicturePrompt = false
+    isPicturePrompt = false,
+    referenceImages?: string[]
   ) {
     const total = await this._subscriptionService.checkCredits(org);
     if (process.env.BILLING_ENABLED && total.credits <= 0) {
@@ -65,7 +66,12 @@ export class MediaController {
     return {
       output:
         'data:image/png;base64,' +
-        (await this._mediaService.generateImage(prompt, org, isPicturePrompt)),
+        (await this._mediaService.generateImage(
+          prompt,
+          org,
+          isPicturePrompt,
+          referenceImages
+        )),
     };
   }
 
@@ -73,9 +79,31 @@ export class MediaController {
   async generateImageFromText(
     @GetOrgFromRequest() org: Organization,
     @Req() req: Request,
-    @Body('prompt') prompt: string
+    @Body('prompt') prompt: string,
+    @Body('referenceImageId') referenceImageId?: string
   ) {
-    const image = await this.generateImage(org, req, prompt, true);
+    let referenceImages: string[] | undefined;
+
+    if (referenceImageId) {
+      const media = await this._mediaService.getMediaById(referenceImageId);
+      if (
+        !media ||
+        media.organizationId !== org.id ||
+        media.deletedAt ||
+        media.type !== 'image'
+      ) {
+        throw new BadRequestException('Reference image not found');
+      }
+      referenceImages = [media.path];
+    }
+
+    const image = await this.generateImage(
+      org,
+      req,
+      prompt,
+      true,
+      referenceImages
+    );
     if (!image) {
       return false;
     }
