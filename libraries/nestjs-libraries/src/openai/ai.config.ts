@@ -94,6 +94,15 @@ export const aiApiKey = (role?: AiRole) => {
   return process.env.AI_API_KEY || process.env.OPENAI_API_KEY || 'sk-proj-';
 };
 
+// aiApiKey falls back to a placeholder so the client can still be constructed;
+// this is the real "can this role answer?" check for callers that need one.
+export const hasAiApiKey = (role?: AiRole) =>
+  Boolean(
+    (role && process.env[`AI_API_KEY_${role.toUpperCase()}`]) ||
+      process.env.AI_API_KEY ||
+      process.env.OPENAI_API_KEY
+  );
+
 // Point this at a compatible gateway (OpenRouter, Cloudflare AI Gateway, a
 // self-hosted proxy) to reach models the OpenAI endpoint does not serve.
 // AI_BASE_URL_<ROLE> overrides it for a single role, so the chat can live on

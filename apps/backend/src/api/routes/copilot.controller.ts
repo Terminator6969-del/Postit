@@ -23,7 +23,11 @@ import { Request, Response } from 'express';
 import { RequestContext } from '@mastra/core/di';
 import { CheckPolicies } from '@postitza/backend/services/auth/permissions/permissions.ability';
 import { AuthorizationActions, Sections } from '@postitza/backend/services/auth/permissions/permission.exception.class';
-import { aiClient, modelFor } from '@postitza/nestjs-libraries/openai/ai.config';
+import {
+  aiClient,
+  hasAiApiKey,
+  modelFor,
+} from '@postitza/nestjs-libraries/openai/ai.config';
 
 export type ChannelsContext = {
   integrations: string;
@@ -66,7 +70,7 @@ export class CopilotController {
     @Res() res: Response,
     @GetOrgFromRequest() organization: Organization
   ) {
-    if (!process.env.OPENAI_API_KEY) {
+    if (!hasAiApiKey('agent')) {
       return notConfigured(res);
     }
 
@@ -103,7 +107,7 @@ export class CopilotController {
     @Res() res: Response,
     @GetOrgFromRequest() organization: Organization
   ) {
-    if (!process.env.OPENAI_API_KEY) {
+    if (!hasAiApiKey('agent')) {
       return notConfigured(res);
     }
 
