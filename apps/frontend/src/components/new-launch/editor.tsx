@@ -16,9 +16,6 @@ import clsx from 'clsx';
 import { makeId } from '@postitza/nestjs-libraries/services/make.is';
 import EmojiPicker from 'emoji-picker-react';
 import { Theme } from 'emoji-picker-react';
-import { BoldText } from '@postitza/frontend/components/new-launch/bold.text';
-import { UText } from '@postitza/frontend/components/new-launch/u.text';
-import { SignatureBox } from '@postitza/frontend/components/signature';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
 import {
   SelectedIntegrations,
@@ -1035,19 +1032,6 @@ export const Editor: FC<{
                     }
                     toolBar={
                       <div className="flex gap-[5px] mobile:gap-[4px]">
-                        <SignatureBox editor={editorRef?.current?.editor} />
-                        {editorType !== 'none' && (
-                          <>
-                            <UText
-                              editor={editorRef?.current?.editor}
-                              currentValue={props.value!}
-                            />
-                            <BoldText
-                              editor={editorRef?.current?.editor}
-                              currentValue={props.value!}
-                            />
-                          </>
-                        )}
                         {(editorType === 'markdown' || editorType === 'html') &&
                           identifier !== 'telegram' && (
                             <>
