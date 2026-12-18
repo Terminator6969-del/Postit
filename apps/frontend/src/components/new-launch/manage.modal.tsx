@@ -32,11 +32,7 @@ import {
   DatePickerPanel,
 } from '@postitza/frontend/components/launches/helpers/date.picker';
 import { useShallow } from 'zustand/react/shallow';
-import { RepeatComponent } from '@postitza/frontend/components/launches/repeat.component';
-import {
-  Check,
-  TagsComponent,
-} from '@postitza/frontend/components/launches/tags.component';
+import { Check } from '@postitza/frontend/components/launches/tags.component';
 import { useToaster } from '@postitza/react/toaster/toaster';
 import { deleteDialog } from '@postitza/react/helpers/delete.dialog';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
@@ -57,8 +53,6 @@ import {
   DropdownArrowSmallIcon,
   PlusIcon,
   EyeIcon,
-  TagIcon,
-  RepeatIcon,
 } from '@postitza/frontend/components/ui/icons';
 import {
   MobileTopBar,
@@ -92,7 +86,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
   const [showSettings, setShowSettings] = useState(false);
   const [mobileTab, setMobileTab] = useState<'edit' | 'preview'>('edit');
   const [mobileSheet, setMobileSheet] = useState<
-    'channels' | 'settings' | 'tags' | 'repeat' | 'date' | null
+      'channels' | 'settings' | 'date' | null
   >(null);
   const [showPostNow, setShowPostNow] = useState(false);
   const postNowRef = useClickOutside<HTMLDivElement>(() => {
@@ -1269,24 +1263,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
             </div>
           </div>
         </div>
-        <div className="select-none h-[84px] py-[20px] border-t border-newBorder flex items-center mobile:hidden">
-          <div className="flex-1 flex ps-[20px] gap-[8px]">
-            {/* keep a single tags component mounted, the tags sheet has its own */}
-            {!dummy && mobileSheet !== 'tags' && (
-              <TagsComponent
-                name="tags"
-                label={t('tags', 'Tags')}
-                initial={tags}
-                onChange={(e) => {
-                  setTags(e.target.value);
-                }}
-              />
-            )}
-
-            {!dummy && (
-              <RepeatComponent repeat={repeater} onChange={setRepeater} />
-            )}
-          </div>
+        <div className="select-none h-[84px] py-[20px] border-t border-newBorder flex items-center justify-end mobile:hidden">
           <div className="pe-[20px] flex items-center justify-end gap-[8px]">
             {existingData?.integration && (
               <button
@@ -1436,16 +1413,6 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                 }}
               />
             )}
-            <BottomSheetRow
-              icon={<TagIcon width={24} height={24} />}
-              label={t('add_tag', 'Add Tag')}
-              onClick={() => setMobileSheet('tags')}
-            />
-            <BottomSheetRow
-              icon={<RepeatIcon size={24} />}
-              label={t('repeat_post', 'Repeat Post')}
-              onClick={() => setMobileSheet('repeat')}
-            />
             {existingData?.integration && (
               <div
                 onClick={deletePost}
@@ -1458,26 +1425,6 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
               </div>
             )}
           </div>
-        </BottomSheet>
-      )}
-      {mobileSheet === 'tags' && (
-        <BottomSheet
-          title={t('add_tag', 'Add Tag')}
-          onClose={() => setMobileSheet(null)}
-          button={{
-            label: t('done', 'Done'),
-            onClick: () => setMobileSheet(null),
-          }}
-        >
-          <TagsComponent
-            name="tags"
-            label={t('tags', 'Tags')}
-            initial={tags}
-            onChange={(e) => {
-              setTags(e.target.value);
-            }}
-            list={true}
-          />
         </BottomSheet>
       )}
       {mobileSheet === 'date' && (
@@ -1496,22 +1443,6 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
             date={dateDraft}
             onChange={setDateDraft}
             sheet={true}
-          />
-        </BottomSheet>
-      )}
-      {mobileSheet === 'repeat' && (
-        <BottomSheet
-          title={t('repeat_post', 'Repeat Post')}
-          onClose={() => setMobileSheet(null)}
-          button={{
-            label: t('done', 'Done'),
-            onClick: () => setMobileSheet(null),
-          }}
-        >
-          <RepeatComponent
-            repeat={repeater}
-            onChange={setRepeater}
-            list={true}
           />
         </BottomSheet>
       )}

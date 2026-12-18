@@ -22,7 +22,6 @@ import {
   useLaunchStore,
 } from '@postitza/frontend/components/new-launch/store';
 import { useShallow } from 'zustand/react/shallow';
-import { AddPostButton } from '@postitza/frontend/components/new-launch/add.post.button';
 import { MultiMediaComponent } from '@postitza/frontend/components/media/media.component';
 import { UpDownArrow } from '@postitza/frontend/components/launches/up.down.arrow';
 import { deleteDialog } from '@postitza/react/helpers/delete.dialog';
@@ -413,15 +412,6 @@ export const EditorWrapper: FC<{
 
   const postButtons = (index: number) => (
     <div className="flex items-center mobile:flex-row-reverse mobile:gap-[8px]">
-      <div className="flex-1 mobile:flex-none mobile:empty:hidden">
-        {comments && (
-          <AddPostButton
-            num={index}
-            onClick={addValue(index)}
-            postComment={postComment}
-          />
-        )}
-      </div>
       {!!internal && !existingData?.integration && (
         <div
           className="mt-[12px] flex gap-[20px] items-center cursor-pointer select-none mobile:mt-0 mobile:w-[40px] mobile:h-[40px] mobile:justify-center mobile:rounded-[8px] mobile:bg-btnSimple"
