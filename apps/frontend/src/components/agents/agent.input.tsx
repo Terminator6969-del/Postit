@@ -188,49 +188,7 @@ export const Input = ({
       }`}
     >
       <div className="copilotKitInput" onClick={handleDivClick}>
-        {(toolbar || voiceSupported) && (
-          <div className="copilotKitInputBar">
-            {toolbar}
-            {voiceSupported && (
-              <button
-                type="button"
-                onClick={toggleVoice}
-                data-tooltip-id="tooltip"
-                data-tooltip-content={
-                  listening
-                    ? t('stop_voice_input', 'Stop voice input')
-                    : t('voice_input', 'Voice input')
-                }
-                aria-label={
-                  listening
-                    ? t('stop_voice_input', 'Stop voice input')
-                    : t('voice_input', 'Voice input')
-                }
-                className={`cursor-pointer h-[30px] min-w-[32px] rounded-[6px] flex justify-center items-center px-[8px] ${
-                  listening
-                    ? 'bg-btnPrimary text-white'
-                    : 'bg-newColColor text-textColor'
-                }`}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth="1.5"
-                  stroke="currentColor"
-                  width="16"
-                  height="16"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"
-                  />
-                </svg>
-              </button>
-            )}
-          </div>
-        )}
+        {toolbar && <div className="copilotKitInputBar">{toolbar}</div>}
         <AutoResizingTextarea
           ref={textareaRef}
           placeholder={context.labels.placeholder}
@@ -259,6 +217,44 @@ export const Input = ({
           )}
 
           <div style={{ flexGrow: 1 }} />
+          {voiceSupported && (
+            <button
+              type="button"
+              onClick={toggleVoice}
+              data-tooltip-id="tooltip"
+              data-tooltip-content={
+                listening
+                  ? t('stop_voice_input', 'Stop voice input')
+                  : t('voice_input', 'Voice input')
+              }
+              aria-label={
+                listening
+                  ? t('stop_voice_input', 'Stop voice input')
+                  : t('voice_input', 'Voice input')
+              }
+              className={`cursor-pointer h-[30px] min-w-[32px] rounded-[6px] flex justify-center items-center px-[8px] ${
+                listening
+                  ? 'bg-btnPrimary text-white'
+                  : 'bg-newColColor text-textColor'
+              }`}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth="1.5"
+                stroke="currentColor"
+                width="16"
+                height="16"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"
+                />
+              </svg>
+            </button>
+          )}
           <button
             disabled={sendDisabled}
             onClick={isInProgress && !hideStopButton ? onStop : send}
