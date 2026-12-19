@@ -89,6 +89,11 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
       'channels' | 'settings' | 'date' | null
   >(null);
   const [showPostNow, setShowPostNow] = useState(false);
+  const [preflightLoading, setPreflightLoading] = useState(false);
+  const [preflight, setPreflight] = useState<{
+    ok: boolean;
+    issues: string[];
+  } | null>(null);
   const postNowRef = useClickOutside<HTMLDivElement>(() => {
     setShowPostNow(false);
   });
@@ -974,6 +979,98 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     ? t('schedule', 'Schedule')
     : t('update', 'Update');
 
+  const runPreflight = useCallback(async () => {
+    if (selectedIntegrations.length === 0 || preflightLoading) return;
+    setPreflightLoading(true);
+    try {
+      const allValues = await ref.current?.getAllValues?.();
+      if (!allValues) {
+        throw new Error('Could not read the current post');
+      }
+      const group = existingData.group || makeId(10);
+      const posts = allValues.map((post: any) => ({
+        integration: { id: post.id },
+        group:
+          existingPosts.find((p) => p.integration === post.id)?.group || group,
+        settings: { ...(post.settings || {}) },
+        value: post.values.map((value: any) => ({
+          ...(value.id ? { id: value.id } : {}),
+          content: value.content,
+          delay: value.delay || 0,
+          image:
+            (value?.media || []).map(
+              ({ id, path, alt, thumbnail, thumbnailTimestamp }: any) => ({
+                id,
+                path,
+                alt,
+                thumbnail,
+                thumbnailTimestamp,
+              })
+            ) || [],
+        })),
+      }));
+
+      const response = await fetch('/posts/valid', {
+        method: 'POST',
+        body: JSON.stringify({ type: 'schedule', posts }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data?.message || 'Could not run the preflight check');
+      }
+      const validation = await response.json();
+      const issues: string[] = [];
+      for (const item of validation) {
+        const channel =
+          capitalize(item.identifier?.split('-')[0] || '') +
+          (item.name ? ` (${item.name})` : '');
+        if (item.emptyContent) {
+          issues.push(
+            `${channel}: ${t(
+              'post_needs_content_or_image',
+              'Your post should have at least one character or one image.'
+            )}`
+          );
+          continue;
+        }
+        if (item.valid === false) {
+          issues.push(
+            `${channel}: ${
+              item.settingsError ||
+              t('please_fix_your_settings', 'Please fix your settings')
+            }`
+          );
+        }
+        if (item.errors !== true) {
+          issues.push(`${channel}: ${item.errors}`);
+        }
+        if (item.tooLong) {
+          issues.push(
+            `${channel}: ${t('post_is_too_long', 'post is too long, please fix it')}`
+          );
+        }
+      }
+      setPreflight({ ok: issues.length === 0, issues });
+    } catch (error: any) {
+      toaster.show(
+        error?.message ||
+          t('preflight_failed', 'Could not run the preflight check. Try again.'),
+        'warning'
+      );
+    } finally {
+      setPreflightLoading(false);
+    }
+  }, [
+    existingData.group,
+    existingPosts,
+    fetch,
+    preflightLoading,
+    ref,
+    selectedIntegrations,
+    t,
+    toaster,
+  ]);
+
   const mobileActions: MobileTopBarAction[] = addEditSets
     ? [
         {
@@ -1263,7 +1360,36 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
             </div>
           </div>
         </div>
-        <div className="select-none h-[84px] py-[20px] border-t border-newBorder flex items-center justify-end mobile:hidden">
+        <div className="select-none h-[84px] py-[20px] border-t border-newBorder flex items-center justify-between gap-[12px] mobile:hidden">
+          <div className="min-w-0 flex-1 ps-[20px]">
+            <button
+              type="button"
+              onClick={runPreflight}
+              disabled={preflightLoading || selectedIntegrations.length === 0}
+              className="cursor-pointer text-[13px] text-textItemBlur hover:text-textColor disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {preflightLoading
+                ? t('preflight_checking', 'Checking…')
+                : preflight?.ok
+                ? `✓ ${t('preflight_ready', 'Ready to schedule')}`
+                : preflight
+                ? t('preflight_recheck', 'Re-run preflight check')
+                : t('preflight_check', 'Preflight check')}
+            </button>
+            {preflight && !preflight.ok && (
+              <div className="mt-[2px] max-h-[44px] overflow-y-auto text-[11px] leading-[15px] text-[#FFAC30]">
+                {preflight.issues.slice(0, 3).map((issue, index) => (
+                  <div key={index}>• {issue}</div>
+                ))}
+                {preflight.issues.length > 3 && (
+                  <div>
+                    + {preflight.issues.length - 3}{' '}
+                    {t('preflight_more_issues', 'more issues')}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
           <div className="pe-[20px] flex items-center justify-end gap-[8px]">
             {existingData?.integration && (
               <button
