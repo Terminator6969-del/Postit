@@ -418,6 +418,161 @@ export class PostsService {
     };
   }
 
+  async getWeeklyReport(orgId: string, offsetMinutes = 120) {
+    const now = dayjs();
+    const weekStart = now.subtract(7, 'day').startOf('day');
+    const analyticsSince = now.subtract(30, 'day').startOf('day').toDate();
+    const [posts, publishedThisWeek] = await Promise.all([
+      this._postRepository.getRecentPublishedPosts(orgId, analyticsSince, 16),
+      this._postRepository.countRecentPublishedPosts(orgId, weekStart.toDate()),
+    ]);
+
+    const metricNumber = (value: unknown) =>
+      Number(String(value ?? '').replace(/[^0-9.-]/g, '')) || 0;
+    const isEngagement = (label: string) =>
+      /(like|comment|share|reaction|click|save|retweet|repost|bookmark|interaction|reply|mention|engagement)/i.test(
+        label
+      ) &&
+      !/(view|impression|reach|play|watch|follower|profile)/i.test(label);
+
+    const analysed = await Promise.all(
+      posts.map(async (post) => {
+        let raw: any = [];
+        try {
+          raw = await this.checkPostAnalytics(orgId, post.id, 7);
+        } catch {
+          raw = [];
+        }
+
+        const seen = new Set<string>();
+        const metrics: { label: string; value: number }[] = [];
+        if (Array.isArray(raw)) {
+          for (const metric of raw) {
+            const label = String(metric?.label || '');
+            const value = metricNumber(
+              metric?.data?.[metric.data?.length - 1]?.total
+            );
+            if (!label || !Number.isFinite(value) || value < 0 || seen.has(label)) {
+              continue;
+            }
+            seen.add(label);
+            metrics.push({ label, value });
+          }
+        }
+
+        const engagement = metrics
+          .filter((metric) => isEngagement(metric.label))
+          .reduce((sum, metric) => sum + metric.value, 0);
+
+        return {
+          post,
+          metrics,
+          score: engagement,
+        };
+      })
+    );
+
+    const topPosts = analysed
+      .filter((entry) => entry.score > 0)
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          b.post.publishDate.getTime() - a.post.publishDate.getTime()
+      )
+      .slice(0, 3)
+      .map((entry) => ({
+        id: entry.post.id,
+        excerpt: postContentPlainText(entry.post.content)
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 260),
+        date: entry.post.publishDate.toISOString(),
+        channel:
+          entry.post.integration?.name ||
+          entry.post.integration?.providerIdentifier ||
+          'Channel',
+        provider: entry.post.integration?.providerIdentifier || '',
+        url: entry.post.releaseURL || null,
+        engagement: entry.score,
+        metrics: entry.metrics.slice(0, 6),
+      }));
+
+    const slots = new Map<
+      string,
+      { weekday: number; hour: number; score: number; count: number; channel: string }
+    >();
+    for (const entry of analysed) {
+      if (entry.score <= 0) continue;
+      const local = dayjs(entry.post.publishDate).utcOffset(offsetMinutes);
+      const weekday = local.day();
+      const hour = local.hour();
+      const key = `${weekday}-${hour}`;
+      const existing = slots.get(key) || {
+        weekday,
+        hour,
+        score: 0,
+        count: 0,
+        channel: entry.post.integration?.name || '',
+      };
+      existing.score += entry.score;
+      existing.count += 1;
+      slots.set(key, existing);
+    }
+
+    const bestTimes: {
+      weekday: number;
+      hour: number;
+      minute: number;
+      channel: string;
+      basis: 'engagement' | 'suggested';
+    }[] = [...slots.values()]
+      .sort((a, b) => b.score / b.count - a.score / a.count)
+      .slice(0, 3)
+      .map((slot) => ({
+        weekday: slot.weekday,
+        hour: slot.hour,
+        minute: 0,
+        channel: slot.channel,
+        basis: 'engagement' as const,
+      }));
+
+    if (!bestTimes.length) {
+      const defaults: Record<string, { weekday: number; hour: number }> = {
+        instagram: { weekday: 2, hour: 11 },
+        tiktok: { weekday: 2, hour: 18 },
+        facebook: { weekday: 3, hour: 9 },
+        youtube: { weekday: 4, hour: 15 },
+        pinterest: { weekday: 6, hour: 20 },
+      };
+      const integrations = (
+        await this._integrationService.getIntegrationsList(orgId)
+      ).filter((integration) => !integration.disabled);
+      const usedProviders = new Set<string>();
+      for (const integration of integrations) {
+        const provider = integration.providerIdentifier;
+        if (usedProviders.has(provider)) continue;
+        usedProviders.add(provider);
+        const slot = defaults[provider] || { weekday: 2, hour: 9 };
+        bestTimes.push({
+          ...slot,
+          minute: 0,
+          channel: integration.name || provider,
+          basis: 'suggested' as const,
+        });
+        if (bestTimes.length >= 3) break;
+      }
+    }
+
+    return {
+      weekStart: weekStart.toISOString(),
+      weekEnd: now.toISOString(),
+      published: publishedThisWeek,
+      totalEngagement: analysed.reduce((sum, entry) => sum + entry.score, 0),
+      topPosts,
+      bestTimes,
+    };
+  }
+
   async mapTypeToPost(
     body: CreatePostDto,
     organization: string,

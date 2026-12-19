@@ -14,6 +14,18 @@ export class AnalyticsController {
     private _postsService: PostsService
   ) {}
 
+  @Get('/weekly-report')
+  async getWeeklyReport(
+    @GetOrgFromRequest() org: Organization,
+    @Query('offset') offset?: string
+  ) {
+    const parsed = Number(offset);
+    const offsetMinutes = Number.isFinite(parsed)
+      ? Math.max(-720, Math.min(840, parsed))
+      : 120;
+    return this._postsService.getWeeklyReport(org.id, offsetMinutes);
+  }
+
   @Get('/:integration')
   async getIntegration(
     @GetOrgFromRequest() org: Organization,

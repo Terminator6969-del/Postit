@@ -491,6 +491,46 @@ export class PostsRepository {
     return Promise.all(posts.map((p) => this.decryptIntegration(p)));
   }
 
+  async getRecentPublishedPosts(orgId: string, since: Date, take = 20) {
+    return this._post.model.post.findMany({
+      where: {
+        organizationId: orgId,
+        state: State.PUBLISHED,
+        deletedAt: null,
+        parentPostId: null,
+        publishDate: { gte: since, lte: new Date() },
+      },
+      orderBy: { publishDate: 'desc' },
+      take,
+      select: {
+        id: true,
+        content: true,
+        publishDate: true,
+        releaseURL: true,
+        integration: {
+          select: {
+            id: true,
+            name: true,
+            providerIdentifier: true,
+            picture: true,
+          },
+        },
+      },
+    });
+  }
+
+  countRecentPublishedPosts(orgId: string, since: Date) {
+    return this._post.model.post.count({
+      where: {
+        organizationId: orgId,
+        state: State.PUBLISHED,
+        deletedAt: null,
+        parentPostId: null,
+        publishDate: { gte: since, lte: new Date() },
+      },
+    });
+  }
+
   // the posts of the other channels in the batch, without the given group
   getPostsByBatch(orgId: string, batchId: string, exceptGroup: string) {
     return this._post.model.post.findMany({
