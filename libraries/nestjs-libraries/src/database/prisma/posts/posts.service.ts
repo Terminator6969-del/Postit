@@ -17,6 +17,7 @@ import {
   From,
   CreationMethod,
   State,
+  Organization,
 } from '@prisma/client';
 import { GetPostsDto } from '@postitza/nestjs-libraries/dtos/posts/get.posts.dto';
 import { GetPostsListDto } from '@postitza/nestjs-libraries/dtos/posts/get.posts.list.dto';
@@ -60,6 +61,11 @@ import { stripHtmlValidation } from '@postitza/helpers/utils/strip.html.validati
 import { postContentPlainText } from '@postitza/helpers/utils/sanitize.post.content';
 import { CreatePublicCommentDto } from '@postitza/nestjs-libraries/dtos/comments/add.comment.dto';
 import { countLength } from '@postitza/helpers/utils/count.length';
+import {
+  FirstMonthDraftsDto,
+  FirstMonthPlanRequestDto,
+} from '@postitza/nestjs-libraries/dtos/generator/first.month.plan.dto';
+import { formatBrandKitForPrompt } from '@postitza/nestjs-libraries/brand-kit/brand.kit';
 
 type PostWithConditionals = Post & {
   integration?: Integration;
@@ -1534,6 +1540,122 @@ export class PostsService {
         );
       }
     }
+  }
+
+  async generateFirstMonthPlan(
+    org: Organization,
+    body: FirstMonthPlanRequestDto
+  ) {
+    const integrations = (
+      await this._integrationService.getIntegrationsList(org.id)
+    ).filter(
+      (integration) =>
+        !integration.disabled && body.channelIds.includes(integration.id)
+    );
+    if (!integrations.length) {
+      throw new BadRequestException('Select at least one connected channel.');
+    }
+
+    const expected = body.postsPerWeek * 4;
+    const posts = await this._openaiService.generateFirstMonthPlan({
+      goal: body.goal,
+      focus: body.focus,
+      extra: body.extra,
+      postsPerWeek: body.postsPerWeek,
+      channels: integrations.map(
+        (integration) => integration.providerIdentifier
+      ),
+      brandKit: formatBrandKitForPrompt(org.brandKit),
+    });
+
+    if (!Array.isArray(posts) || posts.length !== expected) {
+      throw new Error('The AI returned an incomplete content plan.');
+    }
+
+    return {
+      posts: posts.map((post: any, index: number) => ({
+        week: Math.floor(index / body.postsPerWeek) + 1,
+        day: Math.max(0, Math.min(6, Number(post.day) || 0)),
+        time: /^([01]\d|2[0-3]):[0-5]\d$/.test(post.time)
+          ? post.time
+          : '09:00',
+        title: String(post.title || 'Post idea').slice(0, 120),
+        content: String(post.content || '').slice(0, 3000),
+        ...(post.imageIdea
+          ? { imageIdea: String(post.imageIdea).slice(0, 500) }
+          : {}),
+      })),
+    };
+  }
+
+  async createFirstMonthDrafts(
+    orgId: string,
+    body: FirstMonthDraftsDto
+  ) {
+    const selected = new Set(body.channelIds);
+    const integrations = (
+      await this._integrationService.getIntegrationsList(orgId)
+    ).filter(
+      (integration) => !integration.disabled && selected.has(integration.id)
+    );
+    if (!integrations.length) {
+      throw new BadRequestException('Select at least one connected channel.');
+    }
+
+    const start = dayjs(body.startDate);
+    if (!start.isValid()) {
+      throw new BadRequestException('Choose a valid start date.');
+    }
+
+    let created = 0;
+    for (const integration of integrations) {
+      for (const post of body.posts) {
+        if (!post.content?.trim()) continue;
+        const date =
+          post.date && dayjs(post.date).isValid()
+            ? dayjs(post.date).toISOString()
+            : `${start
+                .add((post.week - 1) * 7 + post.day, 'day')
+                .format('YYYY-MM-DD')}T${post.time}:00`;
+
+        await this.createPost(
+          orgId,
+          {
+            type: 'draft',
+            date,
+            order: '',
+            shortLink: false,
+            tags: [],
+            posts: [
+              {
+                group: makeId(10),
+                integration: {
+                  id: integration.id,
+                },
+                settings: {
+                  __type: integration.providerIdentifier as any,
+                  title: '',
+                  tags: [],
+                  subreddit: [],
+                },
+                value: [
+                  {
+                    id: '',
+                    content: post.content,
+                    delay: 0,
+                    image: [],
+                  },
+                ],
+              },
+            ],
+          },
+          'WEB'
+        );
+        created++;
+      }
+    }
+
+    return { created };
   }
 
   findAllExistingCategories() {

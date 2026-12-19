@@ -13,6 +13,19 @@ const PicturePrompt = z.object({
   prompt: z.string(),
 });
 
+const FirstMonthPlanPostSchema = z.object({
+  week: z.number().int().min(1).max(4),
+  day: z.number().int().min(0).max(6),
+  time: z.string(),
+  title: z.string().max(120),
+  content: z.string(),
+  imageIdea: z.string().optional(),
+});
+
+const FirstMonthPlanSchema = z.object({
+  posts: z.array(FirstMonthPlanPostSchema),
+});
+
 const VoicePrompt = z.object({
   voice: z.string(),
 });
@@ -147,6 +160,55 @@ Clips must not overlap. Write the title and the post in this language, whatever 
         })
       ).choices[0].message.parsed?.prompt || ''
     );
+  }
+
+  async generateFirstMonthPlan(params: {
+    goal: string;
+    focus: string;
+    extra?: string;
+    postsPerWeek: number;
+    channels: string[];
+    brandKit?: string;
+  }) {
+    const total = params.postsPerWeek * 4;
+    const goalLabels: Record<string, string> = {
+      sales: 'more sales or bookings',
+      audience: 'grow the audience and engagement',
+      launch: 'launch a product, service or event',
+      consistency: 'stay consistent and build trust',
+    };
+
+    const result = await aiParse('draft', {
+      messages: [
+        {
+          role: 'system' as const,
+          content: `You are a senior social media strategist for a South African small business. Create a practical four-week content plan.
+
+Rules:
+- Return exactly ${total} posts: ${params.postsPerWeek} posts in each week 1 to 4.
+- Use different weekdays and vary the times. day is 0 = Monday through 6 = Sunday. time must be 24-hour HH:mm between 07:00 and 20:00.
+- Give every post a short internal title (not shown to the public) and a ready-to-publish caption as plain text, without surrounding quotes or markdown.
+- Write a strong hook and a clear call to action. Do not invent prices, awards, dates, guarantees or claims that the user did not provide.
+- Use South African English and reference local seasons, holidays or payday cycles only when appropriate.
+- Keep captions concise and platform-ready. Add at most a few relevant hashtags at the end.
+- imageIdea is an optional short description of a visual that would suit the post.
+- These will become draft posts for the user to review, not auto-published posts.
+
+Goal: ${goalLabels[params.goal] || params.goal}
+What the month should focus on: ${params.focus}
+${params.extra ? `Extra details: ${params.extra}` : ''}
+Channels: ${params.channels.join(', ')}
+${params.brandKit ? `\n${params.brandKit}` : ''}`,
+        },
+        {
+          role: 'user' as const,
+          content: 'Create my first month content plan now.',
+        },
+      ],
+      response_format: zodResponseFormat(FirstMonthPlanSchema, 'firstMonthPlan'),
+    });
+
+    return result.choices?.[0]?.message?.parsed?.posts || [];
   }
 
   async generateVoiceFromText(prompt: string) {

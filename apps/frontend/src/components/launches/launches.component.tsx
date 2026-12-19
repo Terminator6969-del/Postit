@@ -34,6 +34,7 @@ import { useT } from '@postitza/react/translation/get.transation.service.client'
 import { useIntegrationList } from '@postitza/frontend/components/launches/helpers/use.integration.list';
 import useCookie from 'react-use-cookie';
 import { Onboarding } from '@postitza/frontend/components/onboarding/onboarding';
+import { FirstMonthReady } from '@postitza/frontend/components/onboarding/first.month.ready';
 import { ChannelsAfterPayment } from '@postitza/frontend/components/layout/check.payment';
 import { HubspotInstalled } from '@postitza/frontend/components/launches/hubspot.installed';
 import { useModals } from '@postitza/frontend/components/layout/new-modal';
@@ -813,6 +814,7 @@ export const LaunchesComponent = () => {
               </div>
             )}
           </div>
+          <FirstMonthReady />
           <Filters />
           <div className="flex-1 flex">
             <Calendar />
