@@ -297,14 +297,12 @@ export const WeeklyReport: FC = () => {
   }
 
   return (
-    <div className="flex justify-end">
-      <button
-        type="button"
-        onClick={openReport}
-        className="rounded-[8px] border border-newColColor px-[12px] py-[6px] text-[12px] text-textItemBlur hover:border-btnPrimary hover:text-textColor"
-      >
-        {t('weekly_report', 'Weekly report')}
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={openReport}
+      className="rounded-[8px] border border-newColColor px-[12px] py-[6px] text-[12px] text-textItemBlur hover:border-btnPrimary hover:text-textColor"
+    >
+      {t('weekly_report', 'Weekly report')}
+    </button>
   );
 };
