@@ -20,6 +20,7 @@ import {
   getMaxSize,
   uploadStreamToStorage,
 } from '@postitza/nestjs-libraries/upload/custom.upload.validation';
+import { formatBrandKitForPrompt } from '@postitza/nestjs-libraries/brand-kit/brand.kit';
 
 // What every upload is normalized to before a provider ever sees it. The
 // service applies exactly these, so a platform-specific need belongs in the
@@ -107,7 +108,12 @@ export class MediaService {
         'ai_images',
         async () => {
           if (generatePromptFirst) {
-            prompt = await this._openAi.generatePromptForPicture(prompt);
+            const brandKitContext = formatBrandKitForPrompt(org?.brandKit);
+            prompt = await this._openAi.generatePromptForPicture(
+              brandKitContext
+                ? `${prompt}\n\n${brandKitContext}\nWhen writing the image prompt, follow the Brand Kit. Never render brand colours or visual style in a way that fights the user's request.`
+                : prompt
+            );
             console.log('Prompt:', prompt);
           }
           return this._openAi.generateImage(prompt, false, referenceImages);

@@ -11,6 +11,7 @@ import dayjs from 'dayjs';
 import { makeId } from '@postitza/nestjs-libraries/services/make.is';
 import { Organization, Prisma, ShortLinkPreference, User } from '@prisma/client';
 import { AutopostService } from '@postitza/nestjs-libraries/database/prisma/autopost/autopost.service';
+import { BrandKit } from '@postitza/nestjs-libraries/brand-kit/brand.kit';
 
 @Injectable()
 export class OrganizationService {
@@ -83,6 +84,10 @@ export class OrganizationService {
 
   updateApiKey(orgId: string) {
     return this._organizationRepository.updateApiKey(orgId);
+  }
+
+  updateBrandKit(orgId: string, brandKit: BrandKit) {
+    return this._organizationRepository.updateBrandKit(orgId, brandKit);
   }
 
   getTeam(orgId: string) {

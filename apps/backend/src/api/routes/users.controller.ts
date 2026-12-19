@@ -27,6 +27,8 @@ import { UsersService } from '@postitza/nestjs-libraries/database/prisma/users/u
 import { UserDetailDto } from '@postitza/nestjs-libraries/dtos/users/user.details.dto';
 import { EmailNotificationsDto } from '@postitza/nestjs-libraries/dtos/users/email-notifications.dto';
 import { TimezoneDto } from '@postitza/nestjs-libraries/dtos/users/timezone.dto';
+import { BrandKitDto } from '@postitza/nestjs-libraries/dtos/brand-kit/brand.kit.dto';
+import { normalizeBrandKit } from '@postitza/nestjs-libraries/brand-kit/brand.kit';
 import { HttpForbiddenException } from '@postitza/nestjs-libraries/services/exception.filter';
 import { RealIP } from 'nestjs-real-ip';
 import { UserAgent } from '@postitza/nestjs-libraries/user/user.agent';
@@ -128,6 +130,22 @@ export class UsersController {
   @Get('/personal')
   async getPersonalInformation(@GetUserFromRequest() user: User) {
     return this._userService.getPersonal(user.id);
+  }
+
+  @Get('/brand-kit')
+  async getBrandKit(@GetOrgFromRequest() organization: Organization) {
+    return { brandKit: normalizeBrandKit(organization.brandKit) };
+  }
+
+  @Post('/brand-kit')
+  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])
+  async updateBrandKit(
+    @GetOrgFromRequest() organization: Organization,
+    @Body() body: BrandKitDto
+  ) {
+    const brandKit = normalizeBrandKit(body);
+    await this._orgService.updateBrandKit(organization.id, brandKit);
+    return { brandKit };
   }
 
   @Get('/impersonate')

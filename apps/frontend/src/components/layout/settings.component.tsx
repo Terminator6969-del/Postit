@@ -35,6 +35,7 @@ import { GlobalSettings } from '@postitza/frontend/components/settings/global.se
 import { AppsComponent } from '@postitza/frontend/components/settings/apps.component';
 import { ThirdPartyComponent } from '@postitza/frontend/components/third-parties/third-party.component';
 import { Plugs } from '@postitza/frontend/components/plugs/plugs';
+import { BrandKitComponent } from '@postitza/frontend/components/settings/brand.kit.component';
 export const SettingsPopup: FC<{
   getRef?: Ref<any>;
 }> = (props) => {
@@ -88,6 +89,9 @@ export const SettingsPopup: FC<{
   const list = useMemo(() => {
     const arr = [];
     arr.push({ tab: 'global_settings', label: t('global_settings', 'Global Settings') });
+    if (user?.tier?.ai) {
+      arr.push({ tab: 'brand', label: t('brand_kit', 'Brand Kit') });
+    }
     // Populate tabs based on user permissions
     if (user?.tier?.public_api && isGeneral && showLogout) {
       arr.push({ tab: 'agents', label: t('agents_dev', 'Agents / Dev') });
@@ -173,6 +177,11 @@ export const SettingsPopup: FC<{
               {tab === 'global_settings' && (
                 <div>
                   <GlobalSettings />
+                </div>
+              )}
+              {tab === 'brand' && !!user?.tier?.ai && (
+                <div>
+                  <BrandKitComponent />
                 </div>
               )}
               {tab === 'teams' &&

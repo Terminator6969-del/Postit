@@ -596,7 +596,7 @@
   "billing_subscription": "Subscription",
   "billing_cancel_notice": "Cancel anytime from settings without talking to a person and never be charged.",
   "billing_and_subscription": "Billing & Subscription",
-  "billing_and_subscription_description": "Keep track of your subscription, update your payment method and download your invoices",
+  "billing_and_subscription_description": "Keep track of your subscription, see your paid period and manage your plan",
   "billing_current_plan": "Current Plan",
   "billing_upgrade": "Upgrade",
   "billing_downgrade": "Downgrade",

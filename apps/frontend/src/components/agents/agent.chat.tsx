@@ -196,9 +196,33 @@ const NewInput: FC<InputProps> = (props) => {
   const [media, setMedia] = useState([] as { path: string; id: string }[]);
   const [value, setValue] = useState('');
   const { properties } = useContext(PropertiesContext);
+  const t = useT();
   return (
     <Input
       {...props}
+      quickPrompts={[
+        {
+          label: t('agent_quick_plan_first_month', 'Plan my first month'),
+          prompt: t(
+            'agent_quick_plan_first_month_prompt',
+            'Help me plan my first month of content. Ask me for the details you need first, then list the posts and ask me to confirm before scheduling anything.'
+          ),
+        },
+        {
+          label: t('agent_quick_plan_week', 'Plan my week'),
+          prompt: t(
+            'agent_quick_plan_week_prompt',
+            'Help me plan my social media posts for this week. Ask me for the details you need first, then list the posts and ask me to confirm before scheduling anything.'
+          ),
+        },
+        {
+          label: t('agent_quick_launch_week', 'Write a launch week'),
+          prompt: t(
+            'agent_quick_launch_week_prompt',
+            'Help me write a launch week of posts. Ask me for the product, audience and goal first, then show me the posts and ask me to confirm before scheduling anything.'
+          ),
+        },
+      ]}
       toolbar={
         <MediaPortal
           value={value}

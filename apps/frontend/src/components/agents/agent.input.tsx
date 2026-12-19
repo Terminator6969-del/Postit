@@ -42,9 +42,11 @@ export const Input = ({
   hideStopButton = false,
   onChange,
   toolbar,
+  quickPrompts,
 }: InputProps & {
   onChange: (value: string) => void;
   toolbar?: React.ReactNode;
+  quickPrompts?: { label: string; prompt: string }[];
 }) => {
   const context = useChatContext();
   const copilotContext = useCopilotContext();
@@ -155,10 +157,11 @@ export const Input = ({
     }
   }, [listening, startVoice, stopVoice]);
 
-  const send = () => {
-    if (inProgress) return;
+  const send = (value?: string) => {
+    const content = value ?? textRef.current;
+    if (inProgress || !content.trim()) return;
     stopVoice();
-    onSend(textRef.current);
+    onSend(content);
     updateText('');
 
     textareaRef.current?.focus();
@@ -187,6 +190,23 @@ export const Input = ({
         showPoweredBy ? 'poweredByContainer' : ''
       }`}
     >
+      {!!quickPrompts?.length && !text && !inProgress && (
+        <div className="flex flex-wrap items-center gap-[8px] px-[8px] pb-[8px]">
+          <span className="text-[12px] text-textItemBlur">
+            {t('try_asking', 'Try asking:')}
+          </span>
+          {quickPrompts.map((quickPrompt) => (
+            <button
+              key={quickPrompt.label}
+              type="button"
+              onClick={() => send(quickPrompt.prompt)}
+              className="cursor-pointer px-[10px] py-[6px] text-[12px] rounded-full border border-newColColor bg-newBgColorInner hover:border-btnPrimary hover:text-btnPrimary"
+            >
+              {quickPrompt.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="copilotKitInput" onClick={handleDivClick}>
         {toolbar && <div className="copilotKitInputBar">{toolbar}</div>}
         <AutoResizingTextarea
@@ -257,7 +277,7 @@ export const Input = ({
           )}
           <button
             disabled={sendDisabled}
-            onClick={isInProgress && !hideStopButton ? onStop : send}
+            onClick={isInProgress && !hideStopButton ? onStop : () => send()}
             data-copilotkit-in-progress={inProgress}
             data-test-id={
               inProgress

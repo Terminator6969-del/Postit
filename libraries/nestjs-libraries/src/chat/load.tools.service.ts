@@ -15,6 +15,7 @@ import { toolList } from '@postitza/nestjs-libraries/chat/tools/tool.list';
 import { AgentToolInterface } from '@postitza/nestjs-libraries/chat/agent.tool.interface';
 import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import dayjs from 'dayjs';
+import { formatBrandKitForPrompt } from '@postitza/nestjs-libraries/brand-kit/brand.kit';
 
 export const AgentState = object({
   proverbs: array(string()).default([]),
@@ -126,9 +127,25 @@ export class LoadToolsService {
         'Agent that helps schedule and list social media posts for users',
       instructions: ({ requestContext }) => {
         const ui: string = requestContext.get('ui' as never);
+        let brandKitContext = '';
+        try {
+          const rawOrganization = requestContext.get('organization' as never) as
+            | string
+            | undefined;
+          brandKitContext = formatBrandKitForPrompt(
+            rawOrganization ? JSON.parse(rawOrganization)?.brandKit : undefined
+          );
+        } catch (error) {
+          brandKitContext = '';
+        }
         return `
       Global information:
         - Date (UTC): ${dayjs().format('YYYY-MM-DD HH:mm:ss')}
+${
+  brandKitContext
+    ? `\n${brandKitContext}\nUse this Brand Kit whenever you write, suggest or generate content for this workspace.\n`
+    : ''
+}
 
       You are an agent that helps manage and schedule social media posts for users, you can:
         - Schedule posts into the future, or now, adding texts, images and videos

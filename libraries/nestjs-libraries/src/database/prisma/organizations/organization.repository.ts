@@ -6,6 +6,7 @@ import { AuthService } from '@postitza/helpers/auth/auth.service';
 import { CreateOrgUserDto } from '@postitza/nestjs-libraries/dtos/auth/create.org.user.dto';
 import { makeId } from '@postitza/nestjs-libraries/services/make.is';
 import { makeSecureId } from '@postitza/nestjs-libraries/services/make.secure.id';
+import { BrandKit } from '@postitza/nestjs-libraries/brand-kit/brand.kit';
 
 @Injectable()
 export class OrganizationRepository {
@@ -243,6 +244,20 @@ export class OrganizationRepository {
       },
       data: {
         apiKey: AuthService.fixedEncryption(makeSecureId(20)),
+      },
+    });
+  }
+
+  updateBrandKit(orgId: string, brandKit: BrandKit) {
+    return this._organization.model.organization.update({
+      where: {
+        id: orgId,
+      },
+      data: {
+        brandKit: brandKit as Prisma.InputJsonValue,
+      },
+      select: {
+        brandKit: true,
       },
     });
   }
