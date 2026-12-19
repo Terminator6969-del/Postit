@@ -562,6 +562,59 @@ export class PostsRepository {
     });
   }
 
+  getApprovalPosts(orgId: string, since: Date) {
+    return this._post.model.post.findMany({
+      where: {
+        organizationId: orgId,
+        state: { in: [State.DRAFT, State.QUEUE] },
+        deletedAt: null,
+        parentPostId: null,
+        publishDate: { gte: since },
+      },
+      orderBy: { publishDate: 'asc' },
+      take: 200,
+      select: {
+        id: true,
+        content: true,
+        publishDate: true,
+        state: true,
+        approvalStatus: true,
+        approvalNote: true,
+        approvalUpdatedAt: true,
+        integration: {
+          select: {
+            id: true,
+            name: true,
+            providerIdentifier: true,
+            picture: true,
+          },
+        },
+      },
+    });
+  }
+
+  setPostApproval(
+    orgId: string,
+    postId: string,
+    approvalStatus: string | null,
+    approvalNote: string | null
+  ) {
+    return this._post.model.post.updateMany({
+      where: {
+        id: postId,
+        organizationId: orgId,
+        state: { in: [State.DRAFT, State.QUEUE] },
+        deletedAt: null,
+        parentPostId: null,
+      },
+      data: {
+        approvalStatus,
+        approvalNote,
+        approvalUpdatedAt: new Date(),
+      },
+    });
+  }
+
   // the posts of the other channels in the batch, without the given group
   getPostsByBatch(orgId: string, batchId: string, exceptGroup: string) {
     return this._post.model.post.findMany({

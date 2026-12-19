@@ -28,6 +28,7 @@ import { OnlyURL } from '@postitza/nestjs-libraries/dtos/webhooks/webhooks.dto';
 import { isSafePublicHttpsUrl } from '@postitza/nestjs-libraries/dtos/webhooks/webhook.url.validator';
 import { ssrfSafeDispatcher } from '@postitza/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 import { CreatePublicCommentDto } from '@postitza/nestjs-libraries/dtos/comments/add.comment.dto';
+import { PostApprovalDecisionDto } from '@postitza/nestjs-libraries/dtos/posts/post.approval.dto';
 
 const pump = promisify(pipeline);
 
@@ -77,6 +78,20 @@ export class PublicController {
   @Get(`/posts/:id/comments`)
   async getComments(@Param('id') postId: string) {
     return { comments: await this._postsService.getComments(postId) };
+  }
+
+  @Get('/approval/:token')
+  getApprovalBoard(@Param('token') token: string) {
+    return this._postsService.getApprovalBoard(token);
+  }
+
+  @Post('/approval/:token/posts/:id')
+  updatePostApproval(
+    @Param('token') token: string,
+    @Param('id') id: string,
+    @Body() body: PostApprovalDecisionDto
+  ) {
+    return this._postsService.updatePostApproval(token, id, body);
   }
 
   @Post(`/posts/:id/comments`)

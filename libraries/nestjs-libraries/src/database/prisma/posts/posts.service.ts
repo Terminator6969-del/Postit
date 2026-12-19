@@ -61,6 +61,7 @@ import { stripHtmlValidation } from '@postitza/helpers/utils/strip.html.validati
 import { postContentPlainText } from '@postitza/helpers/utils/sanitize.post.content';
 import { CreatePublicCommentDto } from '@postitza/nestjs-libraries/dtos/comments/add.comment.dto';
 import { countLength } from '@postitza/helpers/utils/count.length';
+import { sign, verify } from 'jsonwebtoken';
 import {
   FirstMonthDraftsDto,
   FirstMonthPlanRequestDto,
@@ -615,6 +616,116 @@ export class PostsService {
         provider: post.integration?.providerIdentifier || '',
         picture: post.integration?.picture || null,
       })),
+    };
+  }
+
+  private approvalSecret() {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      throw new BadRequestException('Approval links are not configured.');
+    }
+    return secret;
+  }
+
+  private verifyApprovalToken(token: string) {
+    try {
+      const payload = verify(token, this.approvalSecret()) as {
+        approvalOrg?: string;
+        approvalOrgName?: string;
+        typ?: string;
+        exp?: number;
+      };
+      if (
+        payload.typ !== 'post-approval' ||
+        typeof payload.approvalOrg !== 'string'
+      ) {
+        throw new Error('Wrong token type');
+      }
+      return payload;
+    } catch {
+      throw new BadRequestException(
+        'This approval link is invalid or has expired.'
+      );
+    }
+  }
+
+  getApprovalLink(org: Organization) {
+    const token = sign(
+      {
+        typ: 'post-approval',
+        approvalOrg: org.id,
+        approvalOrgName: org.name,
+      },
+      this.approvalSecret(),
+      { expiresIn: '30d' }
+    );
+    const payload = verify(token, this.approvalSecret()) as { exp?: number };
+    const base = (process.env.FRONTEND_URL || '').replace(/\/+$/, '');
+    return {
+      url: `${base}/review/${token}`,
+      expiresAt: new Date((payload.exp || 0) * 1000).toISOString(),
+    };
+  }
+
+  async getApprovalBoard(token: string) {
+    const payload = this.verifyApprovalToken(token);
+    const posts = await this._postRepository.getApprovalPosts(
+      payload.approvalOrg!,
+      dayjs().startOf('day').toDate()
+    );
+
+    return {
+      organizationName: payload.approvalOrgName || 'Client',
+      expiresAt: new Date((payload.exp || 0) * 1000).toISOString(),
+      posts: posts.map((post) => ({
+        id: post.id,
+        content:
+          postContentPlainText(post.content).replace(/\s+/g, ' ').trim() ||
+          'Media post',
+        scheduledFor: post.publishDate.toISOString(),
+        state: post.state,
+        status: post.approvalStatus || 'pending',
+        note: post.approvalNote || null,
+        approvalUpdatedAt:
+          post.approvalUpdatedAt?.toISOString() || null,
+        integration: {
+          id: post.integration?.id || null,
+          name:
+            post.integration?.name ||
+            post.integration?.providerIdentifier ||
+            'Channel',
+          provider: post.integration?.providerIdentifier || '',
+          picture: post.integration?.picture || null,
+        },
+      })),
+    };
+  }
+
+  async updatePostApproval(
+    token: string,
+    postId: string,
+    decision: { status: 'approved' | 'changes' | 'pending'; note?: string }
+  ) {
+    const payload = this.verifyApprovalToken(token);
+    const approvalStatus =
+      decision.status === 'pending' ? null : decision.status;
+    const approvalNote =
+      decision.status === 'changes' ? decision.note?.trim() || null : null;
+    const result = await this._postRepository.setPostApproval(
+      payload.approvalOrg!,
+      postId,
+      approvalStatus,
+      approvalNote
+    );
+    if (!result.count) {
+      throw new NotFoundException('This post is no longer available for review.');
+    }
+    return {
+      ok: true,
+      id: postId,
+      status: decision.status,
+      note: approvalNote,
+      approvalUpdatedAt: new Date().toISOString(),
     };
   }
 

@@ -495,6 +495,9 @@ model Post {
   lastMessageId              String?
   intervalInDays             Int?
   error                      String?
+  approvalStatus            String?
+  approvalNote               String?
+  approvalUpdatedAt          DateTime?
   createdAt                  DateTime                  @default(now())
   updatedAt                  DateTime                  @updatedAt
   deletedAt                  DateTime?

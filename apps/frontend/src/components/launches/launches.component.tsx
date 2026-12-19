@@ -39,6 +39,7 @@ import { WeeklyReport } from '@postitza/frontend/components/analytics/weekly.rep
 import { SaCampaignCalendar } from '@postitza/frontend/components/launches/sa.campaign.calendar';
 import { PublishingReceipts } from '@postitza/frontend/components/launches/publishing.receipts';
 import { BulkDraftUpload } from '@postitza/frontend/components/launches/bulk.draft.upload';
+import { ClientApprovalLink } from '@postitza/frontend/components/launches/client.approval.link';
 import { ChannelsAfterPayment } from '@postitza/frontend/components/layout/check.payment';
 import { HubspotInstalled } from '@postitza/frontend/components/launches/hubspot.installed';
 import { useModals } from '@postitza/frontend/components/layout/new-modal';
@@ -826,6 +827,7 @@ export const LaunchesComponent = () => {
               <WeeklyReport />
               <PublishingReceipts />
               <BulkDraftUpload />
+              <ClientApprovalLink />
             </div>
           )}
           <div className="flex-1 flex">

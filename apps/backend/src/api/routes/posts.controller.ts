@@ -204,6 +204,11 @@ export class PostsController {
     return this._postsService.getPublishingReceipts(org.id, Number(days) || 30);
   }
 
+  @Get('/approval-link')
+  getApprovalLink(@GetOrgFromRequest() org: Organization) {
+    return this._postsService.getApprovalLink(org);
+  }
+
   @Get('/:id')
   getPost(@GetOrgFromRequest() org: Organization, @Param('id') id: string) {
     return this._postsService.getPost(org.id, id);
