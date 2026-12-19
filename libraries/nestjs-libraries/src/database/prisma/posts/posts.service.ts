@@ -472,7 +472,10 @@ export class PostsService {
       })
     );
 
-    const topPosts = analysed
+    const weeklyAnalysed = analysed.filter(
+      (entry) => entry.post.publishDate.getTime() >= weekStart.valueOf()
+    );
+    const topPosts = weeklyAnalysed
       .filter((entry) => entry.score > 0)
       .sort(
         (a, b) =>
@@ -567,7 +570,10 @@ export class PostsService {
       weekStart: weekStart.toISOString(),
       weekEnd: now.toISOString(),
       published: publishedThisWeek,
-      totalEngagement: analysed.reduce((sum, entry) => sum + entry.score, 0),
+      totalEngagement: weeklyAnalysed.reduce(
+        (sum, entry) => sum + entry.score,
+        0
+      ),
       topPosts,
       bestTimes,
     };
