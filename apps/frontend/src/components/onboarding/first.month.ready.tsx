@@ -1,9 +1,17 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
-import React, { FC, useCallback, useMemo, useState } from 'react';
+import React, {
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import dayjs from 'dayjs';
 import clsx from 'clsx';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCalendar } from '@postitza/frontend/components/launches/calendar.context';
 import { useModals } from '@postitza/frontend/components/layout/new-modal';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
@@ -417,6 +425,9 @@ const FirstMonthPlanModal: FC<{
 export const FirstMonthReady: FC = () => {
   const t = useT();
   const modal = useModals();
+  const router = useRouter();
+  const search = useSearchParams();
+  const autoOpened = useRef(false);
   const { integrations, posts, loading, reloadCalendarView } = useCalendar();
 
   const activeChannels = useMemo(
@@ -443,6 +454,25 @@ export const FirstMonthReady: FC = () => {
       ),
     });
   }, [activeChannels, modal, reloadCalendarView, t]);
+
+  useEffect(() => {
+    if (search.get('firstMonth') !== '1' || autoOpened.current) return;
+    if (loading) return;
+    if (!activeChannels.length || posts.length > 0) {
+      router.replace('/launches');
+      return;
+    }
+    autoOpened.current = true;
+    openPlanner();
+    router.replace('/launches');
+  }, [
+    activeChannels.length,
+    loading,
+    openPlanner,
+    posts.length,
+    router,
+    search,
+  ]);
 
   if (loading || !activeChannels.length || posts.length > 0) {
     return null;

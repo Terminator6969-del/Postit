@@ -180,8 +180,12 @@ export function CheckoutSuccess({ checkoutId }: { checkoutId: string | null }) {
           title={t('billing_payment_confirmed', 'Payment confirmed')}
           detail={t(
             'billing_payment_confirmed_help',
-            'You can see your plan and prepaid period in Billing.'
+            'Your plan is active. Next, turn your channels into a month of ready-to-review drafts.'
           )}
+          primaryAction={{
+            href: '/launches?firstMonth=1',
+            label: t('billing_plan_first_month', 'Plan my first month'),
+          }}
         />
       );
     case 'updated':
@@ -264,10 +268,12 @@ function ReturnMessage({
   title,
   detail,
   retry,
+  primaryAction,
 }: {
   title: string;
   detail: string;
   retry?: () => void;
+  primaryAction?: { href: string; label: string };
 }) {
   const t = useT();
   return (
@@ -282,13 +288,32 @@ function ReturnMessage({
         </p>
       </div>
       <div className="flex flex-wrap gap-3">
-        <Link
-          replace
-          href="/billing"
-          className="inline-flex min-h-[44px] items-center rounded-lg bg-btnPrimary px-4 text-sm font-medium text-white focus-visible:ring-2 focus-visible:ring-btnPrimary focus-visible:ring-offset-2 focus-visible:ring-offset-newBgColor"
-        >
-          {t('billing_go_to_billing', 'Go to billing')}
-        </Link>
+        {primaryAction ? (
+          <Link
+            replace
+            href={primaryAction.href}
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-btnPrimary px-4 text-sm font-medium text-white focus-visible:ring-2 focus-visible:ring-btnPrimary focus-visible:ring-offset-2 focus-visible:ring-offset-newBgColor"
+          >
+            {primaryAction.label}
+          </Link>
+        ) : (
+          <Link
+            replace
+            href="/billing"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-btnPrimary px-4 text-sm font-medium text-white focus-visible:ring-2 focus-visible:ring-btnPrimary focus-visible:ring-offset-2 focus-visible:ring-offset-newBgColor"
+          >
+            {t('billing_go_to_billing', 'Go to billing')}
+          </Link>
+        )}
+        {primaryAction && (
+          <Link
+            replace
+            href="/billing"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-newSep px-4 text-sm font-medium hover:bg-boxHover focus-visible:ring-2 focus-visible:ring-btnPrimary focus-visible:ring-offset-2 focus-visible:ring-offset-newBgColor"
+          >
+            {t('billing_go_to_billing', 'Go to billing')}
+          </Link>
+        )}
         {retry && (
           <button
             type="button"
