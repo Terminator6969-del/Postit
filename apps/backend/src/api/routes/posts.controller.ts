@@ -195,6 +195,14 @@ export class PostsController {
     return this._postsService.getPostsByGroup(org.id, group);
   }
 
+  @Get('/receipts')
+  getPublishingReceipts(
+    @GetOrgFromRequest() org: Organization,
+    @Query('days') days?: string
+  ) {
+    return this._postsService.getPublishingReceipts(org.id, Number(days) || 30);
+  }
+
   @Get('/:id')
   getPost(@GetOrgFromRequest() org: Organization, @Param('id') id: string) {
     return this._postsService.getPost(org.id, id);

@@ -579,6 +579,44 @@ export class PostsService {
     };
   }
 
+  async getPublishingReceipts(orgId: string, days = 30) {
+    const safeDays = Math.max(1, Math.min(90, Number(days) || 30));
+    const since = dayjs().subtract(safeDays, 'day').startOf('day').toDate();
+    const posts = await this._postRepository.getRecentPublishingReceipts(
+      orgId,
+      since
+    );
+
+    return {
+      since: since.toISOString(),
+      receipts: posts.map((post) => ({
+        id: post.id,
+        state: post.state,
+        excerpt: postContentPlainText(post.content)
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 220),
+        scheduledFor: post.publishDate.toISOString(),
+        updatedAt: post.updatedAt.toISOString(),
+        releaseURL: post.releaseURL || null,
+        error:
+          post.state === 'ERROR'
+            ? String(post.error || 'The platform did not accept this post.').slice(
+                0,
+                500
+              )
+            : null,
+        integrationId: post.integration?.id || null,
+        channel:
+          post.integration?.name ||
+          post.integration?.providerIdentifier ||
+          'Channel',
+        provider: post.integration?.providerIdentifier || '',
+        picture: post.integration?.picture || null,
+      })),
+    };
+  }
+
   async mapTypeToPost(
     body: CreatePostDto,
     organization: string,

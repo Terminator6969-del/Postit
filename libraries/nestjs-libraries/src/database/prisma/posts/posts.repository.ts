@@ -531,6 +531,37 @@ export class PostsRepository {
     });
   }
 
+  getRecentPublishingReceipts(orgId: string, since: Date, take = 40) {
+    return this._post.model.post.findMany({
+      where: {
+        organizationId: orgId,
+        state: { in: [State.PUBLISHED, State.ERROR] },
+        deletedAt: null,
+        parentPostId: null,
+        publishDate: { gte: since },
+      },
+      orderBy: { publishDate: 'desc' },
+      take,
+      select: {
+        id: true,
+        state: true,
+        content: true,
+        publishDate: true,
+        updatedAt: true,
+        releaseURL: true,
+        error: true,
+        integration: {
+          select: {
+            id: true,
+            name: true,
+            providerIdentifier: true,
+            picture: true,
+          },
+        },
+      },
+    });
+  }
+
   // the posts of the other channels in the batch, without the given group
   getPostsByBatch(orgId: string, batchId: string, exceptGroup: string) {
     return this._post.model.post.findMany({

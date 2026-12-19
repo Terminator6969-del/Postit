@@ -37,6 +37,7 @@ import { Onboarding } from '@postitza/frontend/components/onboarding/onboarding'
 import { FirstMonthReady } from '@postitza/frontend/components/onboarding/first.month.ready';
 import { WeeklyReport } from '@postitza/frontend/components/analytics/weekly.report';
 import { SaCampaignCalendar } from '@postitza/frontend/components/launches/sa.campaign.calendar';
+import { PublishingReceipts } from '@postitza/frontend/components/launches/publishing.receipts';
 import { ChannelsAfterPayment } from '@postitza/frontend/components/layout/check.payment';
 import { HubspotInstalled } from '@postitza/frontend/components/launches/hubspot.installed';
 import { useModals } from '@postitza/frontend/components/layout/new-modal';
@@ -822,6 +823,7 @@ export const LaunchesComponent = () => {
             <div className="flex flex-wrap items-center justify-end gap-[8px]">
               <SaCampaignCalendar />
               <WeeklyReport />
+              <PublishingReceipts />
             </div>
           )}
           <div className="flex-1 flex">
