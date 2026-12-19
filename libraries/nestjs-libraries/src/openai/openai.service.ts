@@ -19,7 +19,7 @@ const FirstMonthPlanPostSchema = z.object({
   time: z.string(),
   title: z.string().max(120),
   content: z.string(),
-  imageIdea: z.string().optional(),
+  imageIdea: z.string().nullable(),
 });
 
 const FirstMonthPlanSchema = z.object({
