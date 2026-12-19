@@ -65,6 +65,7 @@ import {
   FirstMonthDraftsDto,
   FirstMonthPlanRequestDto,
 } from '@postitza/nestjs-libraries/dtos/generator/first.month.plan.dto';
+import { BulkDraftsDto } from '@postitza/nestjs-libraries/dtos/posts/bulk.draft.dto';
 import { formatBrandKitForPrompt } from '@postitza/nestjs-libraries/brand-kit/brand.kit';
 
 type PostWithConditionals = Post & {
@@ -1855,6 +1856,47 @@ export class PostsService {
     }
 
     return { created };
+  }
+
+  async createBulkDrafts(orgId: string, body: BulkDraftsDto) {
+    const selected = new Set(body.channelIds);
+    const integrations = (
+      await this._integrationService.getIntegrationsList(orgId)
+    ).filter(
+      (integration) => !integration.disabled && selected.has(integration.id)
+    );
+    if (!integrations.length) {
+      throw new BadRequestException('Select at least one connected channel.');
+    }
+    if (body.posts.length * integrations.length > 250) {
+      throw new BadRequestException(
+        'This import would create more than 250 drafts. Choose fewer rows or channels.'
+      );
+    }
+    for (const post of body.posts) {
+      const date = dayjs(post.date);
+      if (!date.isValid()) {
+        throw new BadRequestException('Every row needs a valid date and time.');
+      }
+      if (date.isBefore(dayjs())) {
+        throw new BadRequestException(
+          'All imported dates must be in the future.'
+        );
+      }
+    }
+
+    return this.createFirstMonthDrafts(orgId, {
+      posts: body.posts.map((post) => ({
+        week: 1,
+        day: 0,
+        time: dayjs(post.date).format('HH:mm'),
+        title: 'Bulk upload',
+        content: post.content,
+        date: dayjs(post.date).toISOString(),
+      })),
+      channelIds: body.channelIds,
+      startDate: dayjs().format('YYYY-MM-DD'),
+    });
   }
 
   findAllExistingCategories() {

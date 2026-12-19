@@ -25,6 +25,7 @@ import {
   FirstMonthDraftsDto,
   FirstMonthPlanRequestDto,
 } from '@postitza/nestjs-libraries/dtos/generator/first.month.plan.dto';
+import { BulkDraftsDto } from '@postitza/nestjs-libraries/dtos/posts/bulk.draft.dto';
 import { AgentGraphService } from '@postitza/nestjs-libraries/agent/agent.graph.service';
 import { Response } from 'express';
 import { GetUserFromRequest } from '@postitza/nestjs-libraries/user/user.from.request';
@@ -336,6 +337,15 @@ export class PostsController {
     @Body() body: FirstMonthDraftsDto
   ) {
     return this._postsService.createFirstMonthDrafts(org.id, body);
+  }
+
+  @Post('/bulk-drafts')
+  @CheckPolicies([AuthorizationActions.Create, Sections.POSTS_PER_MONTH])
+  async createBulkDrafts(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: BulkDraftsDto
+  ) {
+    return this._postsService.createBulkDrafts(org.id, body);
   }
 
   @Delete('/:group')
