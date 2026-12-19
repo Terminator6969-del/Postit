@@ -133,12 +133,16 @@ export class UsersController {
   }
 
   @Get('/brand-kit')
+  @CheckPolicies([AuthorizationActions.Create, Sections.BRAND_KIT])
   async getBrandKit(@GetOrgFromRequest() organization: Organization) {
     return { brandKit: normalizeBrandKit(organization.brandKit) };
   }
 
   @Post('/brand-kit')
-  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])
+  @CheckPolicies(
+    [AuthorizationActions.Create, Sections.BRAND_KIT],
+    [AuthorizationActions.Create, Sections.ADMIN]
+  )
   async updateBrandKit(
     @GetOrgFromRequest() organization: Organization,
     @Body() body: BrandKitDto

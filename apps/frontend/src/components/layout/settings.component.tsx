@@ -89,7 +89,7 @@ export const SettingsPopup: FC<{
   const list = useMemo(() => {
     const arr = [];
     arr.push({ tab: 'global_settings', label: t('global_settings', 'Global Settings') });
-    if (user?.tier?.ai) {
+    if (user?.tier?.brand_kit) {
       arr.push({ tab: 'brand', label: t('brand_kit', 'Brand Kit') });
     }
     // Populate tabs based on user permissions
@@ -179,7 +179,7 @@ export const SettingsPopup: FC<{
                   <GlobalSettings />
                 </div>
               )}
-              {tab === 'brand' && !!user?.tier?.ai && (
+              {tab === 'brand' && !!user?.tier?.brand_kit && (
                 <div>
                   <BrandKitComponent />
                 </div>

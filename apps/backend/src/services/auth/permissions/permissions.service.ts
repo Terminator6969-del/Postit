@@ -156,6 +156,29 @@ export class PermissionsService {
         continue;
       }
 
+      if (section === Sections.BRAND_KIT && options.brand_kit) {
+        can(action, section);
+        continue;
+      }
+
+      if (section === Sections.WEEKLY_REPORT && options.weekly_report) {
+        can(action, section);
+        continue;
+      }
+
+      if (
+        section === Sections.CLIENT_APPROVALS &&
+        options.client_approvals
+      ) {
+        can(action, section);
+        continue;
+      }
+
+      if (section === Sections.BULK_UPLOAD && options.bulk_upload) {
+        can(action, section);
+        continue;
+      }
+
       if (
         section === Sections.IMPORT_FROM_CHANNELS &&
         options.import_from_channels

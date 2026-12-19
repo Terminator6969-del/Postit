@@ -10,6 +10,7 @@ import { useT } from '@postitza/react/translation/get.transation.service.client'
 import { useToaster } from '@postitza/react/toaster/toaster';
 import { fromUtc } from '@postitza/frontend/components/layout/set.timezone';
 import { useCreateNewPost } from '@postitza/frontend/components/launches/new.post';
+import { useUser } from '@postitza/frontend/components/layout/user.context';
 
 type Metric = { label: string; value: number };
 type TopPost = {
@@ -257,6 +258,7 @@ const WeeklyReportModal: FC<{
 
 export const WeeklyReport: FC = () => {
   const t = useT();
+  const user = useUser();
   const modal = useModals();
   const toaster = useToaster();
   const { integrations, sets, posts, reloadCalendarView } = useCalendar();
@@ -292,7 +294,11 @@ export const WeeklyReport: FC = () => {
     });
   }, [createAPost, modal, t, toaster]);
 
-  if (!integrations.length || posts.length === 0) {
+  if (
+    !user?.tier?.weekly_report ||
+    !integrations.length ||
+    posts.length === 0
+  ) {
     return null;
   }
 

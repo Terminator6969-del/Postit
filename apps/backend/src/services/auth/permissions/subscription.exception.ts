@@ -60,5 +60,13 @@ const getErrorMessage = (error: {
         default:
           return 'You have used all the clipping minutes of your subscription for this month. Please upgrade your subscription to clip more videos.';
       }
+    case Sections.BRAND_KIT:
+      return 'Brand Kit and brand memory are available on Pro and Ultimate. Upgrade your plan to unlock them.';
+    case Sections.WEEKLY_REPORT:
+      return 'Weekly reports and best-time insights are available on Pro and Ultimate. Upgrade your plan to unlock them.';
+    case Sections.CLIENT_APPROVALS:
+      return 'Client approval links are available on Pro and Ultimate. Upgrade your plan to unlock them.';
+    case Sections.BULK_UPLOAD:
+      return 'Bulk upload is available on Pro and Ultimate. Upgrade your plan to unlock it.';
   }
 };

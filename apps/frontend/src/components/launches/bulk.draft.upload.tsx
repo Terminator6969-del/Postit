@@ -10,6 +10,7 @@ import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
 import { useToaster } from '@postitza/react/toaster/toaster';
 import { parseBulkDraftCsv } from './bulk.draft.parse';
+import { useUser } from '@postitza/frontend/components/layout/user.context';
 
 type ChannelOption = {
   id: string;
@@ -282,6 +283,7 @@ const BulkDraftModal: FC<{
 
 export const BulkDraftUpload: FC = () => {
   const t = useT();
+  const user = useUser();
   const modal = useModals();
   const { integrations, reloadCalendarView } = useCalendar();
   const activeChannels = useMemo(
@@ -308,7 +310,7 @@ export const BulkDraftUpload: FC = () => {
     });
   }, [activeChannels, modal, reloadCalendarView, t]);
 
-  if (!activeChannels.length) return null;
+  if (!user?.tier?.bulk_upload || !activeChannels.length) return null;
 
   return (
     <button

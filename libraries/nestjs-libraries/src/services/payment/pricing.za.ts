@@ -15,6 +15,10 @@ export interface PricingFeatures {
   public_api: boolean;
   webhooks: number;
   autoPost: boolean;
+  brand_kit?: boolean;
+  weekly_report?: boolean;
+  client_approvals?: boolean;
+  bulk_upload?: boolean;
 }
 
 // What one AI action costs, in credits. One credit is roughly R0.09 of
@@ -77,6 +81,10 @@ export const pricingZa: Record<ZaTier, ZaPlan> = {
       public_api: true,
       webhooks: 2,
       autoPost: false,
+      brand_kit: false,
+      weekly_report: false,
+      client_approvals: false,
+      bulk_upload: false,
     },
   },
   PRO: {
@@ -95,6 +103,10 @@ export const pricingZa: Record<ZaTier, ZaPlan> = {
       public_api: true,
       webhooks: 30,
       autoPost: true,
+      brand_kit: true,
+      weekly_report: true,
+      client_approvals: true,
+      bulk_upload: true,
     },
   },
   ULTIMATE: {
@@ -113,6 +125,10 @@ export const pricingZa: Record<ZaTier, ZaPlan> = {
       public_api: true,
       webhooks: 10000,
       autoPost: true,
+      brand_kit: true,
+      weekly_report: true,
+      client_approvals: true,
+      bulk_upload: true,
     },
   },
 };

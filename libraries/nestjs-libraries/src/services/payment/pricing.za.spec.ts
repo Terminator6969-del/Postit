@@ -88,6 +88,10 @@ describe('ZA billing catalogue', () => {
       public_api: true,
       webhooks,
       autoPost: hasTeamFeatures,
+      brand_kit: hasTeamFeatures,
+      weekly_report: hasTeamFeatures,
+      client_approvals: hasTeamFeatures,
+      bulk_upload: hasTeamFeatures,
     });
     expect(pricing[tier]).toEqual({
       ...features,

@@ -205,6 +205,7 @@ export class PostsController {
   }
 
   @Get('/approval-link')
+  @CheckPolicies([AuthorizationActions.Create, Sections.CLIENT_APPROVALS])
   getApprovalLink(@GetOrgFromRequest() org: Organization) {
     return this._postsService.getApprovalLink(org);
   }
@@ -345,7 +346,10 @@ export class PostsController {
   }
 
   @Post('/bulk-drafts')
-  @CheckPolicies([AuthorizationActions.Create, Sections.POSTS_PER_MONTH])
+  @CheckPolicies(
+    [AuthorizationActions.Create, Sections.POSTS_PER_MONTH],
+    [AuthorizationActions.Create, Sections.BULK_UPLOAD]
+  )
   async createBulkDrafts(
     @GetOrgFromRequest() org: Organization,
     @Body() body: BulkDraftsDto

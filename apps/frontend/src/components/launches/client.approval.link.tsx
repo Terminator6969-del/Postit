@@ -7,6 +7,7 @@ import { useT } from '@postitza/react/translation/get.transation.service.client'
 import { useModals } from '@postitza/frontend/components/layout/new-modal';
 import { useToaster } from '@postitza/react/toaster/toaster';
 import { fromUtc } from '@postitza/frontend/components/layout/set.timezone';
+import { useUser } from '@postitza/frontend/components/layout/user.context';
 
 type ApprovalLink = { url: string; expiresAt: string };
 
@@ -132,6 +133,7 @@ const ClientApprovalLinkModal: FC = () => {
 
 export const ClientApprovalLink: FC = () => {
   const t = useT();
+  const user = useUser();
   const modal = useModals();
   const openLink = useCallback(() => {
     modal.openModal({
@@ -143,6 +145,8 @@ export const ClientApprovalLink: FC = () => {
       children: <ClientApprovalLinkModal />,
     });
   }, [modal, t]);
+
+  if (!user?.tier?.client_approvals) return null;
 
   return (
     <button

@@ -272,6 +272,11 @@ const PlanCard: FC<{
       ))}
       <div className="flex items-center justify-between gap-[8px] min-h-[26px]">
         <div className="text-[18px] font-[600]">{capitalize(name)}</div>
+        {name === 'PRO' && !current && (
+          <div className="flex items-center h-[26px] px-[10px] rounded-full border border-[#FC69FF]/40 text-[11px] font-[600] uppercase text-[#FC69FF] whitespace-nowrap">
+            {t('billing_most_popular', 'Most popular')}
+          </div>
+        )}
         {current && (
           <div className="flex items-center gap-[6px] h-[26px] px-[10px] rounded-full bg-white/15 text-[12px] font-[600] uppercase whitespace-nowrap">
             <span className="w-[6px] h-[6px] rounded-full bg-[#32D583]" />

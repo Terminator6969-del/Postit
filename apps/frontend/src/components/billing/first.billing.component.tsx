@@ -208,12 +208,17 @@ export const FirstBillingComponent = () => {
                   onClick={() => setTier(key)}
                   key={key}
                   className={clsx(
-                    'cursor-pointer select-none w-[266px] h-[138px] tablet:w-full tablet:h-[124px] p-[24px] tablet:p-[15px] rounded-[20px] flex flex-col',
+                    'relative cursor-pointer select-none w-[266px] h-[138px] tablet:w-full tablet:h-[124px] p-[24px] tablet:p-[15px] rounded-[20px] flex flex-col',
                     key === tier
                       ? 'border-[1.5px] border-[#618DFF]'
                       : 'border-[1.5px] border-newColColor'
                   )}
                 >
+                  {key === 'PRO' && (
+                    <span className="absolute right-[12px] top-[12px] rounded-full bg-[#FC69FF] px-[6px] py-[2px] text-[10px] font-[600] text-white">
+                      {t('billing_most_popular', 'Most popular')}
+                    </span>
+                  )}
                   <div className="text-[20px] mobile:text-[18px] font-[500]">
                     {capitalize(key)}
                   </div>
@@ -271,6 +276,31 @@ export const useBillingFeatures = (currentPricing: PricingFeatures) => {
           ? 'unlimited'
           : currentPricing.posts_per_month,
     });
+
+    if (currentPricing.brand_kit) {
+      list.push({
+        key: 'billing_brand_kit',
+        defaultValue: 'Brand Kit and brand memory',
+      });
+    }
+    if (currentPricing.weekly_report) {
+      list.push({
+        key: 'billing_weekly_report',
+        defaultValue: 'Weekly report and best-time insights',
+      });
+    }
+    if (currentPricing.client_approvals) {
+      list.push({
+        key: 'billing_client_approvals',
+        defaultValue: 'Client approval links',
+      });
+    }
+    if (currentPricing.bulk_upload) {
+      list.push({
+        key: 'billing_bulk_upload',
+        defaultValue: 'CSV bulk upload',
+      });
+    }
 
     if (currentPricing.team_members) {
       list.push({

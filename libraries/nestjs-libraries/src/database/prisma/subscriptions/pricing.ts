@@ -44,6 +44,10 @@ export const pricing: PricingInterface = {
     public_api: false,
     webhooks: 0,
     autoPost: false,
+    brand_kit: false,
+    weekly_report: false,
+    client_approvals: false,
+    bulk_upload: false,
   },
   // 14-day starter trial created at signup by SubscriptionService.startStarterTrial.
   // Not purchasable (billing.subscribe.dto only accepts the paid tiers).
@@ -63,6 +67,10 @@ export const pricing: PricingInterface = {
     public_api: false,
     webhooks: 0,
     autoPost: false,
+    brand_kit: false,
+    weekly_report: false,
+    client_approvals: false,
+    bulk_upload: false,
   },
   STANDARD: paidTierPricing('STANDARD', 29, 278),
   PRO: paidTierPricing('PRO', 49, 470),

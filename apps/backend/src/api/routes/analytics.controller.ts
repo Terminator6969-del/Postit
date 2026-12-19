@@ -5,6 +5,11 @@ import { GetOrgFromRequest } from '@postitza/nestjs-libraries/user/org.from.requ
 import { ApiTags } from '@nestjs/swagger';
 import { IntegrationService } from '@postitza/nestjs-libraries/database/prisma/integrations/integration.service';
 import { PostsService } from '@postitza/nestjs-libraries/database/prisma/posts/posts.service';
+import { CheckPolicies } from '@postitza/backend/services/auth/permissions/permissions.ability';
+import {
+  AuthorizationActions,
+  Sections,
+} from '@postitza/backend/services/auth/permissions/permission.exception.class';
 
 @ApiTags('Analytics')
 @Controller('/analytics')
@@ -15,6 +20,7 @@ export class AnalyticsController {
   ) {}
 
   @Get('/weekly-report')
+  @CheckPolicies([AuthorizationActions.Create, Sections.WEEKLY_REPORT])
   async getWeeklyReport(
     @GetOrgFromRequest() org: Organization,
     @Query('offset') offset?: string
