@@ -21,6 +21,10 @@ import { CheckPolicies } from '@postitza/backend/services/auth/permissions/permi
 import { ApiTags } from '@nestjs/swagger';
 import { GeneratorDto } from '@postitza/nestjs-libraries/dtos/generator/generator.dto';
 import { CreateGeneratedPostsDto } from '@postitza/nestjs-libraries/dtos/generator/create.generated.posts.dto';
+import {
+  FirstMonthDraftsDto,
+  FirstMonthPlanRequestDto,
+} from '@postitza/nestjs-libraries/dtos/generator/first.month.plan.dto';
 import { AgentGraphService } from '@postitza/nestjs-libraries/agent/agent.graph.service';
 import { Response } from 'express';
 import { GetUserFromRequest } from '@postitza/nestjs-libraries/user/user.from.request';
@@ -300,6 +304,30 @@ export class PostsController {
     }
 
     res.end();
+  }
+
+  @Post('/first-month/plan')
+  @CheckPolicies([AuthorizationActions.Create, Sections.POSTS_PER_MONTH])
+  async generateFirstMonthPlan(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: FirstMonthPlanRequestDto
+  ) {
+    const charge = await this._subscriptionService.chargeAction(org, 'ai_text');
+    try {
+      return await this._postsService.generateFirstMonthPlan(org, body);
+    } catch (err) {
+      await this._subscriptionService.refundAction(org.id, charge);
+      throw err;
+    }
+  }
+
+  @Post('/first-month/drafts')
+  @CheckPolicies([AuthorizationActions.Create, Sections.POSTS_PER_MONTH])
+  async createFirstMonthDrafts(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: FirstMonthDraftsDto
+  ) {
+    return this._postsService.createFirstMonthDrafts(org.id, body);
   }
 
   @Delete('/:group')
