@@ -1040,7 +1040,7 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
 
       return acc;
     } catch (err) {
-      return [];
+      throw err;
     }
   }
 

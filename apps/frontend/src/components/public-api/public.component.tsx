@@ -73,8 +73,10 @@ const officialConnectorClients = [
   'Grok Bot',
 ] as const;
 
+// OAuth/MCP routes live at the domain root even though the API base includes
+// its /api mount path. nginx proxies these root paths to the backend.
 export const getMcpOauthUrl = (mcpBase: string) =>
-  `${mcpBase}/mcp-oauth-dynamic`;
+  new URL('/mcp-oauth-dynamic', mcpBase).toString();
 
 export const isRemoteMcpClient = (client: string): client is RemoteMcpClient =>
   client in remoteMcpClients;

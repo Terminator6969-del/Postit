@@ -599,6 +599,12 @@ export class GmbProvider extends SocialAbstract implements SocialProvider {
       );
 
       const data = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          data?.error?.message ||
+            `Google Business Profile analytics request failed (${response.status}).`
+        );
+      }
 
       // Response structure: { multiDailyMetricTimeSeries: [{ dailyMetricTimeSeries: [...] }] }
       const dailyMetricTimeSeries =
@@ -644,7 +650,7 @@ export class GmbProvider extends SocialAbstract implements SocialProvider {
       return analytics;
     } catch (error) {
       console.error('Error fetching GMB analytics:', error);
-      return [];
+      throw error;
     }
   }
 

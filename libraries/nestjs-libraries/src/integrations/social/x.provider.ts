@@ -1626,8 +1626,8 @@ export class XProvider extends SocialAbstract implements SocialProvider {
       }));
     } catch (err) {
       console.log(err);
+      throw err;
     }
-    return [];
   }
 
   async postAnalytics(

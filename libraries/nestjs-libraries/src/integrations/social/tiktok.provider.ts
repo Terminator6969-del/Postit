@@ -1058,6 +1058,17 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     const today = dayjs().format('YYYY-MM-DD');
 
     try {
+      const checkResponse = (response: Response, body: any, step: string) => {
+        if (
+          !response.ok ||
+          (body?.error?.code && body.error.code !== 'ok')
+        ) {
+          throw new Error(
+            body?.error?.message ||
+              `TikTok ${step} request failed (${response.status}).`
+          );
+        }
+      };
       // Get user stats (follower_count, following_count, likes_count, video_count)
       const userStatsResponse = await fetch(
         'https://open.tiktokapis.com/v2/user/info/?fields=follower_count,following_count,likes_count,video_count',
@@ -1070,6 +1081,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       );
 
       const userStatsData = await userStatsResponse.json();
+      checkResponse(userStatsResponse, userStatsData, 'account analytics');
       const userStats = userStatsData?.data?.user;
 
       const result: AnalyticsData[] = [];
@@ -1122,6 +1134,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       );
 
       const videoListData = await videoListResponse.json();
+      checkResponse(videoListResponse, videoListData, 'video list');
       const videos = videoListData?.data?.videos;
 
       if (videos && videos.length > 0) {
@@ -1143,6 +1156,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
         );
 
         const videoQueryData = await videoQueryResponse.json();
+        checkResponse(videoQueryResponse, videoQueryData, 'video analytics');
         const videoDetails = videoQueryData?.data?.videos;
 
         if (videoDetails && videoDetails.length > 0) {
@@ -1187,7 +1201,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       return result;
     } catch (err) {
       console.error('Error fetching TikTok analytics:', err);
-      return [];
+      throw err;
     }
   }
 

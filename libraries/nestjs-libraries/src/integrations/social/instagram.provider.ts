@@ -1289,23 +1289,38 @@ export class InstagramProvider
     const until = dayjs().startOf('day').unix();
     const since = dayjs().subtract(date, 'day').unix();
 
-    const { data, ...all } = await (
-      await fetch(
-        `https://${type}/${META_GRAPH_API_VERSION}/${id}/insights?metric=follower_count,reach&access_token=${accessToken}&period=day&since=${since}&until=${until}`
-      )
-    ).json();
+    const firstResponse = await fetch(
+      `https://${type}/${META_GRAPH_API_VERSION}/${id}/insights?metric=follower_count,reach&access_token=${accessToken}&period=day&since=${since}&until=${until}`
+    );
+    const firstBody = await firstResponse.json();
+    if (!firstResponse.ok || firstBody?.error) {
+      throw new Error(
+        firstBody?.error?.message ||
+          `Instagram analytics request failed (${firstResponse.status}).`
+      );
+    }
+    const data = firstBody.data;
 
-    const { data: data2, ...all2 } = await (
-      await fetch(
-        `https://${type}/${META_GRAPH_API_VERSION}/${id}/insights?metric_type=total_value&metric=likes,views,comments,shares,saves,replies&access_token=${accessToken}&period=day&since=${since}&until=${until}`
-      )
-    ).json();
+    const secondResponse = await fetch(
+      `https://${type}/${META_GRAPH_API_VERSION}/${id}/insights?metric_type=total_value&metric=likes,views,comments,shares,saves,replies&access_token=${accessToken}&period=day&since=${since}&until=${until}`
+    );
+    const secondBody = await secondResponse.json();
+    if (!secondResponse.ok || secondBody?.error) {
+      throw new Error(
+        secondBody?.error?.message ||
+          `Instagram analytics request failed (${secondResponse.status}).`
+      );
+    }
+    const data2 = secondBody.data;
     const analytics = [];
 
     analytics.push(
       ...(data?.map((d: any) => ({
         label: this.setTitle(d.name),
         percentageChange: 0,
+        ...(d.name === 'follower_count'
+          ? { aggregation: 'latest' as const }
+          : {}),
         data: d.values.map((v: any) => ({
           total: v.value,
           date: dayjs(v.end_time).format('YYYY-MM-DD'),

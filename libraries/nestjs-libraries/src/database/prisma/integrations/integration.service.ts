@@ -605,7 +605,7 @@ export class IntegrationService {
     const getIntegration = await this.getIntegrationById(org.id, integration);
 
     if (!getIntegration) {
-      throw new Error('Invalid integration');
+      throw new HttpException('Channel not found.', HttpStatus.NOT_FOUND);
     }
 
     if (getIntegration.type !== 'social') {
@@ -624,7 +624,10 @@ export class IntegrationService {
         getIntegration
       );
       if (!data) {
-        return [];
+        throw new HttpException(
+          'Could not refresh the channel connection. Reconnect the channel and try again.',
+          HttpStatus.BAD_GATEWAY
+        );
       }
 
       const { accessToken } = data;
@@ -637,7 +640,10 @@ export class IntegrationService {
         }
       } else {
         await this.disconnectChannel(org.id, getIntegration);
-        return [];
+        throw new HttpException(
+          'The channel rejected its connection. Reconnect the channel to load analytics.',
+          HttpStatus.BAD_GATEWAY
+        );
       }
     }
 
@@ -668,6 +674,23 @@ export class IntegrationService {
         if (e instanceof RefreshToken) {
           return this.checkAnalytics(org, integration, date, true);
         }
+        console.error(
+          `Analytics request failed for ${getIntegration.providerIdentifier} (${integration})`,
+          e
+        );
+        const reason = String((e as any)?.message || '')
+          .replace(
+            /(access_token|token|authorization)\s*[=:]\s*[^\s&"']+/gi,
+            '$1=[redacted]'
+          )
+          .replace(/(Bearer\s+)[^\s"']+/gi, '$1[redacted]')
+          .slice(0, 200);
+        throw new HttpException(
+          reason
+            ? `Could not load ${getIntegration.providerIdentifier} analytics: ${reason}`
+            : `Could not load ${getIntegration.providerIdentifier} analytics. The platform request failed — reconnect the channel and try again.`,
+          HttpStatus.BAD_GATEWAY
+        );
       }
     }
 

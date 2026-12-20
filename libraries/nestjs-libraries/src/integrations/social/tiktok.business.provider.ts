@@ -1118,7 +1118,7 @@ export class TiktokBusinessProvider
         throw err;
       }
       console.error('Error fetching TikTok Business analytics:', err);
-      return [];
+      throw err;
     }
   }
 

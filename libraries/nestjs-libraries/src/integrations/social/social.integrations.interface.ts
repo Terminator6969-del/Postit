@@ -71,6 +71,9 @@ export interface AnalyticsData {
   label: string;
   data: Array<{ total: string; date: string }>;
   percentageChange: number;
+  // Snapshot metrics (e.g. Instagram follower_count) must show the latest
+  // value, not the sum of every day's cumulative snapshot.
+  aggregation?: 'latest';
 }
 
 

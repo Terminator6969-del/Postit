@@ -1,5 +1,5 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
-import { FC, useCallback, useMemo, useState } from 'react';
+import { FC, useCallback, useMemo } from 'react';
 import { Integration } from '@prisma/client';
 import useSWR from 'swr';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
@@ -13,6 +13,7 @@ interface AnalyticsDataItem {
   data: Array<{ total: number; date: string }>;
   average?: boolean;
   percentageChange?: number;
+  aggregation?: 'latest';
 }
 
 const TrendIndicator: FC<{ value: number; average?: boolean }> = ({
@@ -183,34 +184,92 @@ const EmptyState: FC<{ onRefresh: () => void }> = ({ onRefresh }) => {
   );
 };
 
+const ErrorState: FC<{
+  message: string;
+  onRetry: () => void;
+  onRefresh: () => void;
+}> = ({ message, onRetry, onRefresh }) => {
+  const t = useT();
+  return (
+    <div className="col-span-full flex flex-col items-center justify-center rounded-[12px] border border-newTableBorder bg-newTableHeader px-[24px] py-[48px]">
+      <div className="mb-[16px] flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#612bd3]/10">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          className="text-[#612bd3]"
+        >
+          <path d="M12 8v5M12 16.5v.01" />
+          <circle cx="12" cy="12" r="9" />
+        </svg>
+      </div>
+      <p className="mb-[6px] text-center text-[15px] text-newTableText">
+        {t(
+          'analytics_load_failed',
+          'Could not load analytics for this channel.'
+        )}
+      </p>
+      <p className="mb-[16px] max-w-[560px] text-center text-[13px] text-textItemBlur">
+        {message}
+      </p>
+      <div className="flex flex-wrap items-center justify-center gap-[8px]">
+        <button
+          type="button"
+          onClick={onRetry}
+          className="rounded-[8px] border border-newTableBorder px-[16px] py-[8px] text-[14px] font-medium text-newTableText hover:bg-boxHover"
+        >
+          {t('try_again', 'Try again')}
+        </button>
+        <button
+          type="button"
+          onClick={onRefresh}
+          className="rounded-[8px] bg-[#612bd3] px-[16px] py-[8px] text-[14px] font-medium text-white hover:bg-[#5023b8]"
+        >
+          {t('reconnect_channel', 'Reconnect channel')}
+        </button>
+      </div>
+    </div>
+  );
+};
+
 export const RenderAnalytics: FC<{
   integration: Integration;
   date: number;
 }> = (props) => {
   const { integration, date } = props;
-  const [loading, setLoading] = useState(true);
   const fetch = useFetch();
   const user = useUser();
+  const t = useT();
   const showTrends = !!user?.tier?.advanced_analytics;
 
   const load = useCallback(async () => {
-    setLoading(true);
-    const load = (
-      await fetch(`/analytics/${integration.id}?date=${date}`)
-    ).json();
-    setLoading(false);
-    return load;
-  }, [integration, date]);
+    const response = await fetch(`/analytics/${integration.id}?date=${date}`);
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(
+        payload?.message ||
+          t('analytics_load_failed', 'Could not load analytics for this channel.')
+      );
+    }
+    return payload;
+  }, [date, fetch, integration.id, t]);
 
-  const { data } = useSWR(`/analytics-${integration?.id}-${date}`, load, {
-    refreshInterval: 0,
-    refreshWhenHidden: false,
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
-    revalidateIfStale: false,
-    refreshWhenOffline: false,
-    revalidateOnMount: true,
-  });
+  const { data, error, isLoading, mutate } = useSWR(
+    `/analytics-${integration?.id}-${date}`,
+    load,
+    {
+      refreshInterval: 0,
+      refreshWhenHidden: false,
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      revalidateIfStale: false,
+      refreshWhenOffline: false,
+      revalidateOnMount: true,
+    }
+  );
 
   const refreshChannel = useCallback(
     (
@@ -232,13 +291,15 @@ export const RenderAnalytics: FC<{
     []
   );
 
-  const t = useT();
-
   const totals = useMemo(() => {
     return data?.map((p: AnalyticsDataItem) => {
+      const summed =
+        p?.data.reduce((acc: number, curr: { total: number }) => acc + curr.total, 0) || 0;
+      const latest = Number(p?.data[p.data.length - 1]?.total ?? 0);
       const value =
-        (p?.data.reduce((acc: number, curr: { total: number }) => acc + curr.total, 0) || 0) /
-        (p.average ? p.data.length : 1);
+        p?.aggregation === 'latest'
+          ? latest
+          : summed / (p.average && p.data.length ? p.data.length : 1);
       if (p.average) {
         return value.toFixed(2) + '%';
       }
@@ -246,10 +307,22 @@ export const RenderAnalytics: FC<{
     });
   }, [data]);
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center py-[48px]">
         <LoadingComponent />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="grid grid-cols-1">
+        <ErrorState
+          message={error?.message || t('analytics_load_failed', 'Could not load analytics for this channel.')}
+          onRetry={() => mutate()}
+          onRefresh={refreshChannel(integration as any)}
+        />
       </div>
     );
   }
