@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import '@postitza/frontend/components/marketing/marketing.css';
+import { Support } from '@postitza/frontend/components/layout/support';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +16,10 @@ export const metadata: Metadata = {
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="bg-[#0e0e0e] text-white antialiased">{children}</body>
+      <body className="bg-[#0e0e0e] text-white antialiased">
+        {children}
+        <Support />
+      </body>
     </html>
   );
 }

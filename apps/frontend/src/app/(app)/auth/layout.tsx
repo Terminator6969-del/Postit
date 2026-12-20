@@ -8,6 +8,7 @@ import { AttributionComponent } from '@postitza/frontend/components/auth/attribu
 import { LogoTextComponent } from '@postitza/frontend/components/ui/logo-text.component';
 import { MantineWrapper } from '@postitza/react/helpers/mantine.wrapper';
 import { Toaster } from '@postitza/react/toaster/toaster';
+import { Support } from '@postitza/frontend/components/layout/support';
 const ReturnUrlComponent = loadDynamic(() => import('./return.url.component'));
 export default async function AuthLayout({
   children,
@@ -40,6 +41,7 @@ export default async function AuthLayout({
           </div>
         </div>
       </div>
+      <Support />
     </MantineWrapper>
   );
 }
