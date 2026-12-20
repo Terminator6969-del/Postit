@@ -26,10 +26,7 @@ export default function Hero() {
             <span className="text-[13px] font-medium uppercase tracking-[0.22em] text-white/40 sm:text-[15px]">
               OR
             </span>
-            <a
-              href="/auth"
-              className="group inline-flex items-center gap-[6px] rounded-full text-[15px] font-medium text-white transition-colors hover:text-pink sm:text-[18px]"
-            >
+            <span className="inline-flex items-center gap-[6px] text-[15px] font-medium text-white sm:text-[18px]">
               <img
                 src="/agents/bloub-look.webp"
                 alt=""
@@ -39,10 +36,8 @@ export default function Hero() {
                 draggable={false}
                 className="h-[48px] w-[48px] object-contain sm:h-[56px] sm:w-[56px]"
               />
-              <span className="underline decoration-white/25 underline-offset-[5px] transition-colors group-hover:decoration-pink">
-                Let the agent do it for you
-              </span>
-            </a>
+              <span>Let the agent do it for you</span>
+            </span>
           </div>
 
           <div className="min-h-[24px] sm:min-h-[32px]" />
