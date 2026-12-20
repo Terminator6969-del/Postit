@@ -86,18 +86,6 @@ const FEATURE_CARDS = [
     alt: "Draft with AI",
   },
   {
-    tag: "AI Image",
-    title: "Design it with AI",
-    desc: "Design post images in a built-in, Canva-like editor, or generate them from a prompt with AI.",
-    gradient: "box-blue",
-    dir: "flex-col-reverse 2xl:flex-row 2xl:items-center",
-    width: "2xl:w-[1320px]",
-    video: "/videos/design-ai.mp4",
-    desktop: "/images/features/design-ai.webp",
-    mobile: "/images/features/design-ai-mobile.webp",
-    alt: "Design it with AI",
-  },
-  {
     tag: "organizing",
     title: "Built for teams",
     desc: "Invite your team, assign posts, and keep every channel organized in one workspace.",
