@@ -22,7 +22,30 @@ export default function Hero() {
             </h1>
           </div>
 
-          <div className="min-h-[32px] sm:min-h-[44px]" />
+          <div className="mt-[18px] flex flex-wrap items-center justify-center gap-x-[12px] gap-y-[4px] sm:mt-[24px]">
+            <span className="text-[13px] font-medium uppercase tracking-[0.22em] text-white/40 sm:text-[15px]">
+              OR
+            </span>
+            <a
+              href="/auth"
+              className="group inline-flex items-center gap-[6px] rounded-full text-[15px] font-medium text-white transition-colors hover:text-pink sm:text-[18px]"
+            >
+              <img
+                src="/agents/bloub-look.webp"
+                alt=""
+                aria-hidden="true"
+                width={56}
+                height={56}
+                draggable={false}
+                className="h-[48px] w-[48px] object-contain sm:h-[56px] sm:w-[56px]"
+              />
+              <span className="underline decoration-white/25 underline-offset-[5px] transition-colors group-hover:decoration-pink">
+                Let the agent do it for you
+              </span>
+            </a>
+          </div>
+
+          <div className="min-h-[24px] sm:min-h-[32px]" />
 
           <p className="max-w-[335px] text-balance sm:max-w-[771px] text-[18px] leading-[23.44px] sm:text-[22px] sm:leading-[28.64px] font-normal text-[#d1d1d1] text-center">
             Postit is a social media scheduler built in South Africa. Write once, schedule to seven channels,
