@@ -42,6 +42,7 @@ import { ExistingDataContextProvider } from '@postitza/frontend/components/launc
 import { useT } from '@postitza/react/translation/get.transation.service.client';
 import { hasExtension } from '@postitza/helpers/utils/has.extension';
 import { useUser } from '@postitza/frontend/components/layout/user.context';
+import { AgentBloubWorking } from '@postitza/frontend/components/agents/agent.bloub';
 
 export const AgentChat: FC = () => {
   const { backendUrl } = useVariables();
@@ -91,6 +92,7 @@ You can select the channels you want to use from the left menu.
 You can see your previous conversations from the right menu.`
               ),
             }}
+            icons={{ activityIcon: <AgentBloubWorking /> }}
             UserMessage={Message}
             Input={NewInput}
           />
