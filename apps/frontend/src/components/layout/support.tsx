@@ -1,49 +1,44 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 'use client';
 
-import { EventEmitter } from 'events';
-import { useEffect, useState } from 'react';
 import { useVariables } from '@postitza/react/helpers/variable.context';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
 import { ChatbaseComponent } from '@postitza/frontend/components/layout/chatbase.component';
-export const supportEmitter = new EventEmitter();
-export const Support = () => {
-  const [show, setShow] = useState(true);
-  const { discordUrl, isChatBase } = useVariables();
-  const t = useT();
 
-  useEffect(() => {
-    supportEmitter.on('change', setShow);
-    return () => {
-      supportEmitter.off('state', setShow);
-    };
-  }, []);
+const SUPPORT_WHATSAPP = (
+  process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || '27699973243'
+).replace(/\D/g, '');
+
+export const Support = () => {
+  const { isChatBase } = useVariables();
+  const t = useT();
   if (isChatBase) {
     return <ChatbaseComponent />;
   }
-  if (!discordUrl || !show) return null;
+
   return (
-    <div
-      id="support-discord"
-      className="bg-customColor39 w-[194px] h-[58px] fixed end-[20px] bottom-[20px] z-[500] text-[16px] text-customColor40 rounded-[30px] !rounded-br-[0] cursor-pointer flex justify-center items-center gap-[10px]"
-      onClick={() => window.open(discordUrl)}
+    <a
+      id="support-whatsapp"
+      href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(
+        'Hi Postit Support, I need help with...'
+      )}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={t('whatsapp_support', 'WhatsApp Support')}
+      className="group fixed end-[20px] bottom-[20px] z-[500] flex h-[58px] min-w-[194px] cursor-pointer items-center justify-center gap-[10px] whitespace-nowrap rounded-[30px] bg-white px-[18px] text-[16px] font-medium text-black shadow-[0_8px_30px_rgba(0,0,0,0.25)] transition-colors hover:bg-[#25D366] hover:text-white mobile:bottom-[12px] mobile:end-[12px] mobile:h-[52px] mobile:min-w-[176px] mobile:text-[14px]"
     >
-      <div>
-        <svg
-          width="32"
-          height="33"
-          viewBox="0 0 32 33"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="mb-[4px]"
-        >
-          <path
-            d="M26.1303 11.347C24.3138 9.93899 22.134 9.23502 19.8331 9.11768L19.4697 9.4697C21.5284 9.93899 23.345 10.8776 25.0404 12.1683C22.9817 11.1123 20.6807 10.4084 18.2587 10.1737C17.5321 10.0563 16.9266 10.0563 16.2 10.0563C15.4734 10.0563 14.8679 10.0563 14.1413 10.1737C11.7193 10.4084 9.41833 11.1123 7.35963 12.1683C9.05501 10.8776 10.8716 9.93899 12.9303 9.4697L12.5669 9.11768C10.266 9.23502 8.08621 9.93899 6.26972 11.347C4.21101 15.1017 3.1211 19.3257 3 23.6669C4.81649 25.5443 7.35963 26.7177 10.0239 26.7177C10.0239 26.7177 10.8716 25.779 11.477 24.9576C9.90277 24.6057 8.44954 23.7843 7.48074 22.4937C8.32843 22.963 9.17611 23.4323 10.0239 23.7843C11.1138 24.2537 12.2037 24.4883 13.2936 24.723C14.2624 24.8403 15.2312 24.9576 16.2 24.9576C17.1688 24.9576 18.1376 24.8403 19.1064 24.723C20.1963 24.4883 21.2862 24.2537 22.3761 23.7843C23.2239 23.4323 24.0716 22.963 24.9193 22.4937C23.9505 23.7843 22.4972 24.6057 20.923 24.9576C21.5284 25.779 22.3761 26.7177 22.3761 26.7177C25.0404 26.7177 27.5835 25.5443 29.4 23.6669C29.2789 19.3257 28.189 15.1017 26.1303 11.347ZM12.2037 21.555C10.9927 21.555 9.90278 20.499 9.90278 19.2084C9.90278 17.9177 10.9927 16.8617 12.2037 16.8617C13.4147 16.8617 14.5046 17.9177 14.5046 19.2084C14.5046 20.499 13.4147 21.555 12.2037 21.555ZM20.1963 21.555C18.9853 21.555 17.8954 20.499 17.8954 19.2084C17.8954 17.9177 18.9853 16.8617 20.1963 16.8617C21.4073 16.8617 22.4972 17.9177 22.4972 19.2084C22.4972 20.499 21.4073 21.555 20.1963 21.555Z"
-            fill="currentColor"
-          />
-        </svg>
-      </div>
-      <div>{t('discord_support', 'Discord Support')}</div>
-    </div>
+      <svg
+        width="30"
+        height="30"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        className="shrink-0 text-[#25D366] transition-colors group-hover:text-white"
+      >
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+      </svg>
+      <span>{t('whatsapp_support', 'WhatsApp Support')}</span>
+    </a>
   );
 };
