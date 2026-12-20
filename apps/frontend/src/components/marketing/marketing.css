@@ -253,3 +253,48 @@
     animation: none;
   }
 }
+
+@keyframes postit-logo-eyes {
+  0%,
+  34%,
+  100% {
+    transform: translateX(0) scaleY(1);
+  }
+  38%,
+  41% {
+    transform: translateX(0) scaleY(0.08);
+  }
+  44%,
+  52% {
+    transform: translateX(0) scaleY(1);
+  }
+  58% {
+    transform: translateX(-12%) scaleY(1);
+  }
+  62%,
+  70% {
+    transform: translateX(12%) scaleY(1);
+  }
+  74%,
+  84% {
+    transform: translateX(0) scaleY(1);
+  }
+  87% {
+    transform: translateX(0) scaleY(0.08);
+  }
+  90% {
+    transform: translateX(0) scaleY(1);
+  }
+}
+
+.postit-logo-eyes {
+  animation: postit-logo-eyes 7s ease-in-out infinite;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postit-logo-eyes {
+    animation: none;
+  }
+}

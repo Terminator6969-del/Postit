@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AnimatedPostitLogo } from "@postitza/frontend/components/ui/animated.postit.logo";
 
 const TOOLS = [
   { label: "Channels", href: "/#channels" },
@@ -95,11 +96,8 @@ export default function Footer() {
             </a>
           </div>
         </div>
-        <img
-          alt=""
-          width={1188}
-          height={435}
-          src="/postit-logo.png?v=2"
+        <AnimatedPostitLogo
+          decorative
           className="sticky bottom-[-13%] md:bottom-[-32%] max-w-none w-[700px] sm:w-[1188px] h-auto opacity-15"
         />
       </div>
@@ -107,7 +105,7 @@ export default function Footer() {
       <div className="w-full max-w-[1440px] gap-8 pt-[60px] pb-10 sm:pt-16 sm:pb-8 px-5 sm:px-20">
         <div className="flex flex-col lg:flex-row justify-between items-center gap-[60px] text-center sm:text-left text-[18px] leading-[23.4px]">
           <div className="flex flex-col items-center justify-center lg:items-start space-y-3 min-w-[320px]">
-            <img src="/postit-logo.png?v=2" alt="Postit" width={140} height={51} className="h-[40px] w-auto" />
+            <AnimatedPostitLogo className="h-[40px] w-auto" />
             <p>Social media scheduling, built in South Africa.</p>
 
           </div>

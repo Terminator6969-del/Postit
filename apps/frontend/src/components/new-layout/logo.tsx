@@ -4,7 +4,7 @@ export const Logo = () => {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/postit-icon.png?v=3"
+      src="/postit-icon.png?v=5"
       alt="Postit"
       width={60}
       height={60}

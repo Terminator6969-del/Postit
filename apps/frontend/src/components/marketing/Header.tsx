@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AnimatedPostitLogo } from "@postitza/frontend/components/ui/animated.postit.logo";
 export default function Header() {
   const [mobile, setMobile] = useState(false);
 
@@ -10,13 +11,7 @@ export default function Header() {
       <div className="flex justify-between items-center w-full max-w-[1440px] h-[60px] sm:h-[81px] lg:gap-[24px] px-[20px] sm:px-[60px] lg:px-[40px] xl:px-[60px] py-[16px] sm:py-[18px]">
         <div className="flex w-full lg:w-auto lg:shrink-0 justify-between items-center">
           <Link aria-label="Postit home" href="/" className="flex items-center">
-            <img
-              src="/postit-logo.png?v=2"
-              alt="Postit"
-              width={150}
-              height={55}
-              className="h-[34px] w-auto sm:h-[46px]"
-            />
+            <AnimatedPostitLogo className="h-[34px] w-auto sm:h-[46px]" />
           </Link>
           <button
             aria-label="Open menu"

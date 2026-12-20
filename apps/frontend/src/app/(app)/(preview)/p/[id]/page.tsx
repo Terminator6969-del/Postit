@@ -62,7 +62,7 @@ export default async function Auth(
             className="flex items-center gap-[10px] text-textColor"
           >
             <SafeImage
-              src={'/postit-logo.png?v=2'}
+              src={'/postit-logo.png?v=3'}
               width={150}
               height={55}
               alt="Postit"

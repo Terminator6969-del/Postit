@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <html>
       <head>
-        <link rel="icon" type="image/png" href="/postit-icon.png?v=4" sizes="512x512" />
+        <link rel="icon" type="image/png" href="/postit-icon.png?v=5" sizes="512x512" />
       </head>
       <body
         className={clsx(jakartaSans.className, 'dark text-primary !bg-primary')}

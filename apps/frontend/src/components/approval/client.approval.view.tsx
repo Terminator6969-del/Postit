@@ -143,7 +143,7 @@ export const ClientApprovalView: FC = () => {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#0B0B0F] px-6 text-white">
         <div className="max-w-md text-center">
-          <img src="/postit-icon.png" alt="Postit" className="mx-auto mb-5 h-12 w-12 rounded-xl" />
+          <img src="/postit-icon.png?v=5" alt="Postit" className="mx-auto mb-5 h-12 w-12 rounded-xl" />
           <h1 className="text-2xl font-semibold">This link isn&apos;t available</h1>
           <p className="mt-3 text-sm text-white/60">{error}</p>
         </div>
@@ -164,7 +164,7 @@ export const ClientApprovalView: FC = () => {
       <div className="mx-auto max-w-[860px]">
         <header className="flex items-center justify-between border-b border-white/10 pb-4">
           <div className="flex items-center gap-2">
-            <img src="/postit-icon.png" alt="" className="h-8 w-8 rounded-lg" />
+            <img src="/postit-icon.png?v=5" alt="" className="h-8 w-8 rounded-lg" />
             <span className="text-sm font-semibold">Postit</span>
           </div>
           <span className="text-xs uppercase tracking-wider text-white/50">
