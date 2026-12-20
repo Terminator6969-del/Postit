@@ -277,6 +277,18 @@ export const useBillingFeatures = (currentPricing: PricingFeatures) => {
           : currentPricing.posts_per_month,
     });
 
+    if (currentPricing.analytics) {
+      list.push({
+        key: 'billing_analytics',
+        defaultValue: 'Social media analytics',
+      });
+    }
+    if (currentPricing.advanced_analytics) {
+      list.push({
+        key: 'billing_advanced_analytics',
+        defaultValue: 'Advanced analytics and trend comparisons',
+      });
+    }
     if (currentPricing.brand_kit) {
       list.push({
         key: 'billing_brand_kit',

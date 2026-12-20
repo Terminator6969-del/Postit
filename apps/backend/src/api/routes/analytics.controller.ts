@@ -33,6 +33,7 @@ export class AnalyticsController {
   }
 
   @Get('/:integration')
+  @CheckPolicies([AuthorizationActions.Create, Sections.ANALYTICS])
   async getIntegration(
     @GetOrgFromRequest() org: Organization,
     @Param('integration') integration: string,
@@ -42,6 +43,7 @@ export class AnalyticsController {
   }
 
   @Get('/post/:postId')
+  @CheckPolicies([AuthorizationActions.Create, Sections.ANALYTICS])
   async getPostAnalytics(
     @GetOrgFromRequest() org: Organization,
     @Param('postId') postId: string,

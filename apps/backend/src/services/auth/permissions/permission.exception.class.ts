@@ -12,6 +12,7 @@ export enum Sections {
   WEEKLY_REPORT = 'weekly_report',
   CLIENT_APPROVALS = 'client_approvals',
   BULK_UPLOAD = 'bulk_upload',
+  ANALYTICS = 'analytics',
   AI = 'ai',
   IMPORT_FROM_CHANNELS = 'import_from_channels',
   ADMIN = 'admin',

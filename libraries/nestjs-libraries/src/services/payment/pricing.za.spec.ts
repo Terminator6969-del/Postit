@@ -88,6 +88,8 @@ describe('ZA billing catalogue', () => {
       public_api: true,
       webhooks,
       autoPost: hasTeamFeatures,
+      analytics: true,
+      advanced_analytics: hasTeamFeatures,
       brand_kit: hasTeamFeatures,
       weekly_report: hasTeamFeatures,
       client_approvals: hasTeamFeatures,

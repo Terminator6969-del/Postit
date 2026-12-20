@@ -6,6 +6,7 @@ import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import { ChartSocial } from '@postitza/frontend/components/analytics/chart-social';
 import { LoadingComponent } from '@postitza/frontend/components/layout/loading';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
+import { useUser } from '@postitza/frontend/components/layout/user.context';
 
 interface AnalyticsDataItem {
   label: string;
@@ -25,6 +26,7 @@ const TrendIndicator: FC<{ value: number; average?: boolean }> = ({
 
   return (
     <div
+      title="Change across the selected period"
       className={`flex items-center gap-[4px] text-[13px] font-medium ${
         isPositive ? 'text-[#32d583]' : 'text-[#f97066]'
       }`}
@@ -53,11 +55,24 @@ const AnalyticsCard: FC<{
   item: AnalyticsDataItem;
   total: string | number;
   index: number;
-}> = ({ item, total, index }) => {
+  showTrends: boolean;
+}> = ({ item, total, index, showTrends }) => {
   const colorVariants = ['purple', 'green', 'blue'] as const;
   const color = colorVariants[index % colorVariants.length];
 
   const hasDataPoints = item.data.length >= 1;
+  let trend: number | undefined;
+  if (showTrends && item.data.length >= 2) {
+    const first = Number(item.data[0].total);
+    const last = Number(item.data[item.data.length - 1].total);
+    if (Number.isFinite(first) && Number.isFinite(last)) {
+      if (item.average) {
+        trend = last - first;
+      } else if (first > 0) {
+        trend = ((last - first) / first) * 100;
+      }
+    }
+  }
 
   return (
     <div className="group relative">
@@ -87,8 +102,8 @@ const AnalyticsCard: FC<{
               {item.label}
             </span>
           </div>
-          {item.percentageChange !== undefined && (
-            <TrendIndicator value={item.percentageChange} average={item.average} />
+          {trend !== undefined && (
+            <TrendIndicator value={trend} average={item.average} />
           )}
         </div>
 
@@ -175,6 +190,8 @@ export const RenderAnalytics: FC<{
   const { integration, date } = props;
   const [loading, setLoading] = useState(true);
   const fetch = useFetch();
+  const user = useUser();
+  const showTrends = !!user?.tier?.advanced_analytics;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -248,8 +265,17 @@ export const RenderAnalytics: FC<{
           item={item}
           total={totals[index]}
           index={index}
+          showTrends={showTrends}
         />
       ))}
+      {!showTrends && !!data?.length && (
+        <div className="col-span-full text-[12px] text-textItemBlur">
+          {t(
+            'analytics_trends_pro',
+            'Trend comparisons are available on Pro and Ultimate.'
+          )}
+        </div>
+      )}
     </div>
   );
 };

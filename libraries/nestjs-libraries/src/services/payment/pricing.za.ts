@@ -15,6 +15,8 @@ export interface PricingFeatures {
   public_api: boolean;
   webhooks: number;
   autoPost: boolean;
+  analytics?: boolean;
+  advanced_analytics?: boolean;
   brand_kit?: boolean;
   weekly_report?: boolean;
   client_approvals?: boolean;
@@ -81,6 +83,8 @@ export const pricingZa: Record<ZaTier, ZaPlan> = {
       public_api: true,
       webhooks: 2,
       autoPost: false,
+      analytics: true,
+      advanced_analytics: false,
       brand_kit: false,
       weekly_report: false,
       client_approvals: false,
@@ -103,6 +107,8 @@ export const pricingZa: Record<ZaTier, ZaPlan> = {
       public_api: true,
       webhooks: 30,
       autoPost: true,
+      analytics: true,
+      advanced_analytics: true,
       brand_kit: true,
       weekly_report: true,
       client_approvals: true,
@@ -125,6 +131,8 @@ export const pricingZa: Record<ZaTier, ZaPlan> = {
       public_api: true,
       webhooks: 10000,
       autoPost: true,
+      analytics: true,
+      advanced_analytics: true,
       brand_kit: true,
       weekly_report: true,
       client_approvals: true,

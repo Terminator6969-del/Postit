@@ -66,6 +66,9 @@ function planHighlights(tier: ZaTier) {
     `${features.channel} channels`,
     features.team_members ? "Unlimited team members" : "One seat",
     `${count(features.credits)} AI credits a month`,
+    features.advanced_analytics
+      ? "Advanced analytics and trend comparisons"
+      : null,
     features.brand_kit
       ? "Brand Kit, weekly report and client approvals"
       : null,

@@ -77,6 +77,14 @@ export const PlatformAnalytics = () => {
     if (!currentIntegration) {
       return [];
     }
+    if (['tiktok', 'tiktok-business'].includes(currentIntegration.identifier)) {
+      return [
+        {
+          key: 7,
+          value: t('analytics_current_snapshot', 'Current snapshot'),
+        },
+      ];
+    }
     const arr = [];
     if (
       [
