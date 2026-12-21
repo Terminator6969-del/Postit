@@ -49,23 +49,6 @@ export const useMenuItem = () => {
       path: '/launches',
     },
     {
-      name: t('studio', 'Studio'),
-      icon: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="21"
-          height="21"
-          viewBox="0 0 24 24"
-          fill="none"
-        >
-          <rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M8 9.5V14.5L12.5 12L8 9.5Z" fill="currentColor" />
-          <path d="M16 9.5V14.5M18.5 9.5V14.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-      ),
-      path: '/studio',
-    },
-    {
       name: 'Agent',
       icon: <AgentBloubIcon />,
       path: '/agents',

@@ -116,7 +116,6 @@ describe('ZA billing catalogue', () => {
     expect(creditsFor('research_run')).toBe(6);
     expect(creditsFor('research_script')).toBe(2);
     expect(creditsFor('hook_generate')).toBe(2);
-    expect(creditsFor('studio_transcribe')).toBe(2);
     // Sending a post to another channel is free: it is not in the schedule.
     expect(Object.keys(CREDIT_PRICES)).not.toContain('publish');
     expect(Object.values(CREDIT_PRICES).every((value) => value > 0)).toBe(true);

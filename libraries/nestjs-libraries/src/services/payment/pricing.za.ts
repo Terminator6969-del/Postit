@@ -40,7 +40,6 @@ export const CREDIT_PRICES = {
   research_run: 6,
   research_script: 2,
   hook_generate: 2,
-  studio_transcribe: 2,
 } as const;
 
 export type CreditAction = keyof typeof CREDIT_PRICES;
