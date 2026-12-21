@@ -38,15 +38,49 @@ export class ResearchVideoRepository {
     })[]
   ) {
     if (!videos.length) return Promise.resolve({ count: 0 });
-    return this._videos.model.researchVideo.createMany({
-      data: videos.map((video) => ({
-        ...video,
-        organizationId,
-        researchId,
-        scriptBeats: (video.scriptBeats || []) as unknown as any,
-      })),
-      skipDuplicates: true,
-    });
+    return Promise.all(
+      videos.map((video) => {
+        const scriptBeats = (video.scriptBeats || []) as unknown as any;
+        return this._videos.model.researchVideo.upsert({
+          where: {
+            organizationId_platform_externalId: {
+              organizationId,
+              platform: video.platform,
+              externalId: video.externalId,
+            },
+          },
+          update: {
+            researchId,
+            url: video.url,
+            thumbnail: video.thumbnail,
+            title: video.title,
+            creatorId: video.creatorId,
+            creatorName: video.creatorName,
+            creatorUrl: video.creatorUrl,
+            views: video.views,
+            likes: video.likes,
+            comments: video.comments,
+            engagementRate: video.engagementRate,
+            lengthSeconds: video.lengthSeconds,
+            ageDays: video.ageDays,
+            outlierMultiple: video.outlierMultiple,
+            isOutlier: video.isOutlier,
+            formatName: video.formatName,
+            whyItWorks: video.whyItWorks,
+            angle: video.angle,
+            hook: video.hook,
+            scriptBeats,
+            description: video.description,
+          },
+          create: {
+            ...video,
+            organizationId,
+            researchId,
+            scriptBeats,
+          },
+        });
+      })
+    ).then((rows) => ({ count: rows.length }));
   }
 
   async setVault(organizationId: string, id: string, inVault: boolean) {
