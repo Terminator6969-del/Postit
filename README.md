@@ -41,6 +41,9 @@ The frontend runs on `http://localhost:4200`.
 - Temporal visibility store moved from Elasticsearch to Postgres.
 - Upstream marketing, testimonials and fake social proof removed.
 - Terms and Privacy pages added under `/terms` and `/privacy`.
+- **Outlier Lab** research: enter a website or niche, scan live YouTube Shorts,
+  score measured outliers per channel and turn proven formats into hooks and
+  scripts (see [`docs/RESEARCH.md`](docs/RESEARCH.md)).
 
 ## AGPL compliance
 

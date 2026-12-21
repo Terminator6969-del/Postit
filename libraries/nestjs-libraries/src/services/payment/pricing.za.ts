@@ -37,6 +37,8 @@ export const CREDIT_PRICES = {
   clipping_minute: 1,
   agent_message: 2,
   agent_tool_step: 1,
+  research_run: 6,
+  research_script: 2,
 } as const;
 
 export type CreditAction = keyof typeof CREDIT_PRICES;

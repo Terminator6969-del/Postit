@@ -1,0 +1,91 @@
+# Outlier Lab (Research)
+
+Postit's Research page answers: *“Which short-form formats are already working
+for this business or niche, and what should we make next?”*
+
+It is a research-and-scripting workflow, not a video editor.
+
+## What a run does
+
+1. Accepts a website URL or a plain-language niche.
+2. For a website, safely reads the public visible copy (no private-network
+   destinations, script execution or embedded credentials).
+3. Uses the AI planner to name the narrow commercial niche, audience, offer and
+   five YouTube search queries.
+4. Reads live public YouTube Shorts search cards, de-duplicates the results and
+   opens the strongest candidates for exact view counts, upload age, channel
+   identity and description.
+5. Reads each channel's public RSS feed and computes the median view count of
+   its recent uploads, excluding the candidate.
+6. Scores the candidate against that baseline and asks the AI analyst for:
+   proven sub-niches, repeatable formats (hook formula, structure, why it works)
+   and one insight per analysed video (why it is working, an angle for this
+   business and a short script spine).
+7. Persists the full brief and report in `ResearchRun`. A user can open any
+   outlier and generate a shootable vertical-video script; it is stored in
+   `ResearchScript`.
+
+## Definitions (shown in the UI)
+
+- **Outlier:** an exact video view count at least **2× the channel's median
+  recent-upload view count**, and at least **1,000 views**.
+- **Channel baseline:** median views across the channel's recent RSS uploads
+  (currently up to 15), excluding the candidate video.
+- **Proven:** observed in this research sample only. It is not a forecast or a
+  guarantee.
+- **Scanned:** unique public Shorts search cards found.
+- **Analysed:** videos whose full watch page and channel baseline were checked.
+
+Views and baselines are measured public YouTube data captured at run time. The
+executive summary, sub-niche descriptions, formats, hooks, angles and scripts
+are AI interpretation of that evidence. Every outlier links to the source short.
+
+## Current scope
+
+- Source: **YouTube Shorts only** (public search, watch pages and RSS). No
+  OAuth connection is required and no YouTube API key is needed.
+- Instagram Reels and TikTok are not sources yet. Do not imply otherwise in
+  product copy or sales.
+- The first release uses up to 18 detail-enriched Shorts per run, in batches of
+  four with one retry, then sends the top 12 signals to the analyst.
+- It does not fetch full video transcripts yet. The evidence is title,
+  description, exact views, age, channel and channel baseline. Transcript
+  breakdowns are a future improvement.
+
+## API
+
+- `GET /research` — the current organization's recent runs.
+- `POST /research` — body `{ "input": "https://example.co.za" }` or
+  `{ "input": "a clear niche" }`.
+- `GET /research/:id` — one run with its generated scripts.
+- `POST /research/:id/script` — body
+  `{ "outlierId": "<videoId>", "tone": "punchy|warm|expert" }`.
+- All routes are authenticated and organized by the standard auth middleware.
+  Create routes require the `ai` subscription ability.
+
+## Credits
+
+- Deep research run: **6 AI credits**.
+- Generated script: **2 AI credits**.
+- A failed run or script attempt is refunded.
+
+## Storage
+
+- `ResearchRun`: organization, input mode, input, website, niche, report JSON and
+  timestamps.
+- `ResearchScript`: research run, source outlier id, title, script JSON and
+  timestamp.
+- Models are applied by the existing production `prisma db push` during release.
+
+## Deliberate limitations
+
+- YouTube may occasionally rate-limit public page reads; detail fetching is
+  batched and retried. A run with fewer than one usable Short returns a clear
+  error and refunds its credits.
+- A channel with no usable RSS history gets a null baseline and cannot be
+  labelled an outlier.
+- Old evergreen outliers remain in the evidence and show their age. The ranking
+  weights freshness when choosing which candidates to inspect, but does not
+  hide old proof.
+- The report is a directional research snapshot, not an audience-size estimate
+  and not a guarantee of views.
