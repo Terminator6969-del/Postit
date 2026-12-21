@@ -75,16 +75,17 @@ fewer will break publishing or analytics; requesting more triggers extra review.
 - **Provider file:** `youtube.provider.ts`, identifier `youtube`
 - **Redirect URI:** `{FRONTEND_URL}/integrations/social/youtube`
 - **Portal:** https://console.cloud.google.com/apis/credentials
-- **API to enable:** YouTube Data API v3
+- **APIs to enable:** YouTube Data API v3 and YouTube Analytics API
 - **Scopes:**
   `https://www.googleapis.com/auth/userinfo.profile`,
   `https://www.googleapis.com/auth/userinfo.email`,
-  `https://www.googleapis.com/auth/youtube`,
-  `https://www.googleapis.com/auth/youtube.force-ssl`,
   `https://www.googleapis.com/auth/youtube.readonly`,
   `https://www.googleapis.com/auth/youtube.upload`,
-  `https://www.googleapis.com/auth/youtubepartner`,
   `https://www.googleapis.com/auth/yt-analytics.readonly`
+- **Scope note (21 Dec 2026):** removed the broad `youtube`,
+  `youtube.force-ssl` and `youtubepartner` scopes after confirming the provider
+  only needs channel/video reads, uploads with thumbnails, and analytics.
+  Requesting fewer scopes makes the Google OAuth review easier.
 - **Env keys:** `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`
 - **Review:** OAuth consent screen needs verification; the default daily quota
   may need raising once real users are connected.

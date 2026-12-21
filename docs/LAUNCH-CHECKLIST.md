@@ -140,6 +140,16 @@ Legend: `[ ]` todo · `[x]` done · `(you)` / `(me)` / `(both)`
 - [ ] Connect a real account and publish one post `(both)`
 - [ ] Confirm the post appears on the platform, not just in our calendar `(both)`
 
+### Review status — checked 21 Dec 2026
+
+| Platform | Live portal status |
+|---|---|
+| TikTok | **Approved — live in production** since 18 Dec 2026, 1:47 PM. History shows Under review → Live in production at 11:58 AM. |
+| Meta (Facebook + Instagram) | **Business verification is still In review** (resubmitted 16 Dec). App Review has **not** been submitted: the verification step is incomplete and “Submit for review” is disabled. |
+| Pinterest | **Trial access pending** — “Your request is still being reviewed. You'll receive an email once there's an update.” App is on Production Limited. |
+| YouTube / Google | YouTube Analytics API enabled; OAuth consent screen now requests the 5 minimal scopes. **Verification is required and not yet submitted** — Google still needs a scope justification saved and a YouTube demo-video link. |
+| LinkedIn / Threads | Removed — not in review. |
+
 ---
 
 ## 5. Before the first paying customer
