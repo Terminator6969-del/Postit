@@ -19,8 +19,10 @@ calendar draft. It is deliberately a transcript-first editor, not a timeline.
 5. Render a 1080×1920 MP4 with ffmpeg. The source video is untouched; the
    output is saved into Postit's Media library and returned for preview/download.
 6. Add a caption, choose connected channels and a draft date/time, then create a
-   real calendar draft using the existing Postit post service. The response
-   includes the organization's existing client-approval link.
+   real calendar draft using the existing Postit post service. The Studio UI
+   then requests the organization's existing client-approval link from the
+   entitlement-guarded `/posts/approval-link` endpoint. The link is omitted for
+   plans without client approvals.
 
 ## API
 
@@ -36,7 +38,12 @@ calendar draft. It is deliberately a transcript-first editor, not a timeline.
 ## Limits and honest boundaries
 
 - Transcription is limited to videos up to 180 seconds and requires an audio
-  track. No separate Deepgram/Runpod contract is required for Studio.
+  track. No separate Deepgram/Runpod contract is required for Studio. The
+  gateway call aborts at 120 seconds and is refunded; failures are refunded.
+- Rendering is capped at 60 kept segments and 180 seconds of kept video per
+  render and one concurrent render per organization. The `/api/studio/` nginx
+  block allows up to 300 seconds, so a slow request is not cut off while the
+  backend keeps working.
 - The first release has no persistent edit timeline/autosave: transcript edits
   live in the browser until you render. The rendered media and created draft
   are persisted.
