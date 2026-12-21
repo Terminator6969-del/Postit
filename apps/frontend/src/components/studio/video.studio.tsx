@@ -112,7 +112,6 @@ export const VideoStudio: FC = () => {
     setTranscribing(true);
     setStudioError(null);
     setRender(null);
-    setDraft(null);
     try {
       const response = await fetch('/studio/transcribe', {
         method: 'POST',
@@ -138,7 +137,6 @@ export const VideoStudio: FC = () => {
   const updateSegment = (id: string, update: Partial<Segment>) => {
     setSegments((current) => current.map((segment) => (segment.id === id ? { ...segment, ...update } : segment)));
     setRender(null);
-    setDraft(null);
   };
 
   const handleTime = () => {
@@ -160,8 +158,6 @@ export const VideoStudio: FC = () => {
     if (!sourceId || !keptSegments.length || rendering) return;
     setRendering(true);
     setStudioError(null);
-    setRender(null);
-    setDraft(null);
     try {
       const response = await fetch('/studio/render', {
         method: 'POST',
@@ -194,17 +190,7 @@ export const VideoStudio: FC = () => {
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(error(data));
-      let approvalUrl: string | undefined;
-      try {
-        const approvalResponse = await fetch('/posts/approval-link');
-        if (approvalResponse.ok) {
-          const approvalData = await approvalResponse.json().catch(() => null);
-          approvalUrl = approvalData?.url;
-        }
-      } catch {
-        approvalUrl = undefined;
-      }
-      setDraft({ ...(data || {}), approvalUrl });
+      setDraft(data || {});
       toaster.show('Draft created in your calendar');
     } catch (err) {
       setStudioError(err instanceof Error ? err.message : 'Could not create a calendar draft');
@@ -232,14 +218,12 @@ export const VideoStudio: FC = () => {
             ) : sources.length ? (
               <select
                 value={sourceId}
-                disabled={transcribing || rendering}
                 onChange={(event) => {
                   setSourceId(event.target.value);
                   setTranscript(null);
                   setSegments([]);
                   setRender(null);
                   setDraft(null);
-                  setCaption('');
                 }}
                 aria-label="Source video"
                 className="mt-[6px] w-full rounded-[8px] border border-blockSeparator bg-input p-[9px] text-[13px] text-inputText outline-none focus:border-btnPrimary"
@@ -252,7 +236,7 @@ export const VideoStudio: FC = () => {
           </div>
           <button
             type="button"
-            disabled={!sourceId || transcribing || rendering}
+            disabled={!sourceId || transcribing}
             onClick={transcribe}
             className="h-[40px] rounded-[8px] bg-btnPrimary px-[14px] text-[12px] font-[600] text-white disabled:opacity-50"
           >
@@ -310,7 +294,7 @@ export const VideoStudio: FC = () => {
               <section className="flex flex-col gap-[6px] rounded-[14px] border border-blockSeparator bg-newBgLineColor p-[12px]">
                 <div className="flex items-center justify-between">
                   <div className="text-[11px] font-[600] uppercase tracking-[0.13em] text-textItemBlur">Transcript</div>
-                  <button type="button" onClick={() => { setSegments(transcript.segments.map((segment) => ({ ...segment, cut: false }))); setRender(null); setDraft(null); }} className="text-[11px] text-textItemBlur hover:text-newTextColor">
+                  <button type="button" onClick={() => { setSegments(transcript.segments.map((segment) => ({ ...segment, cut: false }))); setRender(null); }} className="text-[11px] text-textItemBlur hover:text-newTextColor">
                     Restore all
                   </button>
                 </div>
@@ -347,22 +331,22 @@ export const VideoStudio: FC = () => {
                 <div className="mt-[10px] grid grid-cols-2 gap-[9px]">
                   <label className="flex flex-col gap-[4px] text-[11px] text-textItemBlur">
                     Caption colour
-                    <input type="color" value={style.color} onChange={(event) => { setStyle((current) => ({ ...current, color: event.target.value })); setRender(null); setDraft(null); }} className="h-[32px] w-full cursor-pointer rounded-[5px] border border-blockSeparator bg-input p-[2px]" />
+                    <input type="color" value={style.color} onChange={(event) => { setStyle((current) => ({ ...current, color: event.target.value })); setRender(null); }} className="h-[32px] w-full cursor-pointer rounded-[5px] border border-blockSeparator bg-input p-[2px]" />
                   </label>
                   <label className="flex flex-col gap-[4px] text-[11px] text-textItemBlur">
                     Caption size · {style.fontSize}
-                    <input type="range" min="42" max="112" value={style.fontSize} onChange={(event) => { setStyle((current) => ({ ...current, fontSize: Number(event.target.value) })); setRender(null); setDraft(null); }} className="mt-[8px] w-full accent-[var(--new-btn-primary)]" />
+                    <input type="range" min="42" max="112" value={style.fontSize} onChange={(event) => { setStyle((current) => ({ ...current, fontSize: Number(event.target.value) })); setRender(null); }} className="mt-[8px] w-full accent-[var(--new-btn-primary)]" />
                   </label>
                   <label className="flex flex-col gap-[4px] text-[11px] text-textItemBlur">
                     Position
-                    <select value={style.position} onChange={(event) => { setStyle((current) => ({ ...current, position: event.target.value as Style['position'] })); setRender(null); setDraft(null); }} className="rounded-[7px] border border-blockSeparator bg-input px-[7px] py-[6px] text-[12px] text-inputText">
+                    <select value={style.position} onChange={(event) => { setStyle((current) => ({ ...current, position: event.target.value as Style['position'] })); setRender(null); }} className="rounded-[7px] border border-blockSeparator bg-input px-[7px] py-[6px] text-[12px] text-inputText">
                       <option value="bottom">Bottom safe area</option>
                       <option value="middle">Middle</option>
                       <option value="top">Top</option>
                     </select>
                   </label>
                   <label className="flex items-center gap-[7px] self-end pb-[6px] text-[12px]">
-                    <input type="checkbox" checked={style.uppercase} onChange={(event) => { setStyle((current) => ({ ...current, uppercase: event.target.checked })); setRender(null); setDraft(null); }} />
+                    <input type="checkbox" checked={style.uppercase} onChange={(event) => { setStyle((current) => ({ ...current, uppercase: event.target.checked })); setRender(null); }} />
                     Uppercase captions
                   </label>
                 </div>
@@ -370,7 +354,7 @@ export const VideoStudio: FC = () => {
                   <div className="mt-[10px] flex flex-wrap items-center gap-[5px]">
                     <span className="text-[10px] text-textItemBlur">Brand Kit colours:</span>
                     {brandColors.map((color) => (
-                      <button key={color} type="button" onClick={() => { setStyle((current) => ({ ...current, color })); setRender(null); setDraft(null); }} title={color} className="h-[20px] w-[20px] rounded-full border border-white/30" style={{ background: color }} />
+                      <button key={color} type="button" onClick={() => setStyle((current) => ({ ...current, color }))} title={color} className="h-[20px] w-[20px] rounded-full border border-white/30" style={{ background: color }} />
                     ))}
                   </div>
                 )}

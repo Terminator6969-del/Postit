@@ -1,8 +1,6 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   BadRequestException,
-  HttpException,
-  HttpStatus,
   Injectable,
   NotFoundException,
   ServiceUnavailableException,
@@ -31,8 +29,6 @@ import { StudioDraftDto, RenderStudioDto, StudioStyleDto } from '@postitza/nestj
 const execFile = promisify(execFileCb);
 const VIDEO_EXTENSIONS = /\.(mp4|mov|webm|m4v)(?:$|[?#])/i;
 const MAX_TRANSCRIBE_SECONDS = 180;
-const MAX_RENDER_SECONDS = 180;
-const MAX_RENDER_SEGMENTS = 60;
 
 export interface StudioSegment {
   id: string;
@@ -156,7 +152,6 @@ function buildAss(
 @Injectable()
 export class StudioService {
   private readonly storage = UploadFactory.createStorage();
-  private readonly renderingOrganizations = new Set<string>();
 
   constructor(
     private readonly _media: PrismaRepository<'media'>,
@@ -180,7 +175,7 @@ export class StudioService {
   private toSource(media: any): StudioSource {
     return {
       id: media.id,
-      name: media.originalName || media.name,
+      name: media.name,
       path: media.path,
       thumbnail: media.thumbnail || null,
       createdAt:
@@ -191,21 +186,15 @@ export class StudioService {
   }
 
   async listSources(organizationId: string): Promise<StudioSource[]> {
-    const extensionEnds = ['.mp4', '.mov', '.webm', '.m4v'];
     const media = await this._media.model.media.findMany({
-      where: {
-        organizationId,
-        deletedAt: null,
-        status: 'ready',
-        OR: extensionEnds.flatMap((extension) => [
-          { name: { endsWith: extension, mode: 'insensitive' as const } },
-          { originalName: { endsWith: extension, mode: 'insensitive' as const } },
-        ]),
-      },
+      where: { organizationId, deletedAt: null, status: 'ready' },
       orderBy: { createdAt: 'desc' },
       take: 80,
     });
-    return media.slice(0, 24).map((item) => this.toSource(item));
+    return media
+      .filter((item) => VIDEO_EXTENSIONS.test(item.name || item.path))
+      .slice(0, 24)
+      .map((item) => this.toSource(item));
   }
 
   private async probe(mediaPath: string) {
@@ -222,7 +211,7 @@ export class StudioService {
           'json',
           mediaPath,
         ],
-        { timeout: 20_000, maxBuffer: 1024 * 1024 }
+        { timeout: 45_000, maxBuffer: 1024 * 1024 }
       );
       stdout = result.stdout;
     } catch (error: any) {
@@ -256,9 +245,8 @@ export class StudioService {
     }
 
     const charge = await this._subscriptionService.chargeAction(organization, 'studio_transcribe');
-    let dir = '';
+    const dir = await mkdtemp(join(tmpdir(), 'postit-studio-'));
     try {
-      dir = await mkdtemp(join(tmpdir(), 'postit-studio-'));
       const audioPath = join(dir, 'audio.mp3');
       await execFile(
         ffmpegPath(),
@@ -280,15 +268,13 @@ export class StudioService {
           '32k',
           audioPath,
         ],
-        { timeout: 60_000, maxBuffer: 1024 * 1024 }
+        { timeout: 150_000, maxBuffer: 1024 * 1024 }
       );
       const audio = await readFile(audioPath);
       const gateway = createGatewayProvider({ apiKey: aiApiKey('draft') });
       const result = await transcribe({
         model: gateway.transcription(process.env.AI_MODEL_TRANSCRIBE || 'openai/whisper-1'),
         audio: new Uint8Array(audio),
-        abortSignal: AbortSignal.timeout(120_000),
-        maxRetries: 0,
         providerOptions: {
           openai: { timestampGranularities: ['segment'] },
           gateway: { timestampGranularities: ['segment'] },
@@ -322,28 +308,13 @@ export class StudioService {
       };
     } catch (error) {
       await this._subscriptionService.refundAction(organization.id, charge);
-      if ((error as any)?.name === 'TimeoutError' || (error as any)?.name === 'AbortError') {
-        throw new ServiceUnavailableException('Transcription took too long. Your credits were refunded — please try again.');
-      }
       throw error;
     } finally {
-      if (dir) await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+      await rm(dir, { recursive: true, force: true }).catch(() => undefined);
     }
   }
 
   async render(organization: Organization, dto: RenderStudioDto) {
-    if (this.renderingOrganizations.has(organization.id)) {
-      throw new HttpException('A Studio render is already running. Wait for it to finish.', HttpStatus.TOO_MANY_REQUESTS);
-    }
-    this.renderingOrganizations.add(organization.id);
-    try {
-      return await this.renderNow(organization, dto);
-    } finally {
-      this.renderingOrganizations.delete(organization.id);
-    }
-  }
-
-  private async renderNow(organization: Organization, dto: RenderStudioDto) {
     const media = await this.ownedMedia(organization.id, dto.mediaId);
     const info = await this.probe(media.path);
     const duration = info.durationSeconds || Infinity;
@@ -358,13 +329,6 @@ export class StudioService {
       .sort((a, b) => a.start - b.start);
     if (!kept.length) {
       throw new BadRequestException('Keep at least one transcript segment before rendering.');
-    }
-    if (kept.length > MAX_RENDER_SEGMENTS) {
-      throw new BadRequestException(`A Studio render can contain at most ${MAX_RENDER_SEGMENTS} kept segments.`);
-    }
-    const totalDuration = kept.reduce((sum, segment) => sum + segment.end - segment.start, 0);
-    if (totalDuration > MAX_RENDER_SECONDS) {
-      throw new BadRequestException(`A Studio render currently supports up to ${MAX_RENDER_SECONDS / 60} minutes of kept video.`);
     }
     const style = safeStyle(dto.style);
     const dir = await mkdtemp(join(tmpdir(), 'postit-studio-'));
@@ -437,8 +401,7 @@ export class StudioService {
         'video/mp4',
         'mp4'
       );
-      const label = (media.originalName || media.name).replace(/\.[^.]+$/, '');
-      const renderName = `Studio - ${label}.mp4`;
+      const renderName = `Studio - ${media.name.replace(/\.[^.]+$/, '')}.mp4`;
       const saved = await this._mediaService.saveFile(
         organization.id,
         uploaded.originalname || uploaded.filename || `${uploaded.filename}`,
@@ -502,6 +465,7 @@ export class StudioService {
     };
     const mapped = await this._postsService.mapTypeToPost(raw, organization.id);
     const created = await this._postsService.createPost(organization.id, mapped, 'WEB');
-    return { posts: created };
+    const approval = this._postsService.getApprovalLink(organization);
+    return { ...created, approvalUrl: approval.url };
   }
 }

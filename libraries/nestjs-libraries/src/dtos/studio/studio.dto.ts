@@ -1,6 +1,5 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
-  ArrayMaxSize,
   ArrayMinSize,
   IsArray,
   IsBoolean,
@@ -65,7 +64,6 @@ export class RenderStudioDto {
 
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(60)
   @ValidateNested({ each: true })
   @Type(() => StudioSegmentDto)
   segments: StudioSegmentDto[];
@@ -88,7 +86,6 @@ export class StudioDraftDto {
 
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(10)
   @IsString({ each: true })
   integrationIds: string[];
 
