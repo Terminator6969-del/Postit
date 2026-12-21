@@ -87,8 +87,11 @@ fewer will break publishing or analytics; requesting more triggers extra review.
   only needs channel/video reads, uploads with thumbnails, and analytics.
   Requesting fewer scopes makes the Google OAuth review easier.
 - **Env keys:** `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`
-- **Review:** OAuth consent screen needs verification; the default daily quota
-  may need raising once real users are connected.
+- **Review:** Verification submitted 21 Dec 2026 and under review. Google's
+  Trust and Safety team confirmed receipt: allow 4–6 weeks, with a first email
+  expected within 3–5 days. Branding is verified; the scope justification and
+  [unlisted demo video](https://youtu.be/mNjhRFGmyJc) are saved. The default
+  daily quota may need raising once real users are connected.
 
 ### 5. Pinterest
 - **Provider file:** `pinterest.provider.ts`, identifier `pinterest`
