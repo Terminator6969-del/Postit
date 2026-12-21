@@ -3,6 +3,7 @@
 
 import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
+import { ResearchNav } from './research.nav';
 import clsx from 'clsx';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import { useToaster } from '@postitza/react/toaster/toaster';
@@ -314,6 +315,7 @@ export const VideoLibrary: FC = () => {
   return (
     <div className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-newBgColorInner p-[18px] mobile:p-[10px]">
       <div className="mx-auto flex w-full max-w-[1650px] flex-col gap-[14px]">
+        <ResearchNav />
         <section className="flex flex-wrap items-start justify-between gap-[12px]">
           <div>
             <div className="text-[11px] uppercase tracking-[0.16em] text-textItemBlur">Research · video library</div>

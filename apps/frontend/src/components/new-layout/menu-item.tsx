@@ -4,14 +4,15 @@ import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 import Link from 'next/link';
 
-export const MenuItem: FC<{ label: string; icon: ReactNode; path: string; onClick?: () => void }> = ({
+export const MenuItem: FC<{ label: string; icon: ReactNode; path: string; onClick?: () => void; forceActive?: boolean }> = ({
   label,
   icon,
   path,
   onClick,
+  forceActive,
 }) => {
   const currentPath = usePathname();
-  const isActive = currentPath.indexOf(path) === 0;
+  const isActive = forceActive ?? currentPath.indexOf(path) === 0;
 
   const className = clsx(
     'group w-full minCustom:h-[68px] custom:h-[58px] py-[10px] px-[6px] minCustom:gap-[6px] custom:gap-[4px] flex flex-col font-[600] items-center justify-center rounded-[12px] hover:text-textItemFocused hover:bg-boxFocused transition-colors',

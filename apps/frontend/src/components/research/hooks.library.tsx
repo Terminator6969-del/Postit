@@ -3,6 +3,7 @@
 
 import React, { FC, useCallback, useState } from 'react';
 import useSWR from 'swr';
+import { ResearchNav } from './research.nav';
 import clsx from 'clsx';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import { useToaster } from '@postitza/react/toaster/toaster';
@@ -90,6 +91,7 @@ export const HooksLibrary: FC = () => {
   return (
     <div className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-newBgColorInner p-[18px] mobile:p-[10px]">
       <div className="mx-auto flex w-full max-w-[1450px] flex-col gap-[15px]">
+        <ResearchNav />
         <section
           className="rounded-[18px] border border-white/10 p-[22px] text-white mobile:p-[16px]"
           style={{

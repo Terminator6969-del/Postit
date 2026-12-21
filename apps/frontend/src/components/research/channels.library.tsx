@@ -3,6 +3,7 @@
 
 import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
+import { ResearchNav } from './research.nav';
 import clsx from 'clsx';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import { useToaster } from '@postitza/react/toaster/toaster';
@@ -114,6 +115,7 @@ export const ChannelsLibrary: FC = () => {
   return (
     <div className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-newBgColorInner p-[18px] mobile:p-[10px]">
       <div className="mx-auto flex w-full max-w-[1450px] flex-col gap-[15px]">
+        <ResearchNav />
         <section className="rounded-[18px] border border-blockSeparator bg-newBgLineColor p-[22px] mobile:p-[16px]">
           <div className="text-[11px] uppercase tracking-[0.16em] text-btnPrimary">Channel discovery</div>
           <h2 className="mt-[6px] max-w-[850px] text-[32px] font-[700] leading-[1.12] mobile:text-[25px]">
