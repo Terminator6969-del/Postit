@@ -48,6 +48,7 @@ import {
 import { AnnouncementsController } from '@postitza/backend/api/routes/announcements.controller';
 import { AdminController } from '@postitza/backend/api/routes/admin.controller';
 import { ResearchController } from '@postitza/backend/api/routes/research.controller';
+import { StudioController } from '@postitza/backend/api/routes/studio.controller';
 import { AuthProviderManager } from '@postitza/backend/services/auth/providers/providers.manager';
 import { GithubProvider } from '@postitza/backend/services/auth/providers/github.provider';
 import { GoogleProvider } from '@postitza/backend/services/auth/providers/google.provider';
@@ -78,6 +79,7 @@ const authenticatedController = [
   AnnouncementsController,
   AdminController,
   ResearchController,
+  StudioController,
 ];
 @Module({
   imports: [UploadModule],
