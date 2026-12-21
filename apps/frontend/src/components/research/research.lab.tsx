@@ -193,10 +193,10 @@ export const ResearchLab: FC = () => {
   );
 
   const writeScript = useCallback(
-    async (outlierId: string) => {
+    async (outlierId: string, forceNew = false) => {
       if (!active || scriptLoading) return;
       const saved = active.scripts?.find((script) => script.outlierId === outlierId);
-      if (saved) {
+      if (saved && !forceNew) {
         setFocusScript(saved);
         setScriptOutlierId(outlierId);
         document.getElementById('script-studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -649,9 +649,10 @@ export const ResearchLab: FC = () => {
                 {focusScript && (
                   <ScriptStudio
                     record={focusScript}
-                    tone={tone}
                     copyText={copyText}
                     onClose={() => setFocusScript(null)}
+                    onRegenerate={() => writeScript(focusScript.outlierId, true)}
+                    regenerating={scriptLoading === focusScript.outlierId}
                   />
                 )}
 
@@ -669,10 +670,11 @@ export const ResearchLab: FC = () => {
 
 const ScriptStudio: FC<{
   record: SavedScript;
-  tone: Tone;
   copyText: (text: string, label: string) => Promise<void>;
   onClose: () => void;
-}> = ({ record, tone, copyText, onClose }) => {
+  onRegenerate: () => void;
+  regenerating: boolean;
+}> = ({ record, copyText, onClose, onRegenerate, regenerating }) => {
   const script = record.script;
   return (
     <section id="script-studio" className="scroll-mt-[18px] rounded-[16px] border border-btnPrimary bg-newBgLineColor p-[18px]">
@@ -681,7 +683,7 @@ const ScriptStudio: FC<{
           <div className="text-[11px] uppercase tracking-[0.16em] text-btnPrimary">Script studio · saved</div>
           <h2 className="mt-[4px] text-[24px] font-[700] leading-[1.2]">{script.title}</h2>
           <div className="mt-[5px] text-[12px] text-textItemBlur">
-            {script.formatName} · ~{script.targetDurationSeconds}s · {tone} tone
+            {script.formatName} · ~{script.targetDurationSeconds}s
           </div>
         </div>
         <button type="button" onClick={onClose} className="rounded-[6px] px-[8px] py-[4px] text-[20px] leading-none text-textItemBlur hover:bg-newTableHeader hover:text-newTextColor" aria-label="Close script">
@@ -739,6 +741,9 @@ const ScriptStudio: FC<{
       <div className="mt-[13px] flex flex-wrap gap-[7px]">
         <button type="button" onClick={() => copyText(scriptToText(script), 'Full script')} className="rounded-[8px] bg-btnPrimary px-[13px] py-[8px] text-[12px] font-[600] text-white">
           Copy full script
+        </button>
+        <button type="button" disabled={regenerating} onClick={onRegenerate} className="rounded-[8px] border border-blockSeparator px-[13px] py-[8px] text-[12px] text-newTextColor hover:bg-newTableHeader disabled:opacity-50">
+          {regenerating ? 'Writing another version…' : 'Write another version'}
         </button>
         <button
           type="button"
