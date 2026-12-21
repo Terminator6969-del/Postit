@@ -1,0 +1,134 @@
+// Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
+import { Injectable } from '@nestjs/common';
+import { PrismaRepository } from '@postitza/nestjs-libraries/database/prisma/prisma.service';
+import {
+  ResearchVideoRecord,
+  VideoLibraryFilters,
+} from '@postitza/nestjs-libraries/research/research.types';
+
+@Injectable()
+export class ResearchVideoRepository {
+  constructor(
+    private _videos: PrismaRepository<'researchVideo'>,
+    private _filters: PrismaRepository<'videoSavedFilter'>
+  ) {}
+
+  listVideos(organizationId: string) {
+    return this._videos.model.researchVideo.findMany({
+      where: { organizationId },
+      orderBy: { createdAt: 'desc' },
+      take: 500,
+    });
+  }
+
+  async importedResearchIds(organizationId: string) {
+    const rows = await this._videos.model.researchVideo.findMany({
+      where: { organizationId, researchId: { not: null } },
+      distinct: ['researchId'],
+      select: { researchId: true },
+    });
+    return new Set(rows.map((row) => row.researchId).filter(Boolean) as string[]);
+  }
+
+  importVideos(
+    organizationId: string,
+    researchId: string,
+    videos: (Omit<ResearchVideoRecord, 'id' | 'createdAt' | 'inVault'> & {
+      inVault?: boolean;
+    })[]
+  ) {
+    if (!videos.length) return Promise.resolve({ count: 0 });
+    return this._videos.model.researchVideo.createMany({
+      data: videos.map((video) => ({
+        ...video,
+        organizationId,
+        researchId,
+        scriptBeats: (video.scriptBeats || []) as unknown as any,
+      })),
+      skipDuplicates: true,
+    });
+  }
+
+  async setVault(organizationId: string, id: string, inVault: boolean) {
+    const result = await this._videos.model.researchVideo.updateMany({
+      where: { id, organizationId },
+      data: { inVault },
+    });
+    if (!result.count) return null;
+    return this._videos.model.researchVideo.findFirst({
+      where: { id, organizationId },
+    });
+  }
+
+  findVideo(organizationId: string, platform: string, externalId: string) {
+    return this._videos.model.researchVideo.findUnique({
+      where: {
+        organizationId_platform_externalId: {
+          organizationId,
+          platform,
+          externalId,
+        },
+      },
+    });
+  }
+
+  async addVideo(
+    organizationId: string,
+    video: Omit<ResearchVideoRecord, 'id' | 'createdAt' | 'inVault'> & {
+      inVault?: boolean;
+    }
+  ) {
+    return this._videos.model.researchVideo.upsert({
+      where: {
+        organizationId_platform_externalId: {
+          organizationId,
+          platform: video.platform,
+          externalId: video.externalId,
+        },
+      },
+      update: {
+        thumbnail: video.thumbnail,
+        title: video.title,
+        views: video.views,
+        likes: video.likes,
+        comments: video.comments,
+        engagementRate: video.engagementRate,
+        lengthSeconds: video.lengthSeconds,
+        ageDays: video.ageDays,
+        outlierMultiple: video.outlierMultiple,
+        isOutlier: video.isOutlier,
+        description: video.description,
+        scriptBeats: (video.scriptBeats || []) as unknown as any,
+      },
+      create: {
+        ...video,
+        organizationId,
+        scriptBeats: (video.scriptBeats || []) as unknown as any,
+      },
+    });
+  }
+
+  listFilters(organizationId: string) {
+    return this._filters.model.videoSavedFilter.findMany({
+      where: { organizationId },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+  }
+
+  createFilter(organizationId: string, name: string, filters: VideoLibraryFilters) {
+    return this._filters.model.videoSavedFilter.create({
+      data: {
+        organizationId,
+        name,
+        filters: filters as unknown as any,
+      },
+    });
+  }
+
+  async deleteFilter(organizationId: string, id: string) {
+    return this._filters.model.videoSavedFilter.deleteMany({
+      where: { id, organizationId },
+    });
+  }
+}

@@ -48,6 +48,8 @@ model Organization {
   oauthApp            OAuthApp[]
   oauthAuthorizations OAuthAuthorization[]
   researchRuns        ResearchRun[]
+  researchVideos      ResearchVideo[]
+  videoSavedFilters   VideoSavedFilter[]
 
   @@index([apiKey])
   @@index([streakSince])
@@ -1899,6 +1901,7 @@ model ResearchRun {
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
   scripts        ResearchScript[]
+  videos         ResearchVideo[]
 
   @@index([organizationId, createdAt])
 }
@@ -1914,4 +1917,55 @@ model ResearchScript {
 
   @@index([researchId, createdAt])
   @@index([outlierId])
+}
+
+model ResearchVideo {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  researchId      String?
+  research        ResearchRun? @relation(fields: [researchId], references: [id], onDelete: SetNull)
+  platform        String       @default("youtube")
+  externalId      String
+  url             String
+  thumbnail       String
+  title           String
+  creatorId       String
+  creatorName     String
+  creatorUrl      String
+  views           Int          @default(0)
+  likes           Int?
+  comments        Int?
+  engagementRate  Float?
+  lengthSeconds   Int?
+  ageDays         Float?
+  outlierMultiple Float?
+  isOutlier       Boolean      @default(false)
+  formatName      String?
+  whyItWorks      String?
+  angle           String?
+  hook            String?
+  scriptBeats     Json?
+  description     String?
+  inVault         Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@unique([organizationId, platform, externalId])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, outlierMultiple])
+  @@index([organizationId, inVault])
+  @@index([researchId])
+}
+
+model VideoSavedFilter {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  filters        Json
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, createdAt])
 }

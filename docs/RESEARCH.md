@@ -13,8 +13,11 @@ It is a research-and-scripting workflow, not a video editor.
 3. Uses the AI planner to name the narrow commercial niche, audience, offer and
    five YouTube search queries.
 4. Reads live public YouTube Shorts search cards, de-duplicates the results and
-   opens the strongest candidates for exact view counts, upload age, channel
-   identity and description.
+   enriches the strongest candidates for exact view counts, upload age, channel
+   identity and description. If the workspace has connected YouTube, it uses the
+   official Data API v3 (with the existing token/refresh flow) and gets likes,
+   comments, duration and publish date too. Otherwise it falls back to public
+   watch-page metadata and captures likes where present.
 5. Reads each channel's public RSS feed and computes the median view count of
    its recent uploads, excluding the candidate.
 6. Scores the candidate against that baseline and asks the AI analyst for:
@@ -34,7 +37,7 @@ It is a research-and-scripting workflow, not a video editor.
 - **Proven:** observed in this research sample only. It is not a forecast or a
   guarantee.
 - **Scanned:** unique public Shorts search cards found.
-- **Analysed:** videos whose full watch page and channel baseline were checked.
+- **Analysed:** videos whose full stats and channel baseline were checked.
 
 Views and baselines are measured public YouTube data captured at run time. The
 executive summary, sub-niche descriptions, formats, hooks, angles and scripts
@@ -42,8 +45,13 @@ are AI interpretation of that evidence. Every outlier links to the source short.
 
 ## Current scope
 
-- Source: **YouTube Shorts only** (public search, watch pages and RSS). No
-  OAuth connection is required and no YouTube API key is needed.
+- Source: **YouTube Shorts only** (public search; connected-channel official
+  YouTube Data API stats when available; public watch pages as fallback; RSS for
+  channel baselines). No YouTube API key is needed: the Data API uses the
+  existing connected-channel OAuth token and refresh flow.
+- `engagementRate = (likes + comments) / views * 100` when comment counts are
+  available from the Data API. The fallback is `likes / views * 100`. The UI
+  labels the value engagement and the method note explains which basis was used.
 - Instagram Reels and TikTok are not sources yet. Do not imply otherwise in
   product copy or sales.
 - The first release uses up to 18 detail-enriched Shorts per run, in batches of
@@ -60,6 +68,14 @@ are AI interpretation of that evidence. Every outlier links to the source short.
 - `GET /research/:id` — one run with its generated scripts.
 - `POST /research/:id/script` — body
   `{ "outlierId": "<videoId>", "tone": "punchy|warm|expert" }`.
+- `GET /research/videos` — the Videos library with query filters
+  (`q`, `platform`, `channels`, `minOutlier`, `maxOutlier`, `minViews`,
+  `maxViews`, `minEngagement`, `maxEngagement`, `months`, `vault`, `sort`,
+  `limit`).
+- `POST /research/videos/import` — body `{ "url": "<YouTube URL>" }`.
+- `POST /research/videos/:id/vault` — body `{ "inVault": true|false }`.
+- `GET|POST /research/video-filters` and `DELETE /research/video-filters/:id` —
+  named saved filter presets.
 - All routes are authenticated and organized by the standard auth middleware.
   Create routes require the `ai` subscription ability.
 
@@ -75,13 +91,30 @@ are AI interpretation of that evidence. Every outlier links to the source short.
   timestamps.
 - `ResearchScript`: research run, source outlier id, title, script JSON and
   timestamp.
+- `ResearchVideo`: one normalized row per organization/platform/external video,
+  with stats, engagement, multiple, AI angle/hook, source run and vault flag.
+  Existing `ResearchRun` reports are backfilled into this table on first load.
+- `VideoSavedFilter`: organization-scoped named filter JSON.
 - Models are applied by the existing production `prisma db push` during release.
+
+## Videos tab
+
+`/videos` is the searchable library built from research reports. It offers a
+Feed/Vault toggle, channels, outlier multiple, views, engagement, posting-age
+period, platform and keyword filters, sort, CSV export and Add video URL.
+Selecting a star stores the video in Vault; saved filter presets are persisted
+for the organization. `Videos` and `Research` both appear in the main sidebar.
+
+The library currently has one connector: YouTube Shorts. Instagram Reels and
+TikTok are not discovery sources yet; only the allowed provider APIs for a
+connected channel can be added to the evidence in a future iteration.
 
 ## Deliberate limitations
 
-- YouTube may occasionally rate-limit public page reads; detail fetching is
-  batched and retried. A run with fewer than one usable Short returns a clear
-  error and refunds its credits.
+- YouTube may occasionally rate-limit public page reads; detail fetching prefers
+  official OAuth Data API stats when the workspace has YouTube connected and
+  otherwise batches and retries public page reads. A run with fewer than one
+  usable Short returns a clear error and refunds its credits.
 - A channel with no usable RSS history gets a null baseline and cannot be
   labelled an outlier.
 - A channel median below 100 views is shown as a **weak baseline** badge, even

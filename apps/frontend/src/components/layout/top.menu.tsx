@@ -96,6 +96,22 @@ export const useMenuItem = () => {
       path: '/research',
     },
     {
+      name: t('videos', 'Videos'),
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M10 8.8V15.2L15.6 12L10 8.8Z" fill="currentColor" />
+        </svg>
+      ),
+      path: '/videos',
+    },
+    {
       name: t('media', 'Media'),
       icon: (
         <svg

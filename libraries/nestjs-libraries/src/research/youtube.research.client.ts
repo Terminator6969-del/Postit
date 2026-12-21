@@ -15,6 +15,8 @@ export interface YoutubeVideoEvidence {
   id: string;
   title: string;
   views: number;
+  likes: number | null;
+  comments: number | null;
   ageDays: number | null;
   ageLabel: string;
   channelId: string;
@@ -209,8 +211,10 @@ export async function getYoutubeVideoEvidence(
     id: videoId,
     title: details.title || '',
     views: Number(details.viewCount) || 0,
+    likes: micro.likeCount !== undefined ? Number(micro.likeCount) || 0 : null,
+    comments: null,
     ageDays,
-    ageLabel: legacyAgeLabel(ageDays),
+    ageLabel: ageLabelFromDays(ageDays),
     channelId: details.channelId,
     channelTitle: details.author || micro.ownerChannelName || 'YouTube channel',
     channelUrl: `https://www.youtube.com/channel/${details.channelId}`,
@@ -219,13 +223,92 @@ export async function getYoutubeVideoEvidence(
   };
 }
 
-function legacyAgeLabel(ageDays: number | null): string {
+export function ageLabelFromDays(ageDays: number | null): string {
   if (ageDays === null) return '';
   if (ageDays < 1) return `${Math.max(1, Math.round(ageDays * 24))}h ago`;
   if (ageDays < 7) return `${Math.round(ageDays)}d ago`;
   if (ageDays < 30) return `${Math.round(ageDays / 7)}w ago`;
   if (ageDays < 365) return `${Math.round(ageDays / 30)}mo ago`;
   return `${Math.round(ageDays / 365)}y ago`;
+}
+
+export interface YoutubeOfficialVideoEvidence extends YoutubeVideoEvidence {
+  publishedAt: string | null;
+}
+
+function parseIsoDuration(value: string | undefined): number | null {
+  if (!value) return null;
+  const match = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/.exec(value);
+  if (!match) return null;
+  const seconds =
+    Number(match[1] || 0) * 3600 +
+    Number(match[2] || 0) * 60 +
+    Number(match[3] || 0);
+  return Math.round(seconds) || null;
+}
+
+function numericStat(value: string | undefined): number | null {
+  if (value === undefined) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+/**
+ * Official YouTube Data API v3 statistics for up to 50 videos per request.
+ * This is the preferred enrichment path when the workspace has connected a
+ * YouTube channel: it gives reliable like and comment counts and avoids the
+ * public watch page's intermittent anti-bot interstitials.
+ */
+export async function getYoutubeOfficialVideos(
+  videoIds: string[],
+  accessToken: string
+): Promise<YoutubeOfficialVideoEvidence[]> {
+  const result: YoutubeOfficialVideoEvidence[] = [];
+  for (let offset = 0; offset < videoIds.length; offset += 50) {
+    const batch = videoIds.slice(offset, offset + 50);
+    const url =
+      'https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&maxResults=50&id=' +
+      encodeURIComponent(batch.join(','));
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: 'application/json',
+      },
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!response.ok) {
+      throw new Error(`YouTube Data API returned HTTP ${response.status}`);
+    }
+    const data = (await response.json()) as any;
+    for (const item of data?.items || []) {
+      const snippet = item.snippet || {};
+      const stats = item.statistics || {};
+      const publishedAt = snippet.publishedAt || null;
+      let ageDays: number | null = null;
+      if (publishedAt) {
+        const timestamp = new Date(publishedAt).getTime();
+        if (Number.isFinite(timestamp)) {
+          ageDays = Math.max(0, Math.round(((Date.now() - timestamp) / 86400000) * 10) / 10);
+        }
+      }
+      result.push({
+        id: item.id,
+        title: snippet.title || '',
+        views: numericStat(stats.viewCount) || 0,
+        likes: numericStat(stats.likeCount),
+        comments: numericStat(stats.commentCount),
+        ageDays,
+        ageLabel: ageLabelFromDays(ageDays),
+        channelId: snippet.channelId || '',
+        channelTitle: snippet.channelTitle || 'YouTube channel',
+        channelUrl: `https://www.youtube.com/channel/${snippet.channelId || ''}`,
+        description: snippet.description ? String(snippet.description).slice(0, 2000) : null,
+        lengthSeconds: parseIsoDuration(item.contentDetails?.duration),
+        publishedAt,
+      });
+    }
+  }
+  return result;
 }
 
 /** Recent upload view counts from the channel's public RSS feed. */
@@ -286,5 +369,9 @@ export class YoutubeResearchClient {
 
   channelRecents(channelId: string) {
     return getYoutubeChannelRecentUploads(channelId);
+  }
+
+  officialVideos(videoIds: string[], accessToken: string) {
+    return getYoutubeOfficialVideos(videoIds, accessToken);
   }
 }

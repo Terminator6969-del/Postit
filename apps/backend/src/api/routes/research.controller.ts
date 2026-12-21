@@ -1,5 +1,5 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Organization } from '@prisma/client';
 import { CheckPolicies } from '@postitza/backend/services/auth/permissions/permissions.ability';
@@ -9,15 +9,22 @@ import {
 } from '@postitza/backend/services/auth/permissions/permission.exception.class';
 import { GetOrgFromRequest } from '@postitza/nestjs-libraries/user/org.from.request';
 import { ResearchService } from '@postitza/nestjs-libraries/research/research.service';
+import { VideoLibraryService } from '@postitza/nestjs-libraries/research/video.library.service';
 import {
+  AddResearchVideoDto,
   CreateResearchDto,
   CreateResearchScriptDto,
+  SaveVideoFilterDto,
+  SetResearchVideoVaultDto,
 } from '@postitza/nestjs-libraries/dtos/research/create.research.dto';
 
 @ApiTags('Research')
 @Controller('/research')
 export class ResearchController {
-  constructor(private _researchService: ResearchService) {}
+  constructor(
+    private _researchService: ResearchService,
+    private _videoLibraryService: VideoLibraryService
+  ) {}
 
   @Get('/')
   @CheckPolicies([AuthorizationActions.Read, Sections.AI])
@@ -29,6 +36,55 @@ export class ResearchController {
   @CheckPolicies([AuthorizationActions.Create, Sections.AI])
   create(@GetOrgFromRequest() org: Organization, @Body() body: CreateResearchDto) {
     return this._researchService.createRun(org, body);
+  }
+
+  @Get('/videos')
+  @CheckPolicies([AuthorizationActions.Read, Sections.AI])
+  listVideos(
+    @GetOrgFromRequest() org: Organization,
+    @Query() query: Record<string, string>
+  ) {
+    return this._videoLibraryService.listVideos(org.id, query);
+  }
+
+  @Post('/videos/import')
+  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  importVideo(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: AddResearchVideoDto
+  ) {
+    return this._videoLibraryService.addYouTubeUrl(org, body);
+  }
+
+  @Post('/videos/:id/vault')
+  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  setVault(
+    @GetOrgFromRequest() org: Organization,
+    @Param('id') id: string,
+    @Body() body: SetResearchVideoVaultDto
+  ) {
+    return this._videoLibraryService.setVault(org.id, id, body.inVault);
+  }
+
+  @Get('/video-filters')
+  @CheckPolicies([AuthorizationActions.Read, Sections.AI])
+  listFilters(@GetOrgFromRequest() org: Organization) {
+    return this._videoLibraryService.filters(org.id);
+  }
+
+  @Post('/video-filters')
+  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  saveFilter(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: SaveVideoFilterDto
+  ) {
+    return this._videoLibraryService.saveFilter(org.id, body);
+  }
+
+  @Delete('/video-filters/:id')
+  @CheckPolicies([AuthorizationActions.Delete, Sections.AI])
+  deleteFilter(@GetOrgFromRequest() org: Organization, @Param('id') id: string) {
+    return this._videoLibraryService.deleteFilter(org.id, id);
   }
 
   @Get('/:id')

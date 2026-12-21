@@ -1,5 +1,13 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
-import { IsIn, IsOptional, IsString, Length, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsObject,
+  IsOptional,
+  IsString,
+  Length,
+  MaxLength,
+} from 'class-validator';
 
 export type ResearchScriptTone = 'punchy' | 'warm' | 'expert';
 
@@ -18,4 +26,24 @@ export class CreateResearchScriptDto {
   @IsOptional()
   @IsIn(['punchy', 'warm', 'expert'])
   tone?: ResearchScriptTone;
+}
+
+export class AddResearchVideoDto {
+  @IsString()
+  @Length(5, 500)
+  url: string;
+}
+
+export class SetResearchVideoVaultDto {
+  @IsBoolean()
+  inVault: boolean;
+}
+
+export class SaveVideoFilterDto {
+  @IsString()
+  @Length(1, 48)
+  name: string;
+
+  @IsObject()
+  filters: Record<string, unknown>;
 }

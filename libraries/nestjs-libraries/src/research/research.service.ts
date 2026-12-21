@@ -15,6 +15,8 @@ import {
 } from '@postitza/nestjs-libraries/openai/ai.config';
 import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { ResearchRepository } from '@postitza/nestjs-libraries/database/prisma/research/research.repository';
+import { IntegrationService } from '@postitza/nestjs-libraries/database/prisma/integrations/integration.service';
+import { RefreshIntegrationService } from '@postitza/nestjs-libraries/integrations/refresh.integration.service';
 import {
   CreateResearchDto,
   CreateResearchScriptDto,
@@ -138,7 +140,9 @@ export class ResearchService {
   constructor(
     private readonly _repository: ResearchRepository,
     private readonly _youtube: YoutubeResearchClient,
-    private readonly _subscriptionService: SubscriptionService
+    private readonly _subscriptionService: SubscriptionService,
+    private readonly _integrationService: IntegrationService,
+    private readonly _refreshIntegrationService: RefreshIntegrationService
   ) {}
 
   private aiReady() {
@@ -216,23 +220,50 @@ export class ResearchService {
     this.logger.log(`Found ${unique.length} unique public Shorts candidates`);
 
     const ranked = this.initialOrder(unique).slice(0, 18);
-    const detailResults = await settleInBatches(
-      ranked,
-      4,
-      async (candidate) => {
-        try {
-          return await this._youtube.video(candidate.id);
-        } catch {
-          // A second, isolated retry recovers most transient YouTube anti-bot
-          // or rate-limit responses without compounding a full sweep.
-          await new Promise((resolve) => setTimeout(resolve, 500));
-          return this._youtube.video(candidate.id);
+    const videoDetails: YoutubeVideoEvidence[] = [];
+    const accessToken = await this.youtubeAccessToken(organization.id);
+    if (accessToken) {
+      try {
+        const official = await this._youtube.officialVideos(
+          ranked.map((candidate) => candidate.id),
+          accessToken
+        );
+        if (official.length) {
+          videoDetails.push(...official);
+          this.logger.log(`Official YouTube Data API stats loaded for ${official.length} Shorts`);
         }
+      } catch (error) {
+        this.logger.warn(
+          `Official YouTube stats failed, falling back to public pages: ${
+            error instanceof Error ? error.message : 'unknown error'
+          }`
+        );
       }
-    );
-    const videoDetails = detailResults.flatMap((result) =>
-      result.status === 'fulfilled' ? [result.value] : []
-    );
+    }
+
+    const detailedIds = new Set(videoDetails.map((video) => video.id));
+    const fallbackCandidates = ranked.filter((candidate) => !detailedIds.has(candidate.id));
+    if (fallbackCandidates.length) {
+      const detailResults = await settleInBatches(
+        fallbackCandidates,
+        4,
+        async (candidate) => {
+          try {
+            return await this._youtube.video(candidate.id);
+          } catch {
+            // A second, isolated retry recovers most transient YouTube anti-bot
+            // or rate-limit responses without compounding a full sweep.
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            return this._youtube.video(candidate.id);
+          }
+        }
+      );
+      videoDetails.push(
+        ...detailResults.flatMap((result) =>
+          result.status === 'fulfilled' ? [result.value] : []
+        )
+      );
+    }
     if (!videoDetails.length) {
       throw new BadRequestException(
         'YouTube Shorts were found but their details could not be loaded. Try again shortly.'
@@ -313,6 +344,12 @@ export class ResearchService {
     sampleSize: number,
     multiple: number | null
   ): ResearchEvidence {
+    const likes = video.likes ?? null;
+    const comments = video.comments ?? null;
+    const engagementRate =
+      video.views > 0 && (likes !== null || comments !== null)
+        ? Math.round(((likes || 0) + (comments || 0)) / video.views * 10000) / 100
+        : null;
     return {
       id: video.id,
       title: video.title,
@@ -320,6 +357,12 @@ export class ResearchService {
       thumbnail: `https://i.ytimg.com/vi/${video.id}/hq720.jpg`,
       views: video.views,
       viewsLabel: Intl.NumberFormat('en-ZA').format(video.views),
+      likes,
+      comments,
+      engagementRate,
+      engagementBasis:
+        comments !== null ? 'likes_comments' : likes !== null ? 'likes' : null,
+      lengthSeconds: video.lengthSeconds,
       ageLabel: video.ageLabel || 'unknown age',
       ageDays: video.ageDays,
       channelId: video.channelId,
@@ -339,6 +382,43 @@ export class ResearchService {
       return JSON.stringify(organization.brandKit).slice(0, 1800);
     } catch {
       return '';
+    }
+  }
+
+  private async youtubeAccessToken(organizationId: string): Promise<string | null> {
+    try {
+      const list = await this._integrationService.getIntegrationsList(organizationId);
+      const connected = list.find(
+        (integration) =>
+          integration.providerIdentifier === 'youtube' &&
+          !integration.disabled &&
+          !integration.inBetweenSteps &&
+          !integration.refreshNeeded
+      );
+      if (!connected) return null;
+      const integration = await this._integrationService.getIntegrationById(
+        organizationId,
+        connected.id
+      );
+      if (!integration?.token) return null;
+      if (
+        integration.tokenExpiration &&
+        new Date(integration.tokenExpiration).getTime() <= Date.now() + 60_000
+      ) {
+        const refreshed = await this._refreshIntegrationService.refresh(
+          integration,
+          'Research video enrichment'
+        );
+        return refreshed && refreshed.accessToken ? refreshed.accessToken : null;
+      }
+      return integration.token;
+    } catch (error) {
+      this.logger.warn(
+        `Could not get YouTube access token for enrichment: ${
+          error instanceof Error ? error.message : 'unknown error'
+        }`
+      );
+      return null;
     }
   }
 
@@ -545,7 +625,7 @@ Rules:
         queryCount: brief.searchQueries.length,
         generatedAt: new Date().toISOString(),
         methodNote:
-          'Live public YouTube Shorts search metadata at retrieval. Viewer counts are exact from the video page; the channel baseline is the median of the channel’s recent RSS uploads, excluding this video. Outlier = at least 2x that median and 1,000+ views.',
+          'Live YouTube Shorts search metadata at retrieval. Exact stats use the connected channel’s YouTube Data API access where available, otherwise the public video page. Engagement = (likes + comments) / views; without API comments it is likes / views. Channel baseline = median views of the channel’s recent RSS uploads, excluding this video. Outlier = at least 2x that median and 1,000+ views.',
       },
       provenNiches,
       provenFormats: formats,

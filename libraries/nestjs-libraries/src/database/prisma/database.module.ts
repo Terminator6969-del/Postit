@@ -54,8 +54,10 @@ import { ErrorsService } from '@postitza/nestjs-libraries/database/prisma/errors
 import { AdminStatsRepository } from '@postitza/nestjs-libraries/database/prisma/admin-stats/admin-stats.repository';
 import { AdminStatsService } from '@postitza/nestjs-libraries/database/prisma/admin-stats/admin-stats.service';
 import { ResearchRepository } from '@postitza/nestjs-libraries/database/prisma/research/research.repository';
+import { ResearchVideoRepository } from '@postitza/nestjs-libraries/database/prisma/research/research.video.repository';
 import { ResearchService } from '@postitza/nestjs-libraries/research/research.service';
 import { YoutubeResearchClient } from '@postitza/nestjs-libraries/research/youtube.research.client';
+import { VideoLibraryService } from '@postitza/nestjs-libraries/research/video.library.service';
 
 @Global()
 @Module({
@@ -120,8 +122,10 @@ import { YoutubeResearchClient } from '@postitza/nestjs-libraries/research/youtu
     AdminStatsRepository,
     AdminStatsService,
     ResearchRepository,
+    ResearchVideoRepository,
     ResearchService,
     YoutubeResearchClient,
+    VideoLibraryService,
   ],
   get exports() {
     return this.providers;

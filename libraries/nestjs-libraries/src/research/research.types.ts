@@ -29,6 +29,12 @@ export interface ResearchEvidence {
   thumbnail: string;
   views: number;
   viewsLabel: string;
+  likes: number | null;
+  comments: number | null;
+  /** (likes + comments) / views as a percentage; like-only when comments are unavailable. */
+  engagementRate: number | null;
+  engagementBasis: 'likes_comments' | 'likes' | null;
+  lengthSeconds: number | null;
   ageLabel: string;
   ageDays: number | null;
   channelId: string;
@@ -119,4 +125,67 @@ export interface ResearchRunSummary {
   niche: string;
   createdAt: string;
   report: ResearchReport;
+}
+
+export type VideoLibrarySort = 'outlier' | 'views' | 'engagement' | 'newest' | 'oldest';
+
+export interface VideoLibraryFilters {
+  q: string;
+  platform: string;
+  channels: string[];
+  minOutlier: number | null;
+  maxOutlier: number | null;
+  minViews: number | null;
+  maxViews: number | null;
+  minEngagement: number | null;
+  maxEngagement: number | null;
+  months: number | null;
+  vault: boolean;
+  sort: VideoLibrarySort;
+  limit: number;
+}
+
+export interface ResearchVideoRecord {
+  id: string;
+  researchId: string | null;
+  platform: string;
+  externalId: string;
+  url: string;
+  thumbnail: string;
+  title: string;
+  creatorId: string;
+  creatorName: string;
+  creatorUrl: string;
+  views: number;
+  likes: number | null;
+  comments: number | null;
+  engagementRate: number | null;
+  lengthSeconds: number | null;
+  ageDays: number | null;
+  outlierMultiple: number | null;
+  isOutlier: boolean;
+  formatName: string | null;
+  whyItWorks: string | null;
+  angle: string | null;
+  hook: string | null;
+  scriptBeats: string[] | null;
+  description: string | null;
+  inVault: boolean;
+  createdAt: string;
+}
+
+export interface VideoFilterPreset {
+  id: string;
+  name: string;
+  filters: Partial<VideoLibraryFilters>;
+  createdAt: string;
+}
+
+export interface VideoLibraryResponse {
+  videos: ResearchVideoRecord[];
+  total: number;
+  facets: {
+    channels: { id: string; name: string; count: number }[];
+    platforms: { id: string; name: string; count: number }[];
+  };
 }
