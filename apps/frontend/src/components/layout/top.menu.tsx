@@ -112,6 +112,39 @@ export const useMenuItem = () => {
       path: '/videos',
     },
     {
+      name: t('channels', 'Channels'),
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <circle cx="9" cy="8" r="3.2" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M3.5 19c.8-3 2.8-4.5 5.5-4.5s4.7 1.5 5.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="17" cy="9" r="2.2" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M16.8 14.8c1.8.1 3.1 1.1 3.7 3.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      ),
+      path: '/channels',
+    },
+    {
+      name: t('hooks', 'Hooks'),
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <path d="M13.2 2.8L5.6 13h5.2l-1 8.2L17.6 10h-5.2l.8-7.2Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
+      ),
+      path: '/hooks',
+    },
+    {
       name: t('media', 'Media'),
       icon: (
         <svg

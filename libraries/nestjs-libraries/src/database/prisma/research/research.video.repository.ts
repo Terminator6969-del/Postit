@@ -10,7 +10,8 @@ import {
 export class ResearchVideoRepository {
   constructor(
     private _videos: PrismaRepository<'researchVideo'>,
-    private _filters: PrismaRepository<'videoSavedFilter'>
+    private _filters: PrismaRepository<'videoSavedFilter'>,
+    private _tracked: PrismaRepository<'trackedChannel'>
   ) {}
 
   listVideos(organizationId: string) {
@@ -163,6 +164,39 @@ export class ResearchVideoRepository {
   async deleteFilter(organizationId: string, id: string) {
     return this._filters.model.videoSavedFilter.deleteMany({
       where: { id, organizationId },
+    });
+  }
+
+  listTracked(organizationId: string) {
+    return this._tracked.model.trackedChannel.findMany({
+      where: { organizationId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  trackChannel(
+    organizationId: string,
+    platform: string,
+    externalId: string,
+    name: string,
+    url: string
+  ) {
+    return this._tracked.model.trackedChannel.upsert({
+      where: {
+        organizationId_platform_externalId: {
+          organizationId,
+          platform,
+          externalId,
+        },
+      },
+      update: { name, url },
+      create: { organizationId, platform, externalId, name, url },
+    });
+  }
+
+  untrackChannel(organizationId: string, platform: string, externalId: string) {
+    return this._tracked.model.trackedChannel.deleteMany({
+      where: { organizationId, platform, externalId },
     });
   }
 }

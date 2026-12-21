@@ -189,3 +189,79 @@ export interface VideoLibraryResponse {
     platforms: { id: string; name: string; count: number }[];
   };
 }
+
+export interface ChannelTopVideo {
+  id: string;
+  title: string;
+  url: string;
+  thumbnail: string;
+  views: number;
+  outlierMultiple: number | null;
+  hook: string | null;
+  formatName: string | null;
+}
+
+export interface ChannelSummary {
+  id: string;
+  name: string;
+  url: string;
+  platform: string;
+  videoCount: number;
+  outlierCount: number;
+  totalViews: number;
+  bestOutlierMultiple: number | null;
+  averageEngagement: number | null;
+  topVideo: ChannelTopVideo | null;
+  isTracked: boolean;
+}
+
+export interface ChannelDiscoveryResponse {
+  channels: ChannelSummary[];
+  total: number;
+  trackedCount: number;
+}
+
+export interface ProvenHook {
+  id: string;
+  text: string;
+  title: string;
+  creatorName: string;
+  platform: string;
+  url: string;
+  thumbnail: string;
+  views: number;
+  outlierMultiple: number | null;
+  engagementRate: number | null;
+  formatName: string | null;
+  whyItWorks: string | null;
+  angle: string | null;
+}
+
+export interface HookTemplate {
+  id: string;
+  name: string;
+  formula: string;
+  whyItWorks: string;
+  evidenceCount: number;
+  totalViews: number;
+  bestMultiple: number | null;
+  sourceRunId: string;
+}
+
+export interface HooksResponse {
+  hooks: ProvenHook[];
+  templates: HookTemplate[];
+  context: {
+    brandName: string | null;
+    niche: string | null;
+    audience: string | null;
+    offer: string | null;
+  } | null;
+}
+
+export interface GeneratedHook {
+  text: string;
+  style: string;
+  sourceFormat: string;
+  whyItWorks: string;
+}

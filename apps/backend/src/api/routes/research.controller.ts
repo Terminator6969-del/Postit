@@ -10,12 +10,15 @@ import {
 import { GetOrgFromRequest } from '@postitza/nestjs-libraries/user/org.from.request';
 import { ResearchService } from '@postitza/nestjs-libraries/research/research.service';
 import { VideoLibraryService } from '@postitza/nestjs-libraries/research/video.library.service';
+import { ResearchGrowthService } from '@postitza/nestjs-libraries/research/research.growth.service';
 import {
   AddResearchVideoDto,
   CreateResearchDto,
   CreateResearchScriptDto,
+  GenerateHooksDto,
   SaveVideoFilterDto,
   SetResearchVideoVaultDto,
+  TrackChannelDto,
 } from '@postitza/nestjs-libraries/dtos/research/create.research.dto';
 
 @ApiTags('Research')
@@ -23,7 +26,8 @@ import {
 export class ResearchController {
   constructor(
     private _researchService: ResearchService,
-    private _videoLibraryService: VideoLibraryService
+    private _videoLibraryService: VideoLibraryService,
+    private _researchGrowthService: ResearchGrowthService
   ) {}
 
   @Get('/')
@@ -85,6 +89,39 @@ export class ResearchController {
   @CheckPolicies([AuthorizationActions.Delete, Sections.AI])
   deleteFilter(@GetOrgFromRequest() org: Organization, @Param('id') id: string) {
     return this._videoLibraryService.deleteFilter(org.id, id);
+  }
+
+  @Get('/channels')
+  @CheckPolicies([AuthorizationActions.Read, Sections.AI])
+  listChannels(
+    @GetOrgFromRequest() org: Organization,
+    @Query() query: Record<string, string>
+  ) {
+    return this._researchGrowthService.listChannels(org.id, query);
+  }
+
+  @Post('/channels/track')
+  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  setChannelTracked(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: TrackChannelDto
+  ) {
+    return this._researchGrowthService.setTracked(org.id, body);
+  }
+
+  @Get('/hooks')
+  @CheckPolicies([AuthorizationActions.Read, Sections.AI])
+  getHooks(@GetOrgFromRequest() org: Organization) {
+    return this._researchGrowthService.getHooks(org.id);
+  }
+
+  @Post('/hooks/generate')
+  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  generateHooks(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: GenerateHooksDto
+  ) {
+    return this._researchGrowthService.generateHooks(org, body);
   }
 
   @Get('/:id')

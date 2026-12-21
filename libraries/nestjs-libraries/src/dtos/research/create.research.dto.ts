@@ -47,3 +47,31 @@ export class SaveVideoFilterDto {
   @IsObject()
   filters: Record<string, unknown>;
 }
+
+export class TrackChannelDto {
+  @IsBoolean()
+  tracked: boolean;
+
+  @IsString()
+  @Length(1, 32)
+  platform: string;
+
+  @IsString()
+  @Length(1, 160)
+  externalId: string;
+
+  @IsString()
+  @Length(1, 160)
+  name: string;
+
+  @IsString()
+  @Length(5, 500)
+  url: string;
+}
+
+export class GenerateHooksDto {
+  @IsOptional()
+  @IsString()
+  @Length(2, 300)
+  topic?: string;
+}

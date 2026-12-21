@@ -76,6 +76,15 @@ are AI interpretation of that evidence. Every outlier links to the source short.
 - `POST /research/videos/:id/vault` — body `{ "inVault": true|false }`.
 - `GET|POST /research/video-filters` and `DELETE /research/video-filters/:id` —
   named saved filter presets.
+- `GET /research/channels` — channels aggregated from library videos, ranked by
+  outlier signal, views, multiple or engagement (`q`, `platform`, `sort`).
+- `POST /research/channels/track` — body
+  `{ platform, externalId, name, url, tracked: true|false }`.
+- `GET /research/hooks` — proven hook lines plus deduplicated formula templates
+  with evidence counts, total evidence views and best multiple.
+- `POST /research/hooks/generate` — optional body `{ "topic": "…" }`; returns
+  20 original hooks built from the top proven formulas. Costs 2 credits and is
+  refunded on failure.
 - All routes are authenticated and organized by the standard auth middleware.
   Create routes require the `ai` subscription ability.
 
@@ -95,6 +104,7 @@ are AI interpretation of that evidence. Every outlier links to the source short.
   with stats, engagement, multiple, AI angle/hook, source run and vault flag.
   Existing `ResearchRun` reports are backfilled into this table on first load.
 - `VideoSavedFilter`: organization-scoped named filter JSON.
+- `TrackedChannel`: organization-scoped unique channel records.
 - Models are applied by the existing production `prisma db push` during release.
 
 ## Videos tab
@@ -108,6 +118,25 @@ for the organization. `Videos` and `Research` both appear in the main sidebar.
 The library currently has one connector: YouTube Shorts. Instagram Reels and
 TikTok are not discovery sources yet; only the allowed provider APIs for a
 connected channel can be added to the evidence in a future iteration.
+
+## Channels and Hooks
+
+- **Channels** (`/channels`) groups library videos by creator and computes
+  video count, outlier count, total views, best multiple and average engagement.
+  It also keeps the channel's strongest proof video with its hook. Users can
+  track/untrack a channel; the tracked feed is persisted in `TrackedChannel`.
+- **Hooks** (`/hooks`) turns the AI hook lines attached to outliers into a
+  proof list, and de-duplicates `hookFormula`, evidence count, total evidence
+  views and best multiple from research reports into hook templates.
+- The hook generator uses the brief from the latest research report, its top
+  formula templates and a sample of existing winning hooks. It returns exactly
+  20 original, varied hooks with style, source formula and why-it-works. It
+  never copies source wording; the prompt forbids invented claims and metrics.
+- **Platform coverage:** channel discovery/tracking is populated only from
+  YouTube Shorts evidence today. The tracking table and endpoint accept
+  `youtube`, `tiktok` and `instagram` keys for future connectors, but there is
+  no Instagram/TikTok channel harvesting UI or API data yet. Do not market this
+  as cross-platform tracking until those connectors are built.
 
 ## Deliberate limitations
 
