@@ -61,6 +61,24 @@ function compactNumber(value: number): string {
   return String(value);
 }
 
+function multipleLabel(value: number): string {
+  return value.toLocaleString('en-US', { maximumFractionDigits: 1 });
+}
+
+function thumbnailFor(videoId: string): string {
+  // hq720 is normally a real video frame. frame0 can be a 1 KB black pixel on
+  // older Shorts, so it is not reliable as the sole card thumbnail.
+  return `https://i.ytimg.com/vi/${videoId}/hq720.jpg`;
+}
+
+function handleThumbnailError(event: React.SyntheticEvent<HTMLImageElement>) {
+  const image = event.currentTarget;
+  if (!image.dataset.fallback) {
+    image.dataset.fallback = '1';
+    image.src = image.src.replace('/hq720.jpg', '/hqdefault.jpg');
+  }
+}
+
 function niceDate(value: string): string {
   try {
     return new Intl.DateTimeFormat('en-ZA', {
@@ -199,7 +217,13 @@ export const ResearchLab: FC = () => {
       if (saved && !forceNew) {
         setFocusScript(saved);
         setScriptOutlierId(outlierId);
-        document.getElementById('script-studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(
+          () =>
+            document
+              .getElementById('script-studio')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+          80
+        );
         return;
       }
       setScriptLoading(outlierId);
@@ -456,7 +480,7 @@ export const ResearchLab: FC = () => {
                             <div className="mt-[12px] flex items-center gap-[8px]">
                               <div className="flex -space-x-2">
                                 {sources.slice(0, 4).map((video) => (
-                                  <img key={video.id} src={video.thumbnail} alt="" className="h-[34px] w-[58px] rounded-[5px] border border-newBgLineColor object-cover" loading="lazy" />
+                                  <img key={video.id} src={thumbnailFor(video.id)} onError={handleThumbnailError} alt="" className="h-[34px] w-[58px] rounded-[5px] border border-newBgLineColor object-cover" loading="lazy" />
                                 ))}
                               </div>
                               <span className="text-[11px] text-textItemBlur">{sources.length} source Shorts</span>
@@ -508,7 +532,7 @@ export const ResearchLab: FC = () => {
                             <div className="mt-[12px] flex items-center gap-[7px]">
                               {sources.slice(0, 4).map((video) => (
                                 <a key={video.id} href={video.url} target="_blank" rel="noreferrer" title={video.title} className="group flex items-center gap-[5px] rounded-[6px] border border-blockSeparator px-[6px] py-[4px] text-[10px] text-textItemBlur hover:text-newTextColor">
-                                  <img src={video.thumbnail} alt="" className="h-[24px] w-[24px] rounded-[4px] object-cover" loading="lazy" />
+                                  <img src={thumbnailFor(video.id)} onError={handleThumbnailError} alt="" className="h-[24px] w-[24px] rounded-[4px] object-cover" loading="lazy" />
                                   {compactNumber(video.views)} views ↗
                                 </a>
                               ))}
@@ -557,7 +581,7 @@ export const ResearchLab: FC = () => {
                         >
                           <div className="grid gap-[14px] sm:grid-cols-[108px_minmax(0,1fr)]">
                             <a href={video.url} target="_blank" rel="noreferrer" className="relative block h-[188px] w-full max-w-[108px] overflow-hidden rounded-[10px] bg-black mobile:max-w-[96px]">
-                              <img src={video.thumbnail} alt="" className="h-full w-full object-cover" loading="lazy" />
+                              <img src={thumbnailFor(video.id)} onError={handleThumbnailError} alt="" className="h-full w-full object-cover" loading="lazy" />
                             </a>
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-[6px]">
@@ -568,9 +592,12 @@ export const ResearchLab: FC = () => {
                                   {video.isOutlier ? 'Measured outlier' : 'Signal'}
                                 </span>
                                 {video.outlierMultiple !== null ? (
-                                  <span className="text-[12px] font-[700] text-newTextColor">{video.outlierMultiple}× channel median</span>
+                                  <span className="text-[12px] font-[700] text-newTextColor">{multipleLabel(video.outlierMultiple)}× channel median</span>
                                 ) : (
                                   <span className="text-[12px] text-textItemBlur">Channel baseline unavailable</span>
+                                )}
+                                {video.channelBaselineViews !== null && video.channelBaselineViews < 100 && (
+                                  <span className="rounded-full bg-amber-400/15 px-[8px] py-[3px] text-[10px] text-amber-300">weak baseline</span>
                                 )}
                                 <span className="text-[12px] text-textItemBlur">· {video.viewsLabel} views</span>
                               </div>

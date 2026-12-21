@@ -84,6 +84,9 @@ are AI interpretation of that evidence. Every outlier links to the source short.
   error and refunds its credits.
 - A channel with no usable RSS history gets a null baseline and cannot be
   labelled an outlier.
+- A channel median below 100 views is shown as a **weak baseline** badge, even
+  when the multiple is large. The AI analyst is instructed to call out that
+  weakness; readers should treat it as a breakout signal, not mature proof.
 - Old evergreen outliers remain in the evidence and show their age. The ranking
   weights freshness when choosing which candidates to inspect, but does not
   hide old proof.

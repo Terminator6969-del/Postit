@@ -317,7 +317,7 @@ export class ResearchService {
       id: video.id,
       title: video.title,
       url: `https://www.youtube.com/shorts/${video.id}`,
-      thumbnail: `https://i.ytimg.com/vi/${video.id}/frame0.jpg`,
+      thumbnail: `https://i.ytimg.com/vi/${video.id}/hq720.jpg`,
       views: video.views,
       viewsLabel: Intl.NumberFormat('en-ZA').format(video.views),
       ageLabel: video.ageLabel || 'unknown age',
