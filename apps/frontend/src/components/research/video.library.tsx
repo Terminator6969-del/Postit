@@ -180,7 +180,7 @@ export const VideoLibrary: FC = () => {
     if (!response.ok) throw new Error(data?.message || 'Could not load videos');
     return data as VideoLibraryResponse;
   }, [fetch, videosKey]);
-  const { data, error, isLoading, mutate, isValidating } = useSWR<VideoLibraryResponse>(
+  const { data, error, isLoading, mutate } = useSWR<VideoLibraryResponse>(
     videosKey,
     loadVideos,
     {
@@ -396,9 +396,6 @@ export const VideoLibrary: FC = () => {
               Vault
             </button>
           </div>
-          <span className="text-[11px] text-textItemBlur">
-            {isValidating ? 'Updating…' : data ? `Showing ${videos.length} of ${data.total} videos` : ''}
-          </span>
         </div>
 
         <div className="grid items-start gap-[18px] lg:grid-cols-[252px_minmax(0,1fr)]">
@@ -445,7 +442,7 @@ export const VideoLibrary: FC = () => {
             )}
 
             <FilterLabel label="Channels" />
-            <div className="flex max-h-[90px] flex-wrap gap-[7px] overflow-y-auto pe-[3px] pb-[3px]">
+            <div className="flex items-center gap-[7px] overflow-x-auto pb-[3px] pe-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {channels.map((channel, index) => {
                 const checked = filters.channels.includes(channel.id);
                 const initials =
