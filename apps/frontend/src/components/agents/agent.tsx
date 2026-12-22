@@ -258,7 +258,37 @@ const Threads: FC = () => {
   }, []);
   const { id } = useParams<{ id: string }>();
 
-  const { data } = useSWR('threads', threads);
+  const { data, mutate } = useSWR('threads', threads);
+  const [clearing, setClearing] = useState(false);
+  const [clearError, setClearError] = useState<string | null>(null);
+
+  const clearChats = async () => {
+    if (clearing) return;
+    if (
+      !window.confirm(
+        'Clear all chats? This permanently deletes every chat in this workspace.'
+      )
+    ) {
+      return;
+    }
+    setClearing(true);
+    setClearError(null);
+    try {
+      const response = await fetch('/copilot/threads', { method: 'DELETE' });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || (result?.failed && result.failed > 0)) {
+        throw new Error(result?.message || 'Could not clear all chats.');
+      }
+      await mutate();
+      if (pathname.startsWith('/agents/')) {
+        router.push('/agents');
+      }
+    } catch (err) {
+      setClearError(err instanceof Error ? err.message : 'Could not clear chats');
+    } finally {
+      setClearing(false);
+    }
+  };
 
   return (
     <div
@@ -308,6 +338,17 @@ const Threads: FC = () => {
             </Link>
           ))}
         </div>
+        {data?.threads?.length > 0 && (
+          <button
+            type="button"
+            disabled={clearing}
+            onClick={clearChats}
+            className="w-fit self-start rounded-[7px] px-[10px] py-[6px] text-[12px] text-textItemBlur hover:bg-newBgColor hover:text-red-300 disabled:opacity-50"
+          >
+            {clearing ? 'Clearing chats…' : 'Clear chats'}
+          </button>
+        )}
+        {clearError && <div className="text-[11px] text-red-300">{clearError}</div>}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import {
   Logger,
   Controller,
   Get,
+  Delete,
   Post,
   Req,
   Res,
@@ -203,6 +204,33 @@ export class CopilotController {
         id: p.id,
         title: p.title,
       })),
+    };
+  }
+
+  @Delete('/threads')
+  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  async clearThreads(@GetOrgFromRequest() organization: Organization) {
+    const mastra = await this._mastraService.mastra();
+    const memory = await mastra.getAgent('postitza').getMemory();
+    const list = await memory.listThreads({
+      filter: { resourceId: organization.id },
+      perPage: 100000,
+      page: 0,
+      orderBy: { field: 'createdAt', direction: 'DESC' },
+    });
+
+    const results = await Promise.allSettled(
+      list.threads.map((thread) => memory.deleteThread(thread.id))
+    );
+    const failed = results.filter((result) => result.status === 'rejected');
+    if (failed.length) {
+      Logger.warn(
+        `Could not clear ${failed.length} copilot threads for ${organization.id}`
+      );
+    }
+    return {
+      deleted: results.length - failed.length,
+      failed: failed.length,
     };
   }
 }

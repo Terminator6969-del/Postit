@@ -27,7 +27,6 @@ import { useFireEvents } from '@postitza/helpers/utils/use.fire.events';
 import { Calendar } from './calendar';
 import { useDrag, useDrop } from 'react-dnd';
 import { DNDProvider } from '@postitza/frontend/components/launches/helpers/dnd.provider';
-import { GeneratorComponent } from './generator/generator';
 import { useVariables } from '@postitza/react/helpers/variable.context';
 import { NewPost } from '@postitza/frontend/components/launches/new.post';
 import { useT } from '@postitza/react/translation/get.transation.service.client';
@@ -731,9 +730,6 @@ export const LaunchesComponent = () => {
               <AddProviderButton update={() => update(true)} />
               <div className="flex gap-[8px] group-[.sidebar]:flex-col mobile:hidden">
                 {sortedIntegrations?.length > 0 && <NewPost />}
-                {sortedIntegrations?.length > 0 &&
-                  user?.tier?.ai &&
-                  billingEnabled && <GeneratorComponent />}
               </div>
             </div>
             <div className="gap-[32px] flex flex-col select-none flex-1">
@@ -811,7 +807,6 @@ export const LaunchesComponent = () => {
             {sortedIntegrations?.length > 0 ? (
               <>
                 <NewPost />
-                {user?.tier?.ai && billingEnabled && <GeneratorComponent />}
               </>
             ) : (
               <div className="flex-1">
