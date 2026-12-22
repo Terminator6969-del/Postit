@@ -256,7 +256,7 @@ export default function Pricing({
           <p className="text-[18px] font-normal leading-[23.44px] text-[#d1d1d1] sm:text-[22px] sm:leading-[28.64px]">
             {currency === "ZAR"
               ? "Pick a plan, pay for a month or a year with Yoco, and publish until the period ends. No card is kept on file, nothing renews on its own, and every price below is in rand."
-              : "Prices for your location are shown in local currency at indicative exchange rates. Pick a plan and pay for one month or year in South African rand via Yoco. No card is kept on file and nothing renews on its own."}
+              : "Prices are shown in your selected currency at indicative exchange rates. Pick a plan and pay for one month or year in South African rand via Yoco. No card is kept on file and nothing renews on its own."}
           </p>
         </div>
       )}
@@ -322,7 +322,7 @@ export default function Pricing({
       <p className="mt-6 max-w-[720px] text-center text-[15px] leading-[22px] text-white/55">
         {currency === "ZAR"
           ? "Prices are in South African rand. Yoco accepts South African cards and instant EFT."
-          : `Prices are shown in ${currency} at indicative exchange rates (${CURRENCY_RATES_AS_OF}). Checkout is charged in South African rand via Yoco; your card issuer may add conversion fees.`}
+          : `Prices are shown in ${currency} at indicative exchange rates (${CURRENCY_RATES_AS_OF}). Checkout is charged in South African rand via Yoco. Card acceptance and any conversion fees depend on Yoco and your card issuer.`}
       </p>
 
       <div className="mt-20 w-full">

@@ -45,8 +45,22 @@ export function currencyForCountry(country?: string | null): DisplayCurrency {
 export function currencyFromAcceptLanguage(
   acceptLanguage?: string | null
 ): DisplayCurrency | null {
-  for (const item of String(acceptLanguage || '').split(',')) {
-    const locale = item.split(';')[0].trim();
+  const choices = String(acceptLanguage || '')
+    .split(',')
+    .map((item, index) => {
+      const [locale, ...params] = item.split(';');
+      const qParam = params
+        .map((param) => param.trim())
+        .find((param) => param.toLowerCase().startsWith('q='));
+      const parsed = qParam ? Number(qParam.slice(2)) : 1;
+      return {
+        locale: locale.trim(),
+        q: Number.isFinite(parsed) ? parsed : 0,
+        index,
+      };
+    })
+    .sort((a, b) => b.q - a.q || a.index - b.index);
+  for (const { locale } of choices) {
     if (!locale) continue;
     try {
       const region = new Intl.Locale(locale).maximize().region;

@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Pricing — Postit',
   description:
-    'Postit plans with local-currency display, billed in South African rand through Yoco. No card is kept on file and nothing renews automatically.',
+    'Postit plans shown in rand, US dollars, euros or pounds, billed in South African rand through Yoco. No card is kept on file and nothing renews automatically.',
 };
 
 export default function PricingPage() {
@@ -24,7 +24,7 @@ export default function PricingPage() {
         <div className="flex flex-col items-center max-w-[1440px] mx-auto overflow-hidden">
           <section className="pb-0 pt-[106px] sm:pb-0 sm:pt-[147px]">
             <h1 className="max-w-[860px]">
-              Simple pricing for creators everywhere
+              Simple pricing for creators
             </h1>
             <p className="mt-6 max-w-[680px] text-center text-[18px] font-normal leading-[23.44px] text-[#d1d1d1] sm:text-[22px] sm:leading-[28.64px]">
               Seven channels, one calendar, one payment per period. Prices are

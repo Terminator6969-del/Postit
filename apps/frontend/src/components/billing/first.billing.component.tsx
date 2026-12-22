@@ -169,8 +169,9 @@ export const FirstBillingComponent = () => {
             </div>
             {currency !== 'ZAR' && (
               <div className="text-[13px] text-textItemBlur">
-                Checkout is charged in South African rand through Yoco; your
-                card issuer may add conversion fees.
+                Checkout is charged in South African rand through Yoco. Card
+                acceptance and any conversion fees depend on Yoco and your card
+                issuer.
               </div>
             )}
           </div>

@@ -948,7 +948,8 @@ export const MainBillingComponent: FC<{
         <p className="text-[13px] leading-[19px] text-textItemBlur">
           Prices are shown in {currency} at indicative exchange rates (
           {CURRENCY_RATES_AS_OF}). Checkout is charged in South African rand
-          through Yoco; your card issuer may add conversion fees.
+          through Yoco. Card acceptance and any conversion fees depend on Yoco
+          and your card issuer.
         </p>
       )}
       <div

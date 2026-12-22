@@ -22,6 +22,7 @@ describe('display currency', () => {
     expect(resolveDisplayCurrency(undefined, '', 'en-GB,en;q=0.9')).toBe('GBP');
     expect(resolveDisplayCurrency(null, null, 'en-ZA,en;q=0.9')).toBe('ZAR');
     expect(currencyFromAcceptLanguage('fr-FR,fr;q=0.9')).toBe('EUR');
+    expect(currencyFromAcceptLanguage('en-US;q=0.5,de-DE;q=1')).toBe('EUR');
     expect(resolveDisplayCurrency(null, null, null)).toBe('USD');
   });
 

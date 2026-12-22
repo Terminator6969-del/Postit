@@ -1,4 +1,4 @@
-# Local-currency pricing display
+# Multi-currency pricing display
 
 Plan prices stay in the ZAR catalogue (`pricingZa`). Marketing and billing
 views display a converted amount for the visitor's location.
@@ -32,12 +32,13 @@ update `ZAR_TO_DISPLAY_CURRENCY` and `CURRENCY_RATES_AS_OF` in
 
 ## Billing boundary
 
-**Checkout is still in ZAR through Yoco.** Local amounts are labelled
+**Checkout is still in ZAR through Yoco.** Converted amounts are labelled
 indicative and both pricing and billing surfaces tell the customer the charge
-is in rand and their issuer may add conversion fees. The checkout request
-and analytics event keep the exact ZAR amount. Adding USD/EUR/GBP charging
-needs a merchant account / international payment provider; this change does
-not enable it.
+is in rand. International card acceptance has not been confirmed; the copy
+says acceptance and conversion fees depend on Yoco and the issuer. The
+checkout request and analytics event keep the exact ZAR amount. Adding
+USD/EUR/GBP charging needs a merchant account / international payment
+provider; this change does not enable it.
 
 The currency selector is in the marketing pricing section. It writes the
 one-year `postit_currency` cookie and updates every price on the page.
