@@ -17,6 +17,7 @@ import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/
 import { ResearchRepository } from '@postitza/nestjs-libraries/database/prisma/research/research.repository';
 import { IntegrationService } from '@postitza/nestjs-libraries/database/prisma/integrations/integration.service';
 import { RefreshIntegrationService } from '@postitza/nestjs-libraries/integrations/refresh.integration.service';
+import { withAiUsageContext } from '@postitza/nestjs-libraries/openai/ai.usage';
 import {
   CreateResearchDto,
   CreateResearchScriptDto,
@@ -171,7 +172,10 @@ export class ResearchService {
       'research_run'
     );
     try {
-      return await this.doResearch(organization, input);
+      return await withAiUsageContext(
+        { organizationId: organization.id, action: 'research_run', jobId: charge },
+        () => this.doResearch(organization, input)
+      );
     } catch (error) {
       await this._subscriptionService.refundAction(organization.id, charge);
       throw error;
@@ -654,7 +658,9 @@ Rules:
       'research_script'
     );
     try {
-      const response = await aiParse('draft', {
+      const response = await withAiUsageContext(
+        { organizationId: organization.id, action: 'research_script', jobId: charge },
+        () => aiParse('draft', {
         messages: [
           {
             role: 'system',
@@ -695,7 +701,8 @@ Never tell the user to copy the source video's exact words or identity. Keep the
           },
         ],
         response_format: zodResponseFormat(ScriptSchema, 'research_script'),
-      });
+        })
+      );
       const parsed = response.choices?.[0]?.message?.parsed as
         | z.infer<typeof ScriptSchema>
         | undefined;
