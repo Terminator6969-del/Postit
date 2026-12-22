@@ -39,7 +39,7 @@ export class ResearchController {
   }
 
   @Post('/')
-  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  @CheckPolicies([AuthorizationActions.Create, Sections.RESEARCH])
   create(@GetOrgFromRequest() org: Organization, @Body() body: CreateResearchDto) {
     return this._researchService.createRun(org, body);
   }
@@ -54,7 +54,7 @@ export class ResearchController {
   }
 
   @Post('/videos/import')
-  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  @CheckPolicies([AuthorizationActions.Create, Sections.RESEARCH])
   importVideo(
     @GetOrgFromRequest() org: Organization,
     @Body() body: AddResearchVideoDto
@@ -118,7 +118,7 @@ export class ResearchController {
   }
 
   @Post('/hooks/generate')
-  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  @CheckPolicies([AuthorizationActions.Create, Sections.RESEARCH])
   generateHooks(
     @GetOrgFromRequest() org: Organization,
     @Body() body: GenerateHooksDto
@@ -151,7 +151,7 @@ export class ResearchController {
   }
 
   @Post('/:id/script')
-  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  @CheckPolicies([AuthorizationActions.Create, Sections.RESEARCH])
   script(
     @GetOrgFromRequest() org: Organization,
     @Param('id') id: string,

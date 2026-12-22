@@ -73,6 +73,9 @@ function planHighlights(tier: ZaTier) {
       ? "Brand Kit, weekly report and client approvals"
       : null,
     features.bulk_upload ? "CSV bulk upload" : null,
+    features.research
+      ? "Research suite: outlier research, hook generation and script breakdowns"
+      : null,
     features.autoPost ? "Auto-post and repeat posts" : null,
     features.webhooks >= 1000
       ? "Unlimited webhooks"
@@ -207,6 +210,10 @@ const comparisons: {
   {
     label: "AI assistant",
     value: (tier) => pricingZa[tier].features.ai,
+  },
+  {
+    label: "Research suite",
+    value: (tier) => pricingZa[tier].features.research === true,
   },
   {
     label: "Webhooks",

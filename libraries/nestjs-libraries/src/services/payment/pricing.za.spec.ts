@@ -94,6 +94,7 @@ describe('ZA billing catalogue', () => {
       weekly_report: hasTeamFeatures,
       client_approvals: hasTeamFeatures,
       bulk_upload: hasTeamFeatures,
+      research: hasTeamFeatures,
     });
     expect(pricing[tier]).toEqual({
       ...features,

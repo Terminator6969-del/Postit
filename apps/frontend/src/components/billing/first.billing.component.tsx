@@ -313,6 +313,13 @@ export const useBillingFeatures = (currentPricing: PricingFeatures) => {
         defaultValue: 'CSV bulk upload',
       });
     }
+    if (currentPricing.research) {
+      list.push({
+        key: 'billing_research_suite',
+        defaultValue:
+          'Research suite: outlier research, hook generation and script breakdowns',
+      });
+    }
 
     if (currentPricing.team_members) {
       list.push({

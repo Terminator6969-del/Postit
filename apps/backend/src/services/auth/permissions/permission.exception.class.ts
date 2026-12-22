@@ -14,6 +14,7 @@ export enum Sections {
   BULK_UPLOAD = 'bulk_upload',
   ANALYTICS = 'analytics',
   AI = 'ai',
+  RESEARCH = 'research',
   IMPORT_FROM_CHANNELS = 'import_from_channels',
   ADMIN = 'admin',
   WEBHOOKS = 'webhooks',

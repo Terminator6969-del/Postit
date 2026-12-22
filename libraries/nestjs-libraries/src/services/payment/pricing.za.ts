@@ -21,6 +21,7 @@ export interface PricingFeatures {
   weekly_report?: boolean;
   client_approvals?: boolean;
   bulk_upload?: boolean;
+  research?: boolean;
 }
 
 // What one AI action costs, in credits. One credit is roughly R0.09 of
@@ -92,6 +93,7 @@ export const pricingZa: Record<ZaTier, ZaPlan> = {
       weekly_report: false,
       client_approvals: false,
       bulk_upload: false,
+      research: false,
     },
   },
   PRO: {
@@ -116,6 +118,7 @@ export const pricingZa: Record<ZaTier, ZaPlan> = {
       weekly_report: true,
       client_approvals: true,
       bulk_upload: true,
+      research: true,
     },
   },
   ULTIMATE: {
@@ -140,6 +143,7 @@ export const pricingZa: Record<ZaTier, ZaPlan> = {
       weekly_report: true,
       client_approvals: true,
       bulk_upload: true,
+      research: true,
     },
   },
 };

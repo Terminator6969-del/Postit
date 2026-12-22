@@ -156,6 +156,11 @@ export class PermissionsService {
         continue;
       }
 
+      if (section === Sections.RESEARCH && options.research) {
+        can(action, section);
+        continue;
+      }
+
       if (section === Sections.BRAND_KIT && options.brand_kit) {
         can(action, section);
         continue;

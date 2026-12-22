@@ -197,3 +197,18 @@ returns counts + account. It needs the connected Instagram token to still be
 valid or refreshable. The current data source is the **connected account's
 own Reels only** — it is not Instagram competitor discovery; that would need
 approved Business Discovery access and a user-supplied account list.
+
+
+## Plan gating and run caps
+
+The `research` plan entitlement is Pro/Ultimate only. Standard keeps
+scheduling, AI drafting, images, analytics and own-account Instagram sync.
+The gated POST actions are creating a research run, importing a research
+video, generating hooks and generating a script. Reading existing research
+stays available so a downgrade does not hide saved work.
+
+Current research run caps: five search queries, 20 results per query, 18
+video detail loads, 12 videos sent to the analyst and one retry for a failed
+detail fetch. The charge is refunded when a run or script fails. The measured
+AI cost of these actions is recorded in `AiUsageEvent` before any tariff
+change is considered.

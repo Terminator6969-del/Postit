@@ -68,5 +68,7 @@ const getErrorMessage = (error: {
       return 'Client approval links are available on Pro and Ultimate. Upgrade your plan to unlock them.';
     case Sections.BULK_UPLOAD:
       return 'Bulk upload is available on Pro and Ultimate. Upgrade your plan to unlock it.';
+    case Sections.RESEARCH:
+      return 'The research suite is available on Pro and Ultimate. Upgrade your plan to unlock research runs, hooks and script breakdowns.';
   }
 };
