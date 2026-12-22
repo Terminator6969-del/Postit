@@ -2,7 +2,6 @@
 'use client';
 
 import React, { FC, ReactNode, useCallback, useEffect, useState } from 'react';
-import { Logo } from '@postitza/frontend/components/new-layout/logo';
 import { jakartaSans } from '@postitza/frontend/fonts/plus-jakarta-sans/plus.jakarta.sans.font';
 const ModeComponent = dynamic(
   () => import('@postitza/frontend/components/layout/mode.component'),
@@ -96,6 +95,8 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
   }, [user]);
 
   if (!user) return null;
+  const showAdminToolbar =
+    Boolean(user.admin) && pathname.startsWith('/admin');
 
   return (
     <ContextWrapper user={user}>
@@ -118,7 +119,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
               )}
             >
               <div>
-                {user?.admin && pathname.startsWith('/admin') ? (
+                {showAdminToolbar ? (
                   <Impersonate />
                 ) : (
                   <div />
@@ -148,13 +149,10 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                         id="left-menu"
                         className={clsx(
                           'fixed h-full w-[64px] start-[20px] flex flex-1 top-0 mobile:static mobile:h-auto mobile:min-h-full mobile:mx-auto',
-                          user?.admin && 'pt-[52px] max-h-[1000px]:w-[500px]'
+                          showAdminToolbar && 'pt-[52px]'
                         )}
                       >
                         <div className="flex flex-col h-full gap-[32px] mobile:gap-[16px] flex-1 pt-[12px] pb-[20px] mobile:pb-[12px]">
-                          <div className="flex justify-center">
-                            <Logo />
-                          </div>
                           <TopMenu />
                         </div>
                       </div>
