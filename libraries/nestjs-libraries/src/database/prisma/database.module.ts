@@ -53,6 +53,8 @@ import { ErrorsRepository } from '@postitza/nestjs-libraries/database/prisma/err
 import { ErrorsService } from '@postitza/nestjs-libraries/database/prisma/errors/errors.service';
 import { AdminStatsRepository } from '@postitza/nestjs-libraries/database/prisma/admin-stats/admin-stats.repository';
 import { AdminStatsService } from '@postitza/nestjs-libraries/database/prisma/admin-stats/admin-stats.service';
+import { AiUsageRepository } from '@postitza/nestjs-libraries/database/prisma/ai-usage/ai.usage.repository';
+import { AiUsageService } from '@postitza/nestjs-libraries/database/prisma/ai-usage/ai.usage.service';
 import { ResearchRepository } from '@postitza/nestjs-libraries/database/prisma/research/research.repository';
 import { ResearchVideoRepository } from '@postitza/nestjs-libraries/database/prisma/research/research.video.repository';
 import { ResearchService } from '@postitza/nestjs-libraries/research/research.service';
@@ -123,6 +125,8 @@ import { InstagramReelService } from '@postitza/nestjs-libraries/research/instag
     ErrorsService,
     AdminStatsRepository,
     AdminStatsService,
+    AiUsageRepository,
+    AiUsageService,
     ResearchRepository,
     ResearchVideoRepository,
     ResearchService,

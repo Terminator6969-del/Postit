@@ -103,6 +103,7 @@ export class MediaService {
     referenceImages?: string[]
   ) {
     try {
+      const usageAction = generatePromptFirst ? 'ai_image_expanded' : 'ai_image';
       const generating = await this._subscriptionService.useCredit(
         org,
         'ai_images',
@@ -119,7 +120,8 @@ export class MediaService {
           return this._openAi.generateImage(prompt, false, referenceImages);
         },
         // Flash render is 2 credits; expanding the prompt is one more call.
-        generatePromptFirst ? creditsFor('ai_image_expanded') : creditsFor('ai_image')
+        generatePromptFirst ? creditsFor('ai_image_expanded') : creditsFor('ai_image'),
+        usageAction
       );
 
       return generating;

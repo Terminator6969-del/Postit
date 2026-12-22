@@ -297,6 +297,35 @@ model Credits {
   @@index([createdAt])
 }
 
+// One provider response per row, so the real cost of an AI job can be
+// measured before its credit price is changed. This is append-only telemetry,
+// separate from the Credits ledger that customers spend from.
+model AiUsageEvent {
+  id                 String   @id @default(cuid())
+  organizationId     String?
+  jobId              String?
+  action             String?
+  role               String?
+  kind               String
+  model              String?
+  inputTokens        Int?
+  outputTokens       Int?
+  totalTokens        Int?
+  cachedInputTokens  Int?
+  reasoningTokens    Int?
+  imageCount         Int?
+  inputImageCount    Int?
+  costUsd            Decimal? @db.Decimal(18, 8)
+  costSource         String   @default("unavailable")
+  rawUsage           Json?
+  createdAt          DateTime @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([action, createdAt])
+  @@index([jobId])
+  @@index([createdAt])
+}
+
 model Clipping {
   id             String         @id @default(uuid())
   organizationId String

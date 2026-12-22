@@ -13,6 +13,7 @@ import {
   creditsFor,
   creditTypeFor,
 } from '@postitza/nestjs-libraries/services/payment/pricing.za';
+import { enterAiUsageContext } from '@postitza/nestjs-libraries/openai/ai.usage';
 import {
   AuthorizationActions,
   Sections,
@@ -37,13 +38,15 @@ export class SubscriptionService {
     organization: Organization,
     type = 'ai_images',
     func: () => Promise<T>,
-    credits = 1
+    credits = 1,
+    usageAction?: string
   ): Promise<T> {
     return this._subscriptionRepository.useCredit(
       organization,
       type,
       func,
-      credits
+      credits,
+      usageAction
     );
   }
 
@@ -71,6 +74,11 @@ export class SubscriptionService {
       cost
     );
 
+    enterAiUsageContext({
+      organizationId: organization.id,
+      action,
+      jobId: id,
+    });
     return id;
   }
 

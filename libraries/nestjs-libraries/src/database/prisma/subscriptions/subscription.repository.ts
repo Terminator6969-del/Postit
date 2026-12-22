@@ -6,6 +6,7 @@ import {
 } from '@postitza/nestjs-libraries/database/prisma/prisma.service';
 import dayjs from 'dayjs';
 import { Organization, Prisma } from '@prisma/client';
+import { enterAiUsageContext } from '@postitza/nestjs-libraries/openai/ai.usage';
 
 @Injectable()
 export class SubscriptionRepository {
@@ -356,7 +357,8 @@ export class SubscriptionRepository {
     org: Organization,
     type = 'ai_images',
     func: () => Promise<T>,
-    credits = 1
+    credits = 1,
+    usageAction?: string
   ) {
     const data = await this._credits.model.credits.create({
       data: {
@@ -366,6 +368,11 @@ export class SubscriptionRepository {
       },
     });
 
+    enterAiUsageContext({
+      organizationId: org.id,
+      action: usageAction || type,
+      jobId: data.id,
+    });
     try {
       return await func();
     } catch (err) {

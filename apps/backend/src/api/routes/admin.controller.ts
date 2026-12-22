@@ -10,6 +10,7 @@ import { User } from '@prisma/client';
 import { ApiTags } from '@nestjs/swagger';
 import { ErrorsService } from '@postitza/nestjs-libraries/database/prisma/errors/errors.service';
 import { AdminStatsService } from '@postitza/nestjs-libraries/database/prisma/admin-stats/admin-stats.service';
+import { AiUsageService } from '@postitza/nestjs-libraries/database/prisma/ai-usage/ai.usage.service';
 import { UsersService } from '@postitza/nestjs-libraries/database/prisma/users/users.service';
 import dayjs from 'dayjs';
 
@@ -19,7 +20,8 @@ export class AdminController {
   constructor(
     private _errorsService: ErrorsService,
     private _adminStatsService: AdminStatsService,
-    private _usersService: UsersService
+    private _usersService: UsersService,
+    private _aiUsageService: AiUsageService
   ) {}
 
   private assertSuperAdmin(user: User) {
@@ -91,5 +93,20 @@ export class AdminController {
     });
 
     return { ...result, page: pageNumber, limit: limitNumber };
+  }
+
+  @Get('/ai-usage')
+  async getAiUsage(
+    @GetUserFromRequest() user: User,
+    @Query('from') from?: string,
+    @Query('to') to?: string
+  ) {
+    this.assertSuperAdmin(user);
+    const fromDate = from ? dayjs(from) : dayjs().subtract(7, 'day');
+    const toDate = to ? dayjs(to) : dayjs();
+    return this._aiUsageService.getSummary({
+      from: fromDate.startOf('day').toDate(),
+      to: toDate.endOf('day').toDate(),
+    });
   }
 }

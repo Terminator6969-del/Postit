@@ -1,0 +1,38 @@
+# AI usage cost measurement
+
+`AiUsageEvent` is an append-only record of one provider response. It is
+separate from the customer `Credits` ledger and stores no prompt or response
+content.
+
+## What is captured
+
+The `aiChat`, `aiParse`, `aiImage` and `aiImageWithReferences` wrappers record:
+
+- organizationId, action, jobId and role from the current credit charge
+  (`chargeAction` / image `useCredit`)
+- model, kind (`text` / `image`), input/output/total tokens, cached and
+  reasoning tokens, image counts
+- `costUsd` and `costSource`
+- raw numeric provider usage for audit
+
+Vercel AI Gateway text responses expose the billed cost in `usage.cost`.
+Gateway image responses expose it in `providerMetadata.gateway.cost`.
+If a provider does not return cost, the row is stored with
+`costSource=unavailable` and `costUsd=NULL`; we never invent a price.
+Agent-runtime calls (CopilotKit/Mastra) and Deepgram clipping are not covered
+by this first pass.
+
+## Reading it
+
+Super-admin only, defaulting to the last 7 days:
+
+```
+GET /api/admin/ai-usage?from=2026-12-22&to=2026-12-22
+```
+
+The response groups calls by action and includes calls, distinct jobs, token
+counts, image counts, `costUsd`, `avgCostPerJobUsd`, `unpricedCalls` and the
+current `creditsPerJob` from `CREDIT_PRICES`.
+
+The table is added by `prisma db push` on deploy. It does not alter existing
+credit, subscription or posting rows.

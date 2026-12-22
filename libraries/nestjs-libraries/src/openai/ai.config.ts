@@ -2,6 +2,10 @@
 import OpenAI from 'openai';
 import { generateImage } from 'ai';
 import { createGatewayProvider } from '@ai-sdk/gateway';
+import {
+  getAiUsageContext,
+  recordAiUsage,
+} from '@postitza/nestjs-libraries/openai/ai.usage';
 
 // Every AI call in the app picks a model by role, never a literal model name.
 // That is what lets a deployment swap providers (OpenAI, Meta, OpenRouter,
@@ -144,13 +148,25 @@ const retryable = (error: any) => {
   return !status || status === 408 || status === 409 || status === 429 || status >= 500;
 };
 
-const withFallback = async <T>(
+type AiCallResult<T> = {
+  value: T;
+  model: string;
+  role: AiRole;
+  usedFallback: boolean;
+};
+
+const withFallbackResult = async <T>(
   role: AiRole,
   run: (model: string, reasoning?: string) => Promise<T>
-): Promise<T> => {
+): Promise<AiCallResult<T>> => {
   const primary = modelFor(role);
   try {
-    return await run(primary, reasoningFor(role));
+    return {
+      value: await run(primary, reasoningFor(role)),
+      model: primary,
+      role,
+      usedFallback: false,
+    };
   } catch (error) {
     const fallback = fallbackFor(role);
     if (!fallback || fallback === primary || !retryable(error)) {
@@ -159,36 +175,119 @@ const withFallback = async <T>(
     console.warn(
       `AI model ${primary} failed for ${role}, retrying with ${fallback}`
     );
-    return run(fallback, fallbackReasoningFor(role));
+    return {
+      value: await run(fallback, fallbackReasoningFor(role)),
+      model: fallback,
+      role,
+      usedFallback: true,
+    };
   }
 };
 
 const reasoningParams = (reasoning?: string) =>
   reasoning ? { reasoning_effort: reasoning } : {};
 
+const asNumber = (value: unknown): number | null => {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim()) {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+};
+
+const recordTextUsage = async (
+  role: AiRole,
+  model: string,
+  result: any
+): Promise<void> => {
+  const usage = result?.usage || null;
+  const cost = asNumber(usage?.cost) ?? asNumber(usage?.market_cost);
+  await recordAiUsage({
+    ...getAiUsageContext(),
+    kind: 'text',
+    role,
+    model: result?.model || model,
+    inputTokens:
+      asNumber(usage?.prompt_tokens) ?? asNumber(usage?.input_tokens),
+    outputTokens:
+      asNumber(usage?.completion_tokens) ?? asNumber(usage?.output_tokens),
+    totalTokens: asNumber(usage?.total_tokens),
+    cachedInputTokens:
+      asNumber(usage?.prompt_tokens_details?.cached_tokens) ??
+      asNumber(usage?.input_tokens_details?.cached_tokens),
+    reasoningTokens: asNumber(
+      usage?.completion_tokens_details?.reasoning_tokens
+    ),
+    costUsd: cost,
+    costSource: cost === null ? 'unavailable' : 'gateway_usage',
+    rawUsage: usage,
+  });
+};
+
+const recordImageUsage = async (
+  model: string,
+  result: any,
+  inputImageCount: number
+): Promise<void> => {
+  const usage = result?.usage || null;
+  const metadata =
+    result?.providerMetadata?.gateway ??
+    result?.provider_metadata?.gateway;
+  const cost = asNumber(metadata?.cost) ?? asNumber(usage?.cost);
+  const imageCount =
+    result?.data?.length ?? result?.images?.length ?? (cost === null ? null : 1);
+  await recordAiUsage({
+    ...getAiUsageContext(),
+    kind: 'image',
+    role: 'image',
+    model,
+    inputTokens:
+      asNumber(usage?.input_tokens) ?? asNumber(usage?.inputTokens),
+    outputTokens:
+      asNumber(usage?.output_tokens) ?? asNumber(usage?.outputTokens),
+    totalTokens:
+      asNumber(usage?.total_tokens) ?? asNumber(usage?.totalTokens),
+    imageCount: imageCount || null,
+    inputImageCount: inputImageCount || null,
+    costUsd: cost,
+    costSource: cost === null ? 'unavailable' : 'gateway_metadata',
+    rawUsage: usage,
+  });
+};
+
 // These return `any` on purpose: the concrete response type is inferred from
 // the request (parse() infers from response_format), and a generic wrapper
 // would erase that inference at every call site.
-export const aiChat = (role: AiRole, params: Record<string, any>): Promise<any> =>
-  withFallback(role, (model, reasoning) =>
+export const aiChat = async (
+  role: AiRole,
+  params: Record<string, any>
+): Promise<any> => {
+  const result = await withFallbackResult(role, (model, reasoning) =>
     aiClient(role).chat.completions.create({
       ...params,
       ...reasoningParams(reasoning),
       model,
     } as any)
   );
+  await recordTextUsage(role, result.model, result.value);
+  return result.value;
+};
 
-export const aiParse = (
+export const aiParse = async (
   role: AiRole,
   params: Record<string, any>
-): Promise<any> =>
-  withFallback(role, (model, reasoning) =>
+): Promise<any> => {
+  const result = await withFallbackResult(role, (model, reasoning) =>
     aiClient(role).chat.completions.parse({
       ...params,
       ...reasoningParams(reasoning),
       model,
     } as any)
   );
+  await recordTextUsage(role, result.model, result.value);
+  return result.value;
+};
 
 // Image price tiers are driven by total pixels, not by one side: 1920x1080
 // (~2.07 MP) is the FHD ceiling, and the same budget allows 1080x1920.
@@ -221,9 +320,9 @@ export const imageProviderOptionsFor = (model: string) =>
     ? { blackForestLabs: { mode: 'fast', outputFormat: 'png' } }
     : undefined;
 
-export const aiImage = (params: Record<string, any>): Promise<any> => {
+export const aiImage = async (params: Record<string, any>): Promise<any> => {
   assertImagePixelBudget(params.size);
-  return withFallback('image', (model) => {
+  const result = await withFallbackResult('image', (model) => {
     const providerOptions = imageProviderOptionsFor(model);
     return aiClient('image').images.generate({
       ...params,
@@ -231,6 +330,8 @@ export const aiImage = (params: Record<string, any>): Promise<any> => {
       model,
     } as any);
   });
+  await recordImageUsage(result.model, result.value, 0);
+  return result.value;
 };
 
 // Image-only models can also edit or take reference images, but that input is
@@ -244,7 +345,7 @@ export const aiImageWithReferences = (params: {
   assertImagePixelBudget(params.size);
   const provider = createGatewayProvider({ apiKey: aiApiKey('image') });
 
-  return withFallback('image', async (model) => {
+  return withFallbackResult('image', async (model) => {
     const result = await generateImage({
       model: provider.image(model as any),
       prompt: { text: params.prompt, images: params.images },
@@ -252,6 +353,13 @@ export const aiImageWithReferences = (params: {
         ? { size: params.size as `${number}x${number}` }
         : {}),
     } as any);
-    return result.images;
+    return result;
+  }).then(async (result) => {
+    await recordImageUsage(
+      result.model,
+      result.value,
+      params.images?.length || 0
+    );
+    return result.value.images;
   });
 };
