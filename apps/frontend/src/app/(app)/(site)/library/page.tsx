@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function LibraryPage() {
-  return <VideoLibrary libraryOnly />;
+  return <VideoLibrary libraryOnly instagramOnly />;
 }

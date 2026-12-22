@@ -143,6 +143,57 @@ export class ResearchVideoRepository {
     });
   }
 
+  async importInstagramVideos(
+    organizationId: string,
+    videos: (Omit<ResearchVideoRecord, 'id' | 'createdAt' | 'inVault'> & {
+      inVault?: boolean;
+    })[]
+  ) {
+    if (!videos.length) return { count: 0 };
+    const rows = await Promise.all(
+      videos.map((video) => {
+        const scriptBeats = (video.scriptBeats || []) as unknown as any;
+        return this._videos.model.researchVideo.upsert({
+          where: {
+            organizationId_platform_externalId: {
+              organizationId,
+              platform: video.platform,
+              externalId: video.externalId,
+            },
+          },
+          update: {
+            url: video.url,
+            thumbnail: video.thumbnail,
+            title: video.title,
+            creatorId: video.creatorId,
+            creatorName: video.creatorName,
+            creatorUrl: video.creatorUrl,
+            views: video.views,
+            likes: video.likes,
+            comments: video.comments,
+            engagementRate: video.engagementRate,
+            lengthSeconds: video.lengthSeconds,
+            ageDays: video.ageDays,
+            outlierMultiple: video.outlierMultiple,
+            isOutlier: video.isOutlier,
+            formatName: video.formatName,
+            whyItWorks: video.whyItWorks,
+            angle: video.angle,
+            hook: video.hook,
+            scriptBeats,
+            description: video.description,
+          },
+          create: {
+            ...video,
+            organizationId,
+            scriptBeats,
+          },
+        });
+      })
+    );
+    return { count: rows.length };
+  }
+
   listFilters(organizationId: string) {
     return this._filters.model.videoSavedFilter.findMany({
       where: { organizationId },

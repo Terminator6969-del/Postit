@@ -175,3 +175,25 @@ context rail has four destinations:
 
 Old (non-nav) tools remain routable for deep links/history: `/research` and
 `/channels` are in the Discover family, `/hooks` is in the Library family.
+
+## Instagram-only Discover feed
+
+Discover and Library now load Instagram Reels from the connected
+`instagram-standalone` account instead of mixing in ResearchVideo's YouTube
+rows. `GET /research/instagram/videos` filters the shared library table to
+`platform=instagram`; `POST /research/instagram/sync` reads the connected
+account token via IntegrationService and calls Graph API v25:
+
+- `/media` returns the account's recent media and captions
+- only `REELS` (or video media) are imported
+- `/insights?metric=views,reach,saved,likes,comments,shares` provides real
+  per-reel metrics; missing insights skip that reel rather than invent values
+- engagement = (likes + comments) ÷ views
+- outlier multiple = reel views ÷ median views across the fetched reels
+- a reel is marked `isOutlier` only at ≥2× the median and ≥1,000 views
+
+The sync upserts into ResearchVideo (preserving the Library/Vault flag) and
+returns counts + account. It needs the connected Instagram token to still be
+valid or refreshable. The current data source is the **connected account's
+own Reels only** — it is not Instagram competitor discovery; that would need
+approved Business Discovery access and a user-supplied account list.

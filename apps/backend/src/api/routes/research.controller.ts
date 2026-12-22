@@ -11,6 +11,7 @@ import { GetOrgFromRequest } from '@postitza/nestjs-libraries/user/org.from.requ
 import { ResearchService } from '@postitza/nestjs-libraries/research/research.service';
 import { VideoLibraryService } from '@postitza/nestjs-libraries/research/video.library.service';
 import { ResearchGrowthService } from '@postitza/nestjs-libraries/research/research.growth.service';
+import { InstagramReelService } from '@postitza/nestjs-libraries/research/instagram.reel.service';
 import {
   AddResearchVideoDto,
   CreateResearchDto,
@@ -27,7 +28,8 @@ export class ResearchController {
   constructor(
     private _researchService: ResearchService,
     private _videoLibraryService: VideoLibraryService,
-    private _researchGrowthService: ResearchGrowthService
+    private _researchGrowthService: ResearchGrowthService,
+    private _instagramReelService: InstagramReelService
   ) {}
 
   @Get('/')
@@ -122,6 +124,24 @@ export class ResearchController {
     @Body() body: GenerateHooksDto
   ) {
     return this._researchGrowthService.generateHooks(org, body);
+  }
+
+  @Get('/instagram/videos')
+  @CheckPolicies([AuthorizationActions.Read, Sections.AI])
+  listInstagramVideos(
+    @GetOrgFromRequest() org: Organization,
+    @Query() query: Record<string, string>
+  ) {
+    return this._videoLibraryService.listVideos(org.id, {
+      ...query,
+      platform: 'instagram',
+    });
+  }
+
+  @Post('/instagram/sync')
+  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  syncInstagram(@GetOrgFromRequest() org: Organization) {
+    return this._instagramReelService.sync(org.id);
   }
 
   @Get('/:id')

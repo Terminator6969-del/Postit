@@ -59,6 +59,7 @@ import { ResearchService } from '@postitza/nestjs-libraries/research/research.se
 import { YoutubeResearchClient } from '@postitza/nestjs-libraries/research/youtube.research.client';
 import { VideoLibraryService } from '@postitza/nestjs-libraries/research/video.library.service';
 import { ResearchGrowthService } from '@postitza/nestjs-libraries/research/research.growth.service';
+import { InstagramReelService } from '@postitza/nestjs-libraries/research/instagram.reel.service';
 
 @Global()
 @Module({
@@ -127,7 +128,8 @@ import { ResearchGrowthService } from '@postitza/nestjs-libraries/research/resea
     ResearchService,
     YoutubeResearchClient,
     VideoLibraryService,
-    ResearchGrowthService,
+  ResearchGrowthService,
+  InstagramReelService,
   ],
   get exports() {
     return this.providers;

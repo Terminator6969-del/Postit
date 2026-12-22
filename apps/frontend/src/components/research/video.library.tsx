@@ -57,7 +57,8 @@ function compact(value: number): string {
 
 function formatMultiple(value: number | null): string {
   if (value === null) return '—';
-  return `${value.toLocaleString('en-US', { maximumFractionDigits: 1 })}×`;
+  if (value >= 1000) return `${(value / 1000).toFixed(1).replace(/\.0$/, '')}K×`;
+  return `${value.toFixed(value < 10 ? 2 : 1).replace(/\.?0+$/, '')}×`;
 }
 
 function formatEngagement(value: number | null): string {
@@ -80,9 +81,12 @@ function thumbnailFor(videoId: string): string {
 
 function handleThumbnailError(event: React.SyntheticEvent<HTMLImageElement>) {
   const image = event.currentTarget;
-  if (!image.dataset.fallback) {
-    image.dataset.fallback = '1';
+  if (image.dataset.fallback) return;
+  image.dataset.fallback = '1';
+  if (image.src.includes('/hq720.jpg')) {
     image.src = image.src.replace('/hq720.jpg', '/hqdefault.jpg');
+  } else {
+    image.style.visibility = 'hidden';
   }
 }
 
@@ -155,11 +159,24 @@ function downloadCsv(rows: ResearchVideoRecord[]) {
   URL.revokeObjectURL(url);
 }
 
-export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = false }) => {
+export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }> = ({
+  libraryOnly = false,
+  instagramOnly = false,
+}) => {
   const fetch = useFetch();
   const toaster = useToaster();
-  const [filters, setFilters] = useState<VideoLibraryFilters>(() => ({ ...EMPTY_FILTERS, vault: libraryOnly }));
-  const [debounced, setDebounced] = useState<VideoLibraryFilters>(() => ({ ...EMPTY_FILTERS, vault: libraryOnly }));
+  const defaultPlatform = instagramOnly ? 'instagram' : '';
+  const [filters, setFilters] = useState<VideoLibraryFilters>(() => ({
+    ...EMPTY_FILTERS,
+    vault: libraryOnly,
+    platform: defaultPlatform,
+  }));
+  const [debounced, setDebounced] = useState<VideoLibraryFilters>(() => ({
+    ...EMPTY_FILTERS,
+    vault: libraryOnly,
+    platform: defaultPlatform,
+  }));
+  const [syncingInstagram, setSyncingInstagram] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [importUrl, setImportUrl] = useState('');
   const [importing, setImporting] = useState(false);
@@ -173,7 +190,7 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
   }, [filters]);
 
   const query = useMemo(() => buildQuery(debounced), [debounced]);
-  const videosKey = `/research/videos?${query}`;
+  const videosKey = `${instagramOnly ? '/research/instagram/videos' : '/research/videos'}?${query}`;
   const loadVideos = useCallback(async () => {
     const response = await fetch(videosKey);
     const data = await response.json().catch(() => null);
@@ -189,6 +206,30 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
       refreshWhenHidden: false,
     }
   );
+
+  const syncInstagram = useCallback(async () => {
+    if (!instagramOnly || syncingInstagram) return;
+    setSyncingInstagram(true);
+    setSavedFilterError(null);
+    try {
+      const response = await fetch('/research/instagram/sync', { method: 'POST' });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.message || 'Could not refresh from Instagram');
+      if (result?.connected === false) {
+        throw new Error('Connect an Instagram account first, then refresh.');
+      }
+      await mutate();
+      toaster.show(
+        result?.synced
+          ? `Synced ${result.synced} Instagram Reel${result.synced === 1 ? '' : 's'}`
+          : 'No Instagram Reels were returned'
+      );
+    } catch (err) {
+      toaster.show(err instanceof Error ? err.message : 'Could not refresh from Instagram', 'warning');
+    } finally {
+      setSyncingInstagram(false);
+    }
+  }, [fetch, instagramOnly, mutate, syncingInstagram, toaster]);
 
   const loadPresets = useCallback(async () => {
     const response = await fetch('/research/video-filters');
@@ -213,10 +254,10 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
   );
 
   const resetFilters = useCallback(() => {
-    const next = { ...EMPTY_FILTERS, vault: libraryOnly };
+    const next = { ...EMPTY_FILTERS, vault: libraryOnly, platform: defaultPlatform };
     setFilters(next);
     setDebounced(next);
-  }, [libraryOnly]);
+  }, [defaultPlatform, libraryOnly]);
 
   const numberFilter = (key: keyof VideoLibraryFilters, value: string) => {
     const parsed = value === '' ? null : Number(value);
@@ -296,7 +337,12 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
   }, [fetch, filters, mutatePresets, savingFilter, toaster]);
 
   const applyPreset = (preset: VideoFilterPreset) => {
-    const next = { ...EMPTY_FILTERS, ...preset.filters, ...(libraryOnly ? { vault: true } : {}) };
+    const next = {
+      ...EMPTY_FILTERS,
+      ...preset.filters,
+      ...(libraryOnly ? { vault: true } : {}),
+      ...(instagramOnly ? { platform: 'instagram' } : {}),
+    };
     setFilters(next);
     setDebounced(next);
   };
@@ -317,28 +363,43 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
         <section className="flex flex-wrap items-start justify-between gap-[14px]">
           <div>
             <h2 className="text-[32px] font-[650] leading-[1.1] mobile:text-[26px]">
-              {libraryOnly ? 'Library' : 'Videos'}
+              {libraryOnly ? 'Library' : instagramOnly ? 'Discover' : 'Videos'}
             </h2>
             <p className="mt-[5px] max-w-[720px] text-[13px] leading-[1.5] text-textItemBlur">
               {libraryOnly
                 ? 'The viral reels you saved to study, copy and reuse.'
+                : instagramOnly
+                ? 'Real Instagram Reels from your connected account, ranked against its own median.'
                 : 'Browse the outliers you’ve uncovered, then save the winners to your Library.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-[10px]">
-            <a
-              href="/research"
-              className="rounded-[7px] bg-btnPrimary px-[10px] py-[7px] text-[12px] font-[600] text-white"
-            >
-              ✦ Scan a niche
-            </a>
-            <button
-              type="button"
-              onClick={() => setShowImport((value) => !value)}
-              className="rounded-[7px] px-[8px] py-[6px] text-[12px] font-[500] text-newTextColor hover:bg-newTableHeader"
-            >
-              {showImport ? 'Close URL entry' : '+ Add video URL'}
-            </button>
+            {instagramOnly ? (
+              <button
+                type="button"
+                onClick={syncInstagram}
+                disabled={syncingInstagram}
+                className="rounded-[7px] bg-btnPrimary px-[10px] py-[7px] text-[12px] font-[600] text-white disabled:opacity-50"
+              >
+                {syncingInstagram ? 'Refreshing…' : '↻ Refresh from Instagram'}
+              </button>
+            ) : (
+              <a
+                href="/research"
+                className="rounded-[7px] bg-btnPrimary px-[10px] py-[7px] text-[12px] font-[600] text-white"
+              >
+                ✦ Scan a niche
+              </a>
+            )}
+            {!instagramOnly && (
+              <button
+                type="button"
+                onClick={() => setShowImport((value) => !value)}
+                className="rounded-[7px] px-[8px] py-[6px] text-[12px] font-[500] text-newTextColor hover:bg-newTableHeader"
+              >
+                {showImport ? 'Close URL entry' : '+ Add video URL'}
+              </button>
+            )}
             <label className="flex items-center gap-[5px] text-[12px] text-textItemBlur">
               <span>Sort by</span>
               <select
@@ -361,7 +422,7 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
           </div>
         </section>
 
-        {showImport && (
+        {!instagramOnly && showImport && (
           <section className="flex flex-col gap-[8px] rounded-[12px] border border-blockSeparator bg-newBgLineColor p-[12px]">
             <div className="text-[12px] font-[600]">Add a YouTube video by URL</div>
             <div className="flex gap-[7px]">
@@ -447,7 +508,7 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
               </button>
             </div>
 
-            {presets.length > 0 && (
+            {!instagramOnly && presets.length > 0 && (
               <div className="border-b border-blockSeparator pb-[10px]">
                 <div className="text-[10px] uppercase tracking-[0.13em] text-textItemBlur">Saved filters</div>
                 <div className="mt-[5px] flex flex-wrap gap-[4px]">
@@ -476,9 +537,11 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
 
             <div className="flex items-center justify-between">
               <FilterLabel label="Channels" />
-              <a href="/channels" className="text-[10px] text-btnPrimary hover:underline">
-                Manage channels
-              </a>
+              {!instagramOnly && (
+                <a href="/channels" className="text-[10px] text-btnPrimary hover:underline">
+                  Manage channels
+                </a>
+              )}
             </div>
             <div className="flex items-center gap-[7px] overflow-x-auto pb-[3px] pe-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {channels.map((channel, index) => {
@@ -571,18 +634,22 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
               <span className="shrink-0 text-[11px] text-textItemBlur">Months</span>
             </div>
 
-            <FilterLabel label="Platform" />
-            <select
-              value={filters.platform}
-              onChange={(event) => patchFilter('platform', event.target.value)}
-              aria-label="Platform"
-              className="rounded-[7px] border border-blockSeparator bg-input px-[8px] py-[7px] text-[12px] text-inputText outline-none focus:border-btnPrimary"
-            >
-              <option value="">All platforms</option>
-              {platforms.map((platform) => (
-                <option key={platform.id} value={platform.id}>{platform.name} ({platform.count})</option>
-              ))}
-            </select>
+            {!instagramOnly && (
+              <>
+                <FilterLabel label="Platform" />
+                <select
+                  value={filters.platform}
+                  onChange={(event) => patchFilter('platform', event.target.value)}
+                  aria-label="Platform"
+                  className="rounded-[7px] border border-blockSeparator bg-input px-[8px] py-[7px] text-[12px] text-inputText outline-none focus:border-btnPrimary"
+                >
+                  <option value="">All platforms</option>
+                  {platforms.map((platform) => (
+                    <option key={platform.id} value={platform.id}>{platform.name} ({platform.count})</option>
+                  ))}
+                </select>
+              </>
+            )}
 
             <FilterLabel label="Keywords" />
             <input
@@ -625,17 +692,36 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
             {!isLoading && data && videos.length === 0 && (
               <div className="rounded-[14px] border border-blockSeparator bg-newBgLineColor p-[22px] text-[13px] text-textItemBlur">
                 <div className="text-[17px] font-[600] text-newTextColor">
-                  {libraryOnly ? 'No saved reels in this view yet.' : 'No videos in this view yet.'}
+                  {libraryOnly
+                    ? instagramOnly ? 'No saved Instagram Reels yet.' : 'No saved reels in this view yet.'
+                    : instagramOnly ? 'No Instagram Reels yet.' : 'No videos in this view yet.'}
                 </div>
                 {libraryOnly
-                  ? ' Save a winning reel from Videos to keep it here, or clear your filters.'
+                  ? instagramOnly
+                    ? ' Save an Instagram Reel from Discover to keep it here.'
+                    : ' Save a winning reel from Videos to keep it here, or clear your filters.'
+                  : instagramOnly
+                  ? data.total === 0
+                    ? ' Connect Instagram, then refresh from Instagram to load your latest Reels.'
+                    : ' No Reels match these filters. Clear a filter to see them again.'
                   : data.total === 0 && !filters.vault
                   ? ' Run your first research scan and its analysed Shorts will land here automatically.'
                   : ' Try clearing a filter or switch to Feed.'}
                 <div className="mt-[10px] flex gap-[7px]">
-                  <a href={libraryOnly ? '/videos' : '/research'} className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white">
-                    {libraryOnly ? 'Browse viral reels' : 'Open Outlier Lab'}
-                  </a>
+                  {instagramOnly && !libraryOnly ? (
+                    <button
+                      type="button"
+                      onClick={syncInstagram}
+                      disabled={syncingInstagram}
+                      className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white disabled:opacity-50"
+                    >
+                      {syncingInstagram ? 'Refreshing…' : 'Refresh from Instagram'}
+                    </button>
+                  ) : (
+                    <a href={libraryOnly ? '/videos' : '/research'} className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white">
+                      {libraryOnly ? 'Browse reels' : 'Open Outlier Lab'}
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={resetFilters}
@@ -648,10 +734,10 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
             )}
 
             {videos.length > 0 && (
-              <div className="columns-2 gap-[12px] sm:columns-3 xl:columns-4">
+              <div className="columns-2 gap-x-[12px] sm:columns-3 xl:columns-4">
                 {videos.map((video) => (
-                  <article key={video.id} className="group mb-[12px] inline-block w-full break-inside-avoid overflow-hidden rounded-[10px] border border-blockSeparator bg-newBgLineColor p-[7px]">
-                    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[7px] bg-black">
+                  <article key={video.id} className="group mb-[20px] inline-block w-full break-inside-avoid">
+                    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[12px] bg-black">
                       <a
                         href={video.url}
                         target="_blank"
@@ -660,51 +746,57 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
                         className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-btnPrimary"
                       >
                         <img
-                          src={thumbnailFor(video.externalId)}
+                          src={video.thumbnail || thumbnailFor(video.externalId)}
                           onError={handleThumbnailError}
                           alt=""
                           loading="lazy"
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.025]"
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
                         />
-                        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
+                        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100" />
                         <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
-                          <span className="rounded-full bg-[#2458ff] px-[17px] py-[9px] text-[13px] font-[700] text-white shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+                          <span className="rounded-full bg-[#2458ff] px-[16px] py-[8px] text-[12px] font-[700] text-white shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
                             ▶ Play video
                           </span>
                         </span>
                       </a>
-                      <div className="absolute left-[6px] top-[6px] rounded-[6px] bg-black/65 px-[6px] py-[3px] text-[11px] font-[700] text-white">
-                        {PLATFORM_EMOJI[video.platform] || '▶'}
-                      </div>
                       <button
                         type="button"
                         onClick={() => toggleVault(video)}
                         aria-label={video.inVault ? `Remove ${video.title} from Library` : `Save ${video.title} to Library`}
                         title={video.inVault ? 'In Library — remove' : 'Save to Library'}
                         className={clsx(
-                          'absolute right-[6px] top-[6px] flex h-[26px] w-[26px] items-center justify-center rounded-[7px] text-[16px] backdrop-blur',
+                          'absolute left-[8px] top-[8px] flex h-[27px] w-[27px] items-center justify-center rounded-full text-[15px] backdrop-blur',
                           video.inVault ? 'bg-btnPrimary text-white' : 'bg-black/55 text-white/80 hover:text-white'
                         )}
                       >
                         {video.inVault ? '★' : '☆'}
                       </button>
-                      <div
-                        className="pointer-events-none absolute inset-x-[8px] bottom-[8px] z-[1] flex flex-wrap items-center gap-x-[7px] gap-y-[3px] text-[10px] font-[700] leading-none"
-                        aria-label={`${formatMultiple(video.outlierMultiple)} channel median, ${compact(video.views)} views, ${formatEngagement(video.engagementRate)} engagement`}
-                      >
-                        <span className={clsx('rounded-[4px] bg-black/55 px-[4px] py-[2px] backdrop-blur', video.isOutlier ? 'text-emerald-300' : 'text-amber-300')}>
-                          ▲ {formatMultiple(video.outlierMultiple)}
-                        </span>
-                        <span className="rounded-[4px] bg-black/55 px-[4px] py-[2px] text-sky-300 backdrop-blur">▶ {compact(video.views)}</span>
-                        <span className="rounded-[4px] bg-black/55 px-[4px] py-[2px] text-rose-300 backdrop-blur">♥ {formatEngagement(video.engagementRate)}</span>
-                      </div>
+                      <span className="pointer-events-none absolute right-[8px] top-[8px] flex h-[25px] w-[25px] items-center justify-center rounded-full bg-black/55 text-[10px] font-[700] text-white backdrop-blur">
+                        {video.platform === 'instagram' ? 'IG' : (PLATFORM_EMOJI[video.platform] || '▶')}
+                      </span>
                     </div>
 
-                    <div className="mt-[8px] flex min-w-0 flex-1 flex-col">
-                      <a href={video.url} target="_blank" rel="noreferrer" className="line-clamp-2 text-[12px] font-[600] leading-[1.35] hover:underline">
+                    <div className="px-[2px] pt-[8px]">
+                      <a
+                        href={video.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block truncate text-[13px] font-[500] leading-[1.3] hover:underline"
+                      >
                         {video.title}
                       </a>
-                      <div className="mt-[4px] truncate text-[10px] text-textItemBlur">@{video.creatorName} · {ageLabel(video.ageDays)}</div>
+                      <div className="mt-[5px] flex items-center justify-between gap-[6px] text-[11px] text-textItemBlur">
+                        <span className="min-w-0 truncate">@{video.creatorName}</span>
+                        <span className="shrink-0">{ageLabel(video.ageDays)}</span>
+                      </div>
+                      <div
+                        className="mt-[8px] flex items-center justify-center gap-[12px] text-[11px] font-[650] tabular-nums"
+                        aria-label={`${formatMultiple(video.outlierMultiple)} channel median, ${compact(video.views)} views, ${formatEngagement(video.engagementRate)} engagement`}
+                      >
+                        <span className="text-emerald-500" title="Views divided by this channel's median">▲ {formatMultiple(video.outlierMultiple)}</span>
+                        <span className="text-sky-500" title="Views">▶ {compact(video.views)}</span>
+                        <span className="text-rose-500" title="Engagement">♥ {formatEngagement(video.engagementRate)}</span>
+                      </div>
                       {video.formatName && (
                         <div className="mt-[5px] truncate text-[10px] text-btnPrimary" title={video.formatName}>{video.formatName}</div>
                       )}

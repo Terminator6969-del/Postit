@@ -200,9 +200,12 @@ export class VideoLibraryService {
     const filtered = all.filter((video) => this.matches(video, filters, Date.now()));
     filtered.sort((a, b) => this.compare(a, b, filters.sort));
 
+    const facetVideos = filters.platform
+      ? all.filter((video) => video.platform === filters.platform)
+      : all;
     const channelMap = new Map<string, { id: string; name: string; count: number }>();
     const platformMap = new Map<string, { id: string; name: string; count: number }>();
-    for (const video of all) {
+    for (const video of facetVideos) {
       const channel = channelMap.get(video.creatorId) || {
         id: video.creatorId,
         name: video.creatorName,
