@@ -11,6 +11,7 @@ import React, {
 } from 'react';
 import useSWR from 'swr';
 import { ResearchShell } from './research.nav';
+import { useSearchParams } from 'next/navigation';
 import clsx from 'clsx';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import { useToaster } from '@postitza/react/toaster/toaster';
@@ -138,6 +139,12 @@ export const ResearchLab: FC = () => {
   const [scriptOutlierId, setScriptOutlierId] = useState<string | null>(null);
   const [scriptLoading, setScriptLoading] = useState<string | null>(null);
   const [showAllOutliers, setShowAllOutliers] = useState(false);
+  const searchParams = useSearchParams();
+  const linkedRunId = searchParams.get('run');
+
+  useEffect(() => {
+    if (linkedRunId) setActiveId(linkedRunId);
+  }, [linkedRunId]);
 
   const loadRuns = useCallback(async () => {
     const response = await fetch('/research');

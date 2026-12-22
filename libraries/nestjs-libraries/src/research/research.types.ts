@@ -116,6 +116,15 @@ export interface ResearchScript {
   productionNotes: string;
 }
 
+export interface SavedResearchScript {
+  id: string;
+  researchId: string;
+  outlierId: string;
+  title: string;
+  script: ResearchScript;
+  createdAt: string;
+}
+
 export interface ResearchRunSummary {
   id: string;
   mode: string;
@@ -125,6 +134,7 @@ export interface ResearchRunSummary {
   niche: string;
   createdAt: string;
   report: ResearchReport;
+  scripts?: SavedResearchScript[];
 }
 
 export type VideoLibrarySort = 'outlier' | 'views' | 'engagement' | 'newest' | 'oldest';

@@ -326,6 +326,12 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-[10px]">
+            <a
+              href="/research"
+              className="rounded-[7px] bg-btnPrimary px-[10px] py-[7px] text-[12px] font-[600] text-white"
+            >
+              ✦ Scan a niche
+            </a>
             <button
               type="button"
               onClick={() => setShowImport((value) => !value)}
@@ -410,12 +416,20 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
             </div>
           </div>
         ) : (
-          <a
-            href="/videos"
-            className="w-fit rounded-[7px] px-[8px] py-[6px] text-[12px] font-[500] text-textItemBlur hover:bg-newTableHeader hover:text-newTextColor"
-          >
-            ← All viral reels
-          </a>
+          <div className="flex flex-wrap items-center gap-[6px]">
+            <a
+              href="/videos"
+              className="rounded-[7px] px-[8px] py-[6px] text-[12px] font-[500] text-textItemBlur hover:bg-newTableHeader hover:text-newTextColor"
+            >
+              ← All viral reels
+            </a>
+            <a
+              href="/hooks"
+              className="rounded-[7px] px-[8px] py-[6px] text-[12px] font-[500] text-btnPrimary hover:bg-newTableHeader"
+            >
+              Hooks & templates →
+            </a>
+          </div>
         )}
 
         <div className="grid items-start gap-[18px] lg:grid-cols-[252px_minmax(0,1fr)]">
@@ -460,7 +474,12 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = fals
               </div>
             )}
 
-            <FilterLabel label="Channels" />
+            <div className="flex items-center justify-between">
+              <FilterLabel label="Channels" />
+              <a href="/channels" className="text-[10px] text-btnPrimary hover:underline">
+                Manage channels
+              </a>
+            </div>
             <div className="flex items-center gap-[7px] overflow-x-auto pb-[3px] pe-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {channels.map((channel, index) => {
                 const checked = filters.channels.includes(channel.id);

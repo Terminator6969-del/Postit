@@ -156,3 +156,22 @@ connected channel can be added to the evidence in a future iteration.
   hide old proof.
 - The report is a directional research snapshot, not an audience-size estimate
   and not a guarantee of views.
+
+## Ideas workspace navigation
+
+The main sidebar has one **Ideas** entry (pointing at Discover). Inside it, the
+context rail has four destinations:
+
+- **Discover** (`/videos`) — the outlier video feed, filters, channel avatar
+  filter and a **Scan a niche** action leading to Outlier Lab (`/research`).
+  A **Manage channels** link opens `/channels`.
+- **Library** (`/library`) — saved reels. The saved hooks and templates page is
+  linked from Library (`/hooks`) rather than taking another sidebar slot.
+- **Create** (`/create`) — saved scripts from research runs, quick starts from
+  Outlier Lab, hook studio and proof reels. Scripts can be copied or downloaded.
+- **Projects** (`/projects`) — each research run is presented as a project,
+  with outlier, format and script counts. Opening a project deep-links to
+  `/research?run=<id>` and selects that run.
+
+Old (non-nav) tools remain routable for deep links/history: `/research` and
+`/channels` are in the Discover family, `/hooks` is in the Library family.

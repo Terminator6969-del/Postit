@@ -94,7 +94,7 @@ export const useMenuItem = () => {
           />
         </svg>
       ),
-      path: '/research',
+      path: '/videos',
     },
     {
       name: t('media', 'Media'),
@@ -244,7 +244,7 @@ export const TopMenu: FC = () => {
   const { firstMenu, secondMenu } = useMenuItem();
   const { isGeneral, billingEnabled } = useVariables();
   const pathname = usePathname();
-  const inIdeasTools = ['/videos', '/library', '/channels', '/hooks'].some((path) =>
+  const inIdeasTools = ['/videos', '/library', '/channels', '/hooks', '/research', '/create', '/projects'].some((path) =>
     pathname.startsWith(path)
   );
   return (
@@ -314,7 +314,7 @@ export const TopMenu: FC = () => {
               icon={item.icon}
               key={item.name}
               onClick={item.onClick}
-              forceActive={item.path === '/research' && inIdeasTools ? true : undefined}
+              forceActive={item.path === '/videos' && inIdeasTools ? true : undefined}
             />
           ))}
       </div>
