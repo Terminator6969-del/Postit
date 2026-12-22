@@ -155,6 +155,11 @@ export class BillingController {
       return { blocked: true };
     }
 
+    body.currency = displayCurrencyForLocation(
+      (req.headers['cf-ipcountry'] as string) ||
+        (req.headers['x-vercel-ip-country'] as string),
+      req.headers['accept-language'] as string
+    );
     const uniqueId = req?.cookies?.track;
     return (await this.provider(org)).subscribe(
       uniqueId,
