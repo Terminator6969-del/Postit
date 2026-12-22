@@ -44,8 +44,9 @@ The frontend runs on `http://localhost:4200`.
 - **Outlier Lab** research: enter a website or niche, scan live YouTube Shorts,
   score measured outliers per channel and turn proven formats into hooks and
   scripts (see [`docs/RESEARCH.md`](docs/RESEARCH.md)).
-- **Videos** library: filter, sort, vault and export the research evidence, with
-  saved filters and Add video URL (see [`docs/RESEARCH.md`](docs/RESEARCH.md)).
+- **Ideas → Videos and Library**: filter, sort, save, and export research
+  evidence, with saved filters and Add video URL (see
+  [`docs/RESEARCH.md`](docs/RESEARCH.md)).
 
 ## AGPL compliance
 

@@ -6,7 +6,7 @@ import { ResearchLab } from '@postitza/frontend/components/research/research.lab
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'Postit' : 'Postit'} Research`,
+  title: `${isGeneralServerSide() ? 'Postit' : 'Postit'} Ideas`,
   description: 'Find proven short-form formats and outliers for your niche.',
 };
 

@@ -155,11 +155,11 @@ function downloadCsv(rows: ResearchVideoRecord[]) {
   URL.revokeObjectURL(url);
 }
 
-export const VideoLibrary: FC = () => {
+export const VideoLibrary: FC<{ libraryOnly?: boolean }> = ({ libraryOnly = false }) => {
   const fetch = useFetch();
   const toaster = useToaster();
-  const [filters, setFilters] = useState<VideoLibraryFilters>({ ...EMPTY_FILTERS });
-  const [debounced, setDebounced] = useState<VideoLibraryFilters>({ ...EMPTY_FILTERS });
+  const [filters, setFilters] = useState<VideoLibraryFilters>(() => ({ ...EMPTY_FILTERS, vault: libraryOnly }));
+  const [debounced, setDebounced] = useState<VideoLibraryFilters>(() => ({ ...EMPTY_FILTERS, vault: libraryOnly }));
   const [showImport, setShowImport] = useState(false);
   const [importUrl, setImportUrl] = useState('');
   const [importing, setImporting] = useState(false);
@@ -212,6 +212,12 @@ export const VideoLibrary: FC = () => {
     []
   );
 
+  const resetFilters = useCallback(() => {
+    const next = { ...EMPTY_FILTERS, vault: libraryOnly };
+    setFilters(next);
+    setDebounced(next);
+  }, [libraryOnly]);
+
   const numberFilter = (key: keyof VideoLibraryFilters, value: string) => {
     const parsed = value === '' ? null : Number(value);
     patchFilter(key, (Number.isFinite(parsed) ? parsed : null) as never);
@@ -232,11 +238,11 @@ export const VideoLibrary: FC = () => {
         method: 'POST',
         body: JSON.stringify({ inVault: !video.inVault }),
       });
-      if (!response.ok) throw new Error('Could not update the vault');
+      if (!response.ok) throw new Error('Could not update your Library');
       await mutate();
-      toaster.show(video.inVault ? 'Removed from vault' : 'Saved to vault');
+      toaster.show(video.inVault ? 'Removed from Library' : 'Saved to Library');
     } catch (err) {
-      toaster.show(err instanceof Error ? err.message : 'Could not update the vault', 'warning');
+      toaster.show(err instanceof Error ? err.message : 'Could not update your Library', 'warning');
     }
   };
 
@@ -290,8 +296,9 @@ export const VideoLibrary: FC = () => {
   }, [fetch, filters, mutatePresets, savingFilter, toaster]);
 
   const applyPreset = (preset: VideoFilterPreset) => {
-    setFilters({ ...EMPTY_FILTERS, ...preset.filters });
-    setDebounced({ ...EMPTY_FILTERS, ...preset.filters });
+    const next = { ...EMPTY_FILTERS, ...preset.filters, ...(libraryOnly ? { vault: true } : {}) };
+    setFilters(next);
+    setDebounced(next);
   };
 
   const deletePreset = async (preset: VideoFilterPreset) => {
@@ -309,9 +316,13 @@ export const VideoLibrary: FC = () => {
       <div className="mx-auto flex w-full max-w-[1650px] flex-col gap-[14px] p-[18px] mobile:p-[10px]">
         <section className="flex flex-wrap items-start justify-between gap-[14px]">
           <div>
-            <h2 className="text-[32px] font-[650] leading-[1.1] mobile:text-[26px]">Videos</h2>
+            <h2 className="text-[32px] font-[650] leading-[1.1] mobile:text-[26px]">
+              {libraryOnly ? 'Library' : 'Videos'}
+            </h2>
             <p className="mt-[5px] max-w-[720px] text-[13px] leading-[1.5] text-textItemBlur">
-              Browse the outliers you’ve uncovered, then keep the winners in your vault.
+              {libraryOnly
+                ? 'The viral reels you saved to study, copy and reuse.'
+                : 'Browse the outliers you’ve uncovered, then save the winners to your Library.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-[10px]">
@@ -373,30 +384,39 @@ export const VideoLibrary: FC = () => {
           </section>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-[8px]">
-          <div className="inline-flex items-center rounded-[9px] border border-blockSeparator bg-newBgLineColor p-[3px]">
-            <button
-              type="button"
-              onClick={() => patchFilter('vault', false)}
-              className={clsx(
-                'rounded-[6px] px-[14px] py-[6px] text-[12px] font-[600] transition-colors',
-                !filters.vault ? 'bg-newTableHeader text-newTextColor' : 'text-textItemBlur hover:text-newTextColor'
-              )}
-            >
-              Feed
-            </button>
-            <button
-              type="button"
-              onClick={() => patchFilter('vault', true)}
-              className={clsx(
-                'rounded-[6px] px-[14px] py-[6px] text-[12px] font-[600] transition-colors',
-                filters.vault ? 'bg-newTableHeader text-newTextColor' : 'text-textItemBlur hover:text-newTextColor'
-              )}
-            >
-              Vault
-            </button>
+        {!libraryOnly ? (
+          <div className="flex flex-wrap items-center justify-between gap-[8px]">
+            <div className="inline-flex items-center rounded-[9px] border border-blockSeparator bg-newBgLineColor p-[3px]">
+              <button
+                type="button"
+                onClick={() => patchFilter('vault', false)}
+                className={clsx(
+                  'rounded-[6px] px-[14px] py-[6px] text-[12px] font-[600] transition-colors',
+                  !filters.vault ? 'bg-newTableHeader text-newTextColor' : 'text-textItemBlur hover:text-newTextColor'
+                )}
+              >
+                Feed
+              </button>
+              <button
+                type="button"
+                onClick={() => patchFilter('vault', true)}
+                className={clsx(
+                  'rounded-[6px] px-[14px] py-[6px] text-[12px] font-[600] transition-colors',
+                  filters.vault ? 'bg-newTableHeader text-newTextColor' : 'text-textItemBlur hover:text-newTextColor'
+                )}
+              >
+                Library
+              </button>
+            </div>
           </div>
-        </div>
+        ) : (
+          <a
+            href="/videos"
+            className="w-fit rounded-[7px] px-[8px] py-[6px] text-[12px] font-[500] text-textItemBlur hover:bg-newTableHeader hover:text-newTextColor"
+          >
+            ← All viral reels
+          </a>
+        )}
 
         <div className="grid items-start gap-[18px] lg:grid-cols-[252px_minmax(0,1fr)]">
           <aside className="flex flex-col gap-[11px] rounded-[12px] border border-blockSeparator bg-newBgLineColor p-[14px] lg:sticky lg:top-[8px]">
@@ -405,8 +425,7 @@ export const VideoLibrary: FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setFilters({ ...EMPTY_FILTERS });
-                  setDebounced({ ...EMPTY_FILTERS });
+                  resetFilters();
                 }}
                 className="text-[11px] text-textItemBlur hover:text-newTextColor"
               >
@@ -586,15 +605,21 @@ export const VideoLibrary: FC = () => {
 
             {!isLoading && data && videos.length === 0 && (
               <div className="rounded-[14px] border border-blockSeparator bg-newBgLineColor p-[22px] text-[13px] text-textItemBlur">
-                <div className="text-[17px] font-[600] text-newTextColor">No videos in this view yet.</div>
-                {data.total === 0 && !filters.vault
+                <div className="text-[17px] font-[600] text-newTextColor">
+                  {libraryOnly ? 'No saved reels in this view yet.' : 'No videos in this view yet.'}
+                </div>
+                {libraryOnly
+                  ? ' Save a winning reel from Videos to keep it here, or clear your filters.'
+                  : data.total === 0 && !filters.vault
                   ? ' Run your first research scan and its analysed Shorts will land here automatically.'
                   : ' Try clearing a filter or switch to Feed.'}
                 <div className="mt-[10px] flex gap-[7px]">
-                  <a href="/research" className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white">Open Research</a>
+                  <a href={libraryOnly ? '/videos' : '/research'} className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white">
+                    {libraryOnly ? 'Browse viral reels' : 'Open Outlier Lab'}
+                  </a>
                   <button
                     type="button"
-                    onClick={() => setFilters({ ...EMPTY_FILTERS })}
+                    onClick={resetFilters}
                     className="rounded-[8px] border border-blockSeparator px-[11px] py-[7px] text-[12px]"
                   >
                     Clear filters
@@ -635,8 +660,8 @@ export const VideoLibrary: FC = () => {
                       <button
                         type="button"
                         onClick={() => toggleVault(video)}
-                        aria-label={video.inVault ? `Remove ${video.title} from vault` : `Save ${video.title} to vault`}
-                        title={video.inVault ? 'In vault — remove' : 'Save to vault'}
+                        aria-label={video.inVault ? `Remove ${video.title} from Library` : `Save ${video.title} to Library`}
+                        title={video.inVault ? 'In Library — remove' : 'Save to Library'}
                         className={clsx(
                           'absolute right-[6px] top-[6px] flex h-[26px] w-[26px] items-center justify-center rounded-[7px] text-[16px] backdrop-blur',
                           video.inVault ? 'bg-btnPrimary text-white' : 'bg-black/55 text-white/80 hover:text-white'

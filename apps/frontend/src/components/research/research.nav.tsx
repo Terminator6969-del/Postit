@@ -14,7 +14,7 @@ type ResearchTool = {
 
 const NAV_GROUPS: { label: string; items: ResearchTool[] }[] = [
   {
-    label: 'Research',
+    label: 'Ideas',
     items: [
       {
         href: '/videos',
@@ -23,6 +23,15 @@ const NAV_GROUPS: { label: string; items: ResearchTool[] }[] = [
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" strokeWidth="1.8" />
             <path d="M10 9.2V14.8L15 12L10 9.2Z" fill="currentColor" />
+          </svg>
+        ),
+      },
+      {
+        href: '/library',
+        label: 'Library',
+        icon: (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 4.5h12a1 1 0 0 1 1 1V20l-7-4.4L5 20V5.5a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
           </svg>
         ),
       },
@@ -117,7 +126,7 @@ export const ResearchShell: FC<{ children: ReactNode }> = ({ children }) => {
 
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
         <nav
-          aria-label="Research tools"
+          aria-label="Ideas tools"
           className="flex gap-[3px] overflow-x-auto border-b border-blockSeparator px-[14px] py-[7px] lg:hidden"
         >
           {ALL_TOOLS.map((tool) => (

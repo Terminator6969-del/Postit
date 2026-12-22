@@ -76,7 +76,7 @@ export const useMenuItem = () => {
       path: '/analytics',
     },
     {
-      name: t('research', 'Research'),
+      name: t('ideas', 'Ideas'),
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -244,7 +244,7 @@ export const TopMenu: FC = () => {
   const { firstMenu, secondMenu } = useMenuItem();
   const { isGeneral, billingEnabled } = useVariables();
   const pathname = usePathname();
-  const inResearchTools = ['/videos', '/channels', '/hooks'].some((path) =>
+  const inIdeasTools = ['/videos', '/library', '/channels', '/hooks'].some((path) =>
     pathname.startsWith(path)
   );
   return (
@@ -314,7 +314,7 @@ export const TopMenu: FC = () => {
               icon={item.icon}
               key={item.name}
               onClick={item.onClick}
-              forceActive={item.path === '/research' && inResearchTools ? true : undefined}
+              forceActive={item.path === '/research' && inIdeasTools ? true : undefined}
             />
           ))}
       </div>

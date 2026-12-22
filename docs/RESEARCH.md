@@ -107,13 +107,15 @@ are AI interpretation of that evidence. Every outlier links to the source short.
 - `TrackedChannel`: organization-scoped unique channel records.
 - Models are applied by the existing production `prisma db push` during release.
 
-## Videos tab
+## Ideas, Videos and Library
 
 `/videos` is the searchable library built from research reports. It offers a
-Feed/Vault toggle, channels, outlier multiple, views, engagement, posting-age
+Feed/Library toggle, channels, outlier multiple, views, engagement, posting-age
 period, platform and keyword filters, sort, CSV export and Add video URL.
-Selecting a star stores the video in Vault; saved filter presets are persisted
-for the organization. `Videos` and `Research` both appear in the main sidebar.
+Selecting a star stores the video in **Library** (`/library`); saved filter
+presets are persisted for the organization. The main sidebar has a single
+**Ideas** entry. Inside it, the inner rail holds Videos, Library, Outlier Lab,
+Hooks and Channels.
 
 The library currently has one connector: YouTube Shorts. Instagram Reels and
 TikTok are not discovery sources yet; only the allowed provider APIs for a
