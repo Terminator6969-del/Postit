@@ -530,7 +530,7 @@ export function CtaBanner() {
 // those as Postit endorsements would be false, so show product facts in the
 // same card layout instead.
 const REASONS = [
-  "Built in South Africa, priced in rand.",
+  "Built in South Africa, shown in your local currency.",
   "Seven channels in one calendar.",
   "Schedule in Africa/Johannesburg time.",
   "Self-hostable under AGPL-3.0.",

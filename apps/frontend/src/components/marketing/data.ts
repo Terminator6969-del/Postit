@@ -125,7 +125,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: "How much does it cost?",
-    a: "<p>Postit is priced in rand and payments are handled by Yoco. Billing is switched off in this local build, so you can explore the dashboard without a payment method.</p><p>If you host it yourself, the software costs nothing beyond your own infrastructure.</p>"
+    a: "<p>Plans are priced in South African rand and payments are handled by Yoco. Prices are shown in your local currency for convenience; checkout is charged in rand.</p><p>If you host it yourself, the software costs nothing beyond your own infrastructure.</p>"
   },
   {
     q: "Can I schedule posts for a specific time?",

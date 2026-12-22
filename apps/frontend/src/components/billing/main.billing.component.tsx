@@ -44,6 +44,11 @@ import {
   saveCheckoutSession,
 } from '@postitza/frontend/components/billing/checkout.session';
 import useCookie from 'react-use-cookie';
+import {
+  CURRENCY_RATES_AS_OF,
+  formatDisplayPrice,
+} from '@postitza/nestjs-libraries/services/payment/display.currency';
+import { useCurrency } from '@postitza/frontend/components/layout/currency.context';
 
 type SubscriptionWithPlatform = Subscription & {
   platform?: 'web' | 'mobile';
@@ -241,6 +246,7 @@ const PlanCard: FC<{
     props;
   const t = useT();
   const features = useBillingFeatures(planFeatures(name));
+  const { currency } = useCurrency();
 
   return (
     <div
@@ -286,7 +292,7 @@ const PlanCard: FC<{
       </div>
       <div className="flex items-baseline gap-[6px]">
         <div className="text-[40px] leading-[48px] font-[600] tracking-tight">
-          R{price}
+          {formatDisplayPrice(price, currency)}
         </div>
         <div
           className={clsx(
@@ -442,6 +448,7 @@ export const MainBillingComponent: FC<{
   const utm = useUtmUrl();
   const track = useTrack();
   const t = useT();
+  const { currency } = useCurrency();
   const queryParams = useSearchParams();
   // Arriving from /pricing?plan=PRO: make the chosen card obvious instead of
   // leaving the customer to find it again.
@@ -936,6 +943,13 @@ export const MainBillingComponent: FC<{
             )}
           </div>
         </div>
+      )}
+      {currency !== 'ZAR' && (
+        <p className="text-[13px] leading-[19px] text-textItemBlur">
+          Prices are shown in {currency} at indicative exchange rates (
+          {CURRENCY_RATES_AS_OF}). Checkout is charged in South African rand
+          through Yoco; your card issuer may add conversion fees.
+        </p>
       )}
       <div
         className={clsx(

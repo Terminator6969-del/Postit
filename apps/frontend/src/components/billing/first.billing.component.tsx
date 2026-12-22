@@ -28,6 +28,8 @@ import {
   loadCheckoutBillingBaseline,
   saveCheckoutSession,
 } from '@postitza/frontend/components/billing/checkout.session';
+import { formatDisplayPrice } from '@postitza/nestjs-libraries/services/payment/display.currency';
+import { useCurrency } from '@postitza/frontend/components/layout/currency.context';
 
 const ModeComponent = dynamic(
   () => import('@postitza/frontend/components/layout/mode.component'),
@@ -45,6 +47,7 @@ export const FirstBillingComponent = () => {
   const fetch = useFetch();
   const { mutate } = useSWRConfig();
   const t = useT();
+  const { currency } = useCurrency();
 
   const startCheckout = useCallback(async () => {
     setCheckoutLoading(true);
@@ -93,10 +96,12 @@ export const FirstBillingComponent = () => {
           )}
         </div>
         <div className="mt-[24px] text-[18px] text-textItemBlur">
-          {t(
-            'billing_subheadline',
-            'Built in South Africa. Prices in rand. No auto-renewal.'
-          )}
+          {currency === 'ZAR'
+            ? t(
+                'billing_subheadline',
+                'Built in South Africa. Prices in rand. No auto-renewal.'
+              )
+            : `Built in South Africa. Prices shown in ${currency} at indicative rates; checkout is in South African rand. No auto-renewal.`}
         </div>
       </>
     );
@@ -135,7 +140,8 @@ export const FirstBillingComponent = () => {
           </div>
           <div className="mt-[24px] flex flex-col gap-[16px] max-w-[520px]">
             <div className="text-[18px] font-[500]">
-              {capitalize(tier)} · R{zaPriceFor(tier, period)}
+              {capitalize(tier)} ·{' '}
+              {formatDisplayPrice(zaPriceFor(tier, period), currency)}
               {period === 'MONTHLY'
                 ? t('billing_per_month', ' / month')
                 : t('billing_per_year', ' / year')}
@@ -161,6 +167,12 @@ export const FirstBillingComponent = () => {
                 'One-off payment for the selected period. No automatic renewal.'
               )}
             </div>
+            {currency !== 'ZAR' && (
+              <div className="text-[13px] text-textItemBlur">
+                Checkout is charged in South African rand through Yoco; your
+                card issuer may add conversion fees.
+              </div>
+            )}
           </div>
         </div>
         <div className="flex flex-col ps-[40px] tablet:!ps-[0] border-l border-newColColor py-[40px] mobile:!pt-[24px] tablet:border-none tablet:pb-0">
@@ -224,7 +236,7 @@ export const FirstBillingComponent = () => {
                   </div>
                   <div className="text-[24px] mobile:text-[18px] font-[400]">
                     <span className="text-[44px] mobile:text-[30px] font-[600]">
-                      R{zaPriceFor(key, period)}
+                      {formatDisplayPrice(zaPriceFor(key, period), currency)}
                     </span>{' '}
                     {period === 'MONTHLY'
                       ? t('billing_per_month', '/ month')

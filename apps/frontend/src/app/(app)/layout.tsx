@@ -16,7 +16,9 @@ import UtmSaver from '@postitza/helpers/utils/utm.saver';
 import { DubAnalytics } from '@postitza/frontend/components/layout/dubAnalytics';
 import { FacebookComponent } from '@postitza/frontend/components/layout/facebook.component';
 import { GoogleTagManagerComponent } from '@postitza/frontend/components/layout/gtm.component';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { CURRENCY_COOKIE, resolveDisplayCurrency } from '@postitza/nestjs-libraries/services/payment/display.currency';
+import { CurrencyProvider } from '@postitza/frontend/components/layout/currency.context';
 import {
   cookieName,
   fallbackLng,
@@ -28,6 +30,12 @@ import { ChangeDirClient } from '@postitza/frontend/components/new-layout/change
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
   const language = cookieStore.get(cookieName)?.value || fallbackLng;
+  const requestHeaders = await headers();
+  const initialCurrency = resolveDisplayCurrency(
+    cookieStore.get(CURRENCY_COOKIE)?.value,
+    requestHeaders.get('cf-ipcountry') || requestHeaders.get('x-vercel-ip-country'),
+    requestHeaders.get('accept-language')
+  );
   const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
   const Plausible = !!plausibleDomain ? PlausibleProvider : Fragment;
   return (
@@ -96,6 +104,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
               : []
           }
         >
+          <CurrencyProvider initialCurrency={initialCurrency}>
           <SentryComponent>
             <HtmlComponent />
             <DubAnalytics />
@@ -108,6 +117,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
               </LayoutContext>
             </Plausible>
           </SentryComponent>
+          </CurrencyProvider>
         </VariableContextComponent>
       </body>
     </html>

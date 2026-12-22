@@ -8,6 +8,14 @@ import {
   yearlySavingPercent,
   ZaTier,
 } from "@postitza/nestjs-libraries/services/payment/pricing.za";
+import {
+  CURRENCY_RATES_AS_OF,
+  DISPLAY_CURRENCIES,
+  DISPLAY_CURRENCY_LABELS,
+  DisplayCurrency,
+  formatDisplayPrice,
+} from "@postitza/nestjs-libraries/services/payment/display.currency";
+import { useCurrency } from "@postitza/frontend/components/layout/currency.context";
 
 type Period = "MONTHLY" | "YEARLY";
 
@@ -20,11 +28,6 @@ const TAGLINES: Record<ZaTier, string> = {
   ULTIMATE: "For high-volume publishers",
 };
 
-// en-ZA groups thousands with a space; build it by hand so the server and the
-// browser always agree on the exact string.
-const rand = (value: number) =>
-  `R${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ")}`;
-
 const count = (value: number) =>
   String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
@@ -32,8 +35,7 @@ const count = (value: number) =>
 // the cheapest plan actually gives.
 const yearlySaving = Math.min(...allZaTiers.map(yearlySavingPercent));
 
-const perMonthOnYearly = (tier: ZaTier) =>
-  Math.round(pricingZa[tier].year / 12);
+const perMonthOnYearly = (tier: ZaTier) => pricingZa[tier].year / 12;
 
 const Check = () => (
   <svg
@@ -97,6 +99,7 @@ function PlanCard({
   featured: boolean;
 }) {
   const price = zaPriceFor(tier, period);
+  const { currency } = useCurrency();
 
   return (
     <div
@@ -125,7 +128,7 @@ function PlanCard({
       <div>
         <div className="flex items-baseline gap-1.5">
           <span className="font-jakarta text-[44px] font-bold leading-[48px] tracking-[-0.02em]">
-            {rand(price)}
+            {formatDisplayPrice(price, currency)}
           </span>
           <span className="text-[15px] text-white/70">
             {period === "MONTHLY" ? "/ month" : "/ year"}
@@ -134,7 +137,7 @@ function PlanCard({
         <p className="mt-1 text-[14px] leading-[20px] text-white/55">
           {period === "MONTHLY"
             ? "Billed for one month"
-            : `${rand(perMonthOnYearly(tier))} a month, paid once`}
+            : `${formatDisplayPrice(perMonthOnYearly(tier), currency)} a month, paid once`}
         </p>
       </div>
 
@@ -181,7 +184,7 @@ const webhookLabel = (count: number) =>
 
 const comparisons: {
   label: string;
-  value: (tier: ZaTier) => string | boolean;
+  value: (tier: ZaTier, currency: DisplayCurrency) => string | boolean;
 }[] = [
   {
     label: "Channels",
@@ -193,11 +196,13 @@ const comparisons: {
   },
   {
     label: "Monthly price",
-    value: (tier) => rand(pricingZa[tier].month),
+    value: (tier, currency) =>
+      formatDisplayPrice(pricingZa[tier].month, currency),
   },
   {
     label: "Yearly price",
-    value: (tier) => rand(pricingZa[tier].year),
+    value: (tier, currency) =>
+      formatDisplayPrice(pricingZa[tier].year, currency),
   },
   {
     label: "AI credits a month",
@@ -241,16 +246,17 @@ export default function Pricing({
   showIntro?: boolean;
 } = {}) {
   const [period, setPeriod] = useState<Period>("MONTHLY");
+  const { currency, setCurrency } = useCurrency();
 
   return (
     <section id="pricing" className="flex flex-col items-center">
       {showIntro && (
         <div className="max-w-[760px] space-y-5 text-center">
-          <h2>Pay in rand, one period at a time</h2>
+          <h2>Simple pricing, paid one period at a time</h2>
           <p className="text-[18px] font-normal leading-[23.44px] text-[#d1d1d1] sm:text-[22px] sm:leading-[28.64px]">
-            Pick a plan, pay for a month or a year with Yoco, and publish until
-            the period ends. No card is kept on file, nothing renews on its own,
-            and every price below is in rand.
+            {currency === "ZAR"
+              ? "Pick a plan, pay for a month or a year with Yoco, and publish until the period ends. No card is kept on file, nothing renews on its own, and every price below is in rand."
+              : "Prices for your location are shown in local currency at indicative exchange rates. Pick a plan and pay for one month or year in South African rand via Yoco. No card is kept on file and nothing renews on its own."}
           </p>
         </div>
       )}
@@ -283,6 +289,25 @@ export default function Pricing({
         ))}
       </div>
 
+      <div className="mt-4 flex items-center justify-center gap-2 text-[14px] text-white/60">
+        <label htmlFor="pricing-currency">Currency</label>
+        <select
+          id="pricing-currency"
+          aria-label="Display currency"
+          value={currency}
+          onChange={(event) =>
+            setCurrency(event.target.value as DisplayCurrency)
+          }
+          className="rounded-full border border-white/20 bg-[#190B30] px-3 py-1.5 text-[14px] text-white outline-none focus:border-white/50"
+        >
+          {DISPLAY_CURRENCIES.map((value) => (
+            <option key={value} value={value}>
+              {DISPLAY_CURRENCY_LABELS[value]}
+            </option>
+          ))}
+        </select>
+      </div>
+
       <div className="mt-10 grid w-full auto-rows-fr gap-4 text-left md:grid-cols-2 xl:grid-cols-3">
         {TIERS.map((tier) => (
           <PlanCard
@@ -295,8 +320,9 @@ export default function Pricing({
       </div>
 
       <p className="mt-6 max-w-[720px] text-center text-[15px] leading-[22px] text-white/55">
-        Prices are in South African rand. Yoco accepts South African cards and
-        instant EFT.
+        {currency === "ZAR"
+          ? "Prices are in South African rand. Yoco accepts South African cards and instant EFT."
+          : `Prices are shown in ${currency} at indicative exchange rates (${CURRENCY_RATES_AS_OF}). Checkout is charged in South African rand via Yoco; your card issuer may add conversion fees.`}
       </p>
 
       <div className="mt-20 w-full">
@@ -312,7 +338,7 @@ export default function Pricing({
         <div className="mt-8 w-full overflow-x-auto">
           <table className="w-full min-w-[680px] border-collapse text-[15px]">
             <caption className="sr-only">
-              Channels, AI credits and limits for each Postit plan, in rand
+              Channels, AI credits and limits for each Postit plan, in the selected currency
             </caption>
             <thead>
               <tr>
@@ -341,7 +367,7 @@ export default function Pricing({
                     {row.label}
                   </th>
                   {TIERS.map((tier) => {
-                    const value = row.value(tier);
+                    const value = row.value(tier, currency);
                     return (
                       <td
                         key={tier}
