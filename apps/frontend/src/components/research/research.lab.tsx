@@ -10,7 +10,7 @@ import React, {
   useState,
 } from 'react';
 import useSWR from 'swr';
-import { ResearchNav } from './research.nav';
+import { ResearchShell } from './research.nav';
 import clsx from 'clsx';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import { useToaster } from '@postitza/react/toaster/toaster';
@@ -263,9 +263,8 @@ export const ResearchLab: FC = () => {
     ids.map((id) => evidenceById.get(id)).filter(Boolean) as ResearchOutlier[];
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-newBgColorInner p-[20px] mobile:p-[12px]">
-      <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-[18px]">
-        <ResearchNav />
+    <ResearchShell>
+      <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-[18px] p-[20px] mobile:p-[12px]">
         <section
           className="relative overflow-hidden rounded-[20px] border border-white/10 p-[28px] text-white mobile:p-[18px]"
           style={{
@@ -693,7 +692,7 @@ export const ResearchLab: FC = () => {
           </main>
         </div>
       </div>
-    </div>
+    </ResearchShell>
   );
 };
 

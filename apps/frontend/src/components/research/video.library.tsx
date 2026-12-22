@@ -3,7 +3,7 @@
 
 import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
-import { ResearchNav } from './research.nav';
+import { ResearchShell } from './research.nav';
 import clsx from 'clsx';
 import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import { useToaster } from '@postitza/react/toaster/toaster';
@@ -32,22 +32,14 @@ const EMPTY_FILTERS: VideoLibraryFilters = {
 };
 
 const SORTS: { value: VideoLibrarySort; label: string }[] = [
-  { value: 'outlier', label: 'Outlier multiple · high to low' },
-  { value: 'views', label: 'Views · high to low' },
-  { value: 'engagement', label: 'Engagement · high to low' },
+  { value: 'outlier', label: 'Outlier score' },
+  { value: 'views', label: 'Views' },
+  { value: 'engagement', label: 'Engagement' },
   { value: 'newest', label: 'Newest posted' },
   { value: 'oldest', label: 'Oldest posted' },
 ];
 
-const PERIODS = [
-  { value: '', label: 'Any time' },
-  { value: '1', label: 'Last 30 days' },
-  { value: '3', label: 'Last 3 months' },
-  { value: '6', label: 'Last 6 months' },
-  { value: '9', label: 'Last 9 months' },
-  { value: '12', label: 'Last 12 months' },
-  { value: '24', label: 'Last 24 months' },
-];
+const CHANNEL_COLORS = ['#7c3aed', '#0e7490', '#be185d', '#15803d', '#b45309', '#4338ca'];
 
 const PLATFORM_EMOJI: Record<string, string> = {
   youtube: '▶',
@@ -313,39 +305,42 @@ export const VideoLibrary: FC = () => {
   };
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-newBgColorInner p-[18px] mobile:p-[10px]">
-      <div className="mx-auto flex w-full max-w-[1650px] flex-col gap-[14px]">
-        <ResearchNav />
-        <section className="flex flex-wrap items-start justify-between gap-[12px]">
+    <ResearchShell>
+      <div className="mx-auto flex w-full max-w-[1650px] flex-col gap-[14px] p-[18px] mobile:p-[10px]">
+        <section className="flex flex-wrap items-start justify-between gap-[14px]">
           <div>
-            <div className="text-[11px] uppercase tracking-[0.16em] text-textItemBlur">Research · video library</div>
-            <h2 className="mt-[2px] text-[30px] font-[700] leading-[1.1] mobile:text-[24px]">Videos</h2>
+            <h2 className="text-[32px] font-[650] leading-[1.1] mobile:text-[26px]">Videos</h2>
             <p className="mt-[5px] max-w-[720px] text-[13px] leading-[1.5] text-textItemBlur">
-              Browse every Short you have uncovered, score it against its channel’s normal, and keep the outliers worth studying.
+              Browse the outliers you’ve uncovered, then keep the winners in your vault.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-[6px]">
+          <div className="flex flex-wrap items-center gap-[10px]">
             <button
               type="button"
               onClick={() => setShowImport((value) => !value)}
-              className="rounded-[8px] border border-blockSeparator px-[11px] py-[8px] text-[12px] font-[600] text-newTextColor hover:bg-newTableHeader"
+              className="rounded-[7px] px-[8px] py-[6px] text-[12px] font-[500] text-newTextColor hover:bg-newTableHeader"
             >
-              {showImport ? 'Close URL entry' : 'Add video URL'}
+              {showImport ? 'Close URL entry' : '+ Add video URL'}
             </button>
+            <label className="flex items-center gap-[5px] text-[12px] text-textItemBlur">
+              <span>Sort by</span>
+              <select
+                value={filters.sort}
+                onChange={(event) => patchFilter('sort', event.target.value as VideoLibrarySort)}
+                aria-label="Sort videos"
+                className="rounded-[7px] border border-blockSeparator bg-newBgLineColor px-[7px] py-[6px] text-[11px] text-inputText outline-none focus:border-btnPrimary"
+              >
+                {SORTS.map((sort) => <option key={sort.value} value={sort.value}>{sort.label}</option>)}
+              </select>
+            </label>
             <button
               type="button"
               onClick={() => downloadCsv(videos)}
               disabled={!videos.length}
-              className="rounded-[8px] border border-blockSeparator px-[11px] py-[8px] text-[12px] text-newTextColor hover:bg-newTableHeader disabled:opacity-40"
+              className="rounded-[7px] px-[8px] py-[6px] text-[12px] font-[500] text-newTextColor hover:bg-newTableHeader disabled:opacity-40"
             >
-              Export CSV
+              ↓ Export
             </button>
-            <a
-              href="/research"
-              className="rounded-[8px] bg-btnPrimary px-[11px] py-[8px] text-[12px] font-[600] text-white"
-            >
-              Research more →
-            </a>
           </div>
         </section>
 
@@ -378,34 +373,36 @@ export const VideoLibrary: FC = () => {
           </section>
         )}
 
-        <div className="flex items-center gap-[5px]">
-          <button
-            type="button"
-            onClick={() => patchFilter('vault', false)}
-            className={clsx(
-              'rounded-[8px] px-[13px] py-[7px] text-[12px] font-[600]',
-              !filters.vault ? 'bg-btnPrimary text-white' : 'bg-newTableHeader text-textItemBlur hover:text-newTextColor'
-            )}
-          >
-            Feed
-          </button>
-          <button
-            type="button"
-            onClick={() => patchFilter('vault', true)}
-            className={clsx(
-              'rounded-[8px] px-[13px] py-[7px] text-[12px] font-[600]',
-              filters.vault ? 'bg-btnPrimary text-white' : 'bg-newTableHeader text-textItemBlur hover:text-newTextColor'
-            )}
-          >
-            Vault
-          </button>
-          <span className="ms-auto text-[11px] text-textItemBlur">
-            {isValidating ? 'Updating…' : data ? `Showing ${videos.length} of ${data.total} matching videos` : ''}
+        <div className="flex flex-wrap items-center justify-between gap-[8px]">
+          <div className="inline-flex items-center rounded-[9px] border border-blockSeparator bg-newBgLineColor p-[3px]">
+            <button
+              type="button"
+              onClick={() => patchFilter('vault', false)}
+              className={clsx(
+                'rounded-[6px] px-[14px] py-[6px] text-[12px] font-[600] transition-colors',
+                !filters.vault ? 'bg-newTableHeader text-newTextColor' : 'text-textItemBlur hover:text-newTextColor'
+              )}
+            >
+              Feed
+            </button>
+            <button
+              type="button"
+              onClick={() => patchFilter('vault', true)}
+              className={clsx(
+                'rounded-[6px] px-[14px] py-[6px] text-[12px] font-[600] transition-colors',
+                filters.vault ? 'bg-newTableHeader text-newTextColor' : 'text-textItemBlur hover:text-newTextColor'
+              )}
+            >
+              Vault
+            </button>
+          </div>
+          <span className="text-[11px] text-textItemBlur">
+            {isValidating ? 'Updating…' : data ? `Showing ${videos.length} of ${data.total} videos` : ''}
           </span>
         </div>
 
-        <div className="grid items-start gap-[14px] lg:grid-cols-[270px_minmax(0,1fr)]">
-          <aside className="flex flex-col gap-[10px] rounded-[14px] border border-blockSeparator bg-newBgLineColor p-[13px] lg:sticky lg:top-[8px]">
+        <div className="grid items-start gap-[18px] lg:grid-cols-[252px_minmax(0,1fr)]">
+          <aside className="flex flex-col gap-[11px] rounded-[12px] border border-blockSeparator bg-newBgLineColor p-[14px] lg:sticky lg:top-[8px]">
             <div className="flex items-center justify-between">
               <div className="text-[12px] font-[600]">Filters</div>
               <button
@@ -448,35 +445,51 @@ export const VideoLibrary: FC = () => {
             )}
 
             <FilterLabel label="Channels" />
-            <div className="flex max-h-[118px] flex-wrap gap-[4px] overflow-y-auto pe-[3px]">
-              {channels.map((channel) => {
+            <div className="flex max-h-[90px] flex-wrap gap-[7px] overflow-y-auto pe-[3px] pb-[3px]">
+              {channels.map((channel, index) => {
                 const checked = filters.channels.includes(channel.id);
+                const initials =
+                  channel.name
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .map((part) => part[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase() || 'C';
                 return (
                   <button
                     key={channel.id}
                     type="button"
                     onClick={() => toggleChannel(channel.id)}
+                    aria-pressed={checked}
+                    aria-label={`Filter by ${channel.name}, ${channel.count} videos`}
                     className={clsx(
-                      'max-w-full truncate rounded-full border px-[8px] py-[4px] text-[10px] transition',
+                      'relative flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border text-[10px] font-[700] text-white transition',
                       checked
-                        ? 'border-btnPrimary bg-btnPrimary text-white'
-                        : 'border-blockSeparator text-textItemBlur hover:text-newTextColor'
+                        ? 'border-white/80 ring-2 ring-btnPrimary ring-offset-2 ring-offset-newBgLineColor'
+                        : 'border-white/10 hover:border-white/40'
                     )}
                     title={channel.name}
+                    style={{
+                      background: `linear-gradient(145deg, ${CHANNEL_COLORS[index % CHANNEL_COLORS.length]}cc, #18181b)`,
+                    }}
                   >
-                    {channel.name} <span className="opacity-60">{channel.count}</span>
+                    {initials}
+                    <span className="absolute -bottom-[3px] -right-[3px] rounded-full border border-newBgLineColor bg-[#18181b] px-[4px] text-[8px] leading-[14px] text-textItemBlur">
+                      {channel.count}
+                    </span>
                   </button>
                 );
               })}
               {!channels.length && <span className="text-[11px] text-textItemBlur">No channels yet</span>}
             </div>
 
-            <FilterLabel label="Outlier multiple" />
+            <FilterLabel label="Outlier score" />
             <NumberRange
               minValue={filters.minOutlier}
               maxValue={filters.maxOutlier}
-              minPlaceholder="Min ×"
-              maxPlaceholder="Max ×"
+              minPlaceholder="1"
+              maxPlaceholder="100×"
               step="0.1"
               onMin={(value) => numberFilter('minOutlier', value)}
               onMax={(value) => numberFilter('maxOutlier', value)}
@@ -486,8 +499,8 @@ export const VideoLibrary: FC = () => {
             <NumberRange
               minValue={filters.minViews}
               maxValue={filters.maxViews}
-              minPlaceholder="Min views"
-              maxPlaceholder="Max views"
+              minPlaceholder="0"
+              maxPlaceholder="10,000,000"
               step="100"
               onMin={(value) => numberFilter('minViews', value)}
               onMax={(value) => numberFilter('maxViews', value)}
@@ -497,24 +510,31 @@ export const VideoLibrary: FC = () => {
             <NumberRange
               minValue={filters.minEngagement}
               maxValue={filters.maxEngagement}
-              minPlaceholder="Min %"
-              maxPlaceholder="Max %"
+              minPlaceholder="2"
+              maxPlaceholder="100%"
               step="0.1"
               onMin={(value) => numberFilter('minEngagement', value)}
               onMax={(value) => numberFilter('maxEngagement', value)}
             />
 
-            <FilterLabel label="Posted in" />
-            <select
-              value={filters.months === null ? '' : String(filters.months)}
-              onChange={(event) => patchFilter('months', event.target.value ? Number(event.target.value) : null)}
-              aria-label="Posted in"
-              className="rounded-[7px] border border-blockSeparator bg-input px-[8px] py-[7px] text-[12px] text-inputText outline-none focus:border-btnPrimary"
-            >
-              {PERIODS.map((period) => (
-                <option key={period.value} value={period.value}>{period.label}</option>
-              ))}
-            </select>
+            <FilterLabel label="Posted in last" />
+            <div className="flex items-center gap-[6px]">
+              <input
+                type="number"
+                inputMode="numeric"
+                min="1"
+                max="60"
+                step="1"
+                value={filters.months ?? ''}
+                onChange={(event) =>
+                  patchFilter('months', event.target.value ? Number(event.target.value) : null)
+                }
+                aria-label="Posted in the last months"
+                placeholder="9"
+                className="w-full min-w-0 rounded-[7px] border border-blockSeparator bg-input px-[8px] py-[6px] text-[11px] text-inputText placeholder-inputText outline-none focus:border-btnPrimary"
+              />
+              <span className="shrink-0 text-[11px] text-textItemBlur">Months</span>
+            </div>
 
             <FilterLabel label="Platform" />
             <select
@@ -533,7 +553,7 @@ export const VideoLibrary: FC = () => {
             <input
               value={filters.q}
               onChange={(event) => patchFilter('q', event.target.value)}
-              placeholder="Search titles, hooks, creators…"
+              placeholder="Search captions and titles"
               className="rounded-[7px] border border-blockSeparator bg-input px-[8px] py-[7px] text-[12px] text-inputText placeholder-inputText outline-none focus:border-btnPrimary"
             />
 
@@ -542,7 +562,7 @@ export const VideoLibrary: FC = () => {
                 type="button"
                 onClick={saveFilter}
                 disabled={savingFilter}
-                className="rounded-[7px] bg-btnPrimary px-[9px] py-[8px] text-[12px] font-[600] text-white disabled:opacity-50"
+                className="rounded-[7px] border border-blockSeparator px-[9px] py-[8px] text-[12px] font-[600] text-newTextColor hover:bg-newTableHeader disabled:opacity-50"
               >
                 {savingFilter ? 'Saving…' : 'Save filter'}
               </button>
@@ -558,14 +578,6 @@ export const VideoLibrary: FC = () => {
               <div className="text-[12px] text-textItemBlur">
                 {data ? `${data.total} videos in this view` : 'Loading videos…'}
               </div>
-              <select
-                value={filters.sort}
-                onChange={(event) => patchFilter('sort', event.target.value as VideoLibrarySort)}
-                aria-label="Sort videos"
-                className="rounded-[7px] border border-blockSeparator bg-input px-[8px] py-[6px] text-[11px] text-inputText outline-none focus:border-btnPrimary"
-              >
-                {SORTS.map((sort) => <option key={sort.value} value={sort.value}>Sort: {sort.label}</option>)}
-              </select>
             </div>
 
             {error && (
@@ -595,11 +607,17 @@ export const VideoLibrary: FC = () => {
             )}
 
             {videos.length > 0 && (
-              <div className="grid grid-cols-2 gap-[10px] sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              <div className="columns-2 gap-[12px] sm:columns-3 xl:columns-4">
                 {videos.map((video) => (
-                  <article key={video.id} className="group flex min-w-0 flex-col rounded-[13px] border border-blockSeparator bg-newBgLineColor p-[8px]">
-                    <div className="relative aspect-[9/14] w-full overflow-hidden rounded-[9px] bg-black">
-                      <a href={video.url} target="_blank" rel="noreferrer" className="absolute inset-0">
+                  <article key={video.id} className="group mb-[12px] inline-block w-full break-inside-avoid overflow-hidden rounded-[10px] border border-blockSeparator bg-newBgLineColor p-[7px]">
+                    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[7px] bg-black">
+                      <a
+                        href={video.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Play ${video.title}`}
+                        className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-btnPrimary"
+                      >
                         <img
                           src={thumbnailFor(video.externalId)}
                           onError={handleThumbnailError}
@@ -607,6 +625,12 @@ export const VideoLibrary: FC = () => {
                           loading="lazy"
                           className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.025]"
                         />
+                        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
+                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+                          <span className="rounded-full bg-[#2458ff] px-[17px] py-[9px] text-[13px] font-[700] text-white shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+                            ▶ Play video
+                          </span>
+                        </span>
                       </a>
                       <div className="absolute left-[6px] top-[6px] rounded-[6px] bg-black/65 px-[6px] py-[3px] text-[11px] font-[700] text-white">
                         {PLATFORM_EMOJI[video.platform] || '▶'}
@@ -623,6 +647,16 @@ export const VideoLibrary: FC = () => {
                       >
                         {video.inVault ? '★' : '☆'}
                       </button>
+                      <div
+                        className="pointer-events-none absolute inset-x-[8px] bottom-[8px] z-[1] flex flex-wrap items-center gap-x-[7px] gap-y-[3px] text-[10px] font-[700] leading-none"
+                        aria-label={`${formatMultiple(video.outlierMultiple)} channel median, ${compact(video.views)} views, ${formatEngagement(video.engagementRate)} engagement`}
+                      >
+                        <span className={clsx('rounded-[4px] bg-black/55 px-[4px] py-[2px] backdrop-blur', video.isOutlier ? 'text-emerald-300' : 'text-amber-300')}>
+                          ▲ {formatMultiple(video.outlierMultiple)}
+                        </span>
+                        <span className="rounded-[4px] bg-black/55 px-[4px] py-[2px] text-sky-300 backdrop-blur">▶ {compact(video.views)}</span>
+                        <span className="rounded-[4px] bg-black/55 px-[4px] py-[2px] text-rose-300 backdrop-blur">♥ {formatEngagement(video.engagementRate)}</span>
+                      </div>
                     </div>
 
                     <div className="mt-[8px] flex min-w-0 flex-1 flex-col">
@@ -630,13 +664,6 @@ export const VideoLibrary: FC = () => {
                         {video.title}
                       </a>
                       <div className="mt-[4px] truncate text-[10px] text-textItemBlur">@{video.creatorName} · {ageLabel(video.ageDays)}</div>
-                      <div className="mt-[8px] flex flex-wrap gap-[4px] text-[10px] font-[600]">
-                        <span className={clsx('rounded-[5px] px-[5px] py-[3px]', video.isOutlier ? 'bg-emerald-400/15 text-emerald-300' : 'bg-amber-400/15 text-amber-300')}>
-                          {formatMultiple(video.outlierMultiple)} outlier
-                        </span>
-                        <span className="rounded-[5px] bg-newTableHeader px-[5px] py-[3px] text-textItemBlur">{compact(video.views)} views</span>
-                        <span className="rounded-[5px] bg-newTableHeader px-[5px] py-[3px] text-textItemBlur">{formatEngagement(video.engagementRate)} engagement</span>
-                      </div>
                       {video.formatName && (
                         <div className="mt-[5px] truncate text-[10px] text-btnPrimary" title={video.formatName}>{video.formatName}</div>
                       )}
@@ -648,12 +675,12 @@ export const VideoLibrary: FC = () => {
           </section>
         </div>
       </div>
-    </div>
+    </ResearchShell>
   );
 };
 
 const FilterLabel: FC<{ label: string }> = ({ label }) => (
-  <div className="mt-[3px] text-[10px] font-[600] uppercase tracking-[0.12em] text-textItemBlur">{label}</div>
+  <div className="mt-[3px] text-[11px] font-[500] text-textItemBlur">{label}</div>
 );
 
 const NumberRange: FC<{
