@@ -113,9 +113,9 @@ are AI interpretation of that evidence. Every outlier links to the source short.
 Feed/Library toggle, channels, outlier multiple, views, engagement, posting-age
 period, platform and keyword filters, sort, CSV export and Add video URL.
 Selecting a star stores the video in **Library** (`/library`); saved filter
-presets are persisted for the organization. The main sidebar has a single
-**Ideas** entry. Inside it, the inner rail holds Videos, Library, Outlier Lab,
-Hooks and Channels.
+ presets are persisted for the organization. The main sidebar has a single
+ **Ideas** entry. Inside it, the inner rail holds Discover, Library, Create
+ and Projects.
 
 The library currently has one connector: YouTube Shorts. Instagram Reels and
 TikTok are not discovery sources yet; only the allowed provider APIs for a
