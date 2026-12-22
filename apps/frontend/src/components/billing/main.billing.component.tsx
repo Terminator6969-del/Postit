@@ -15,7 +15,8 @@ import {
   isZaTier,
   pricingZa,
   ZA_CURRENCY,
-  zaPriceFor,
+  chargeZarForCurrency,
+  priceForCurrency,
   zaTiers,
   yearlySavingPercent,
   type ZaTier,
@@ -44,10 +45,7 @@ import {
   saveCheckoutSession,
 } from '@postitza/frontend/components/billing/checkout.session';
 import useCookie from 'react-use-cookie';
-import {
-  CURRENCY_RATES_AS_OF,
-  formatDisplayPrice,
-} from '@postitza/nestjs-libraries/services/payment/display.currency';
+import { formatCurrencyAmount } from '@postitza/nestjs-libraries/services/payment/display.currency';
 import { useCurrency } from '@postitza/frontend/components/layout/currency.context';
 
 type SubscriptionWithPlatform = Subscription & {
@@ -246,7 +244,7 @@ const PlanCard: FC<{
     props;
   const t = useT();
   const features = useBillingFeatures(planFeatures(name));
-  const { currency } = useCurrency();
+  const currency = useCurrency();
 
   return (
     <div
@@ -292,7 +290,7 @@ const PlanCard: FC<{
       </div>
       <div className="flex items-baseline gap-[6px]">
         <div className="text-[40px] leading-[48px] font-[600] tracking-tight">
-          {formatDisplayPrice(price, currency)}
+          {formatCurrencyAmount(price, currency)}
         </div>
         <div
           className={clsx(
@@ -448,7 +446,7 @@ export const MainBillingComponent: FC<{
   const utm = useUtmUrl();
   const track = useTrack();
   const t = useT();
-  const { currency } = useCurrency();
+  const currency = useCurrency();
   const queryParams = useSearchParams();
   // Arriving from /pricing?plan=PRO: make the chosen card obvious instead of
   // leaving the customer to find it again.
@@ -688,6 +686,7 @@ export const MainBillingComponent: FC<{
             period: checkoutPeriod,
             utm,
             billing,
+            currency,
             ...(dub ? { dub } : {}),
             ...(fbc ? { fbc } : {}),
             ...(fbp ? { fbp } : {}),
@@ -735,7 +734,7 @@ export const MainBillingComponent: FC<{
             baseline,
           });
           await track(TrackEnum.InitiateCheckout, {
-            value: zaPriceFor(billing, checkoutPeriod),
+            value: chargeZarForCurrency(billing, checkoutPeriod, currency),
             currency: ZA_CURRENCY,
           });
           window.location.href = url;
@@ -946,10 +945,9 @@ export const MainBillingComponent: FC<{
       )}
       {currency !== 'ZAR' && (
         <p className="text-[13px] leading-[19px] text-textItemBlur">
-          Prices are shown in {currency} at indicative exchange rates (
-          {CURRENCY_RATES_AS_OF}). Checkout is charged in South African rand
-          through Yoco. Card acceptance and any conversion fees depend on Yoco
-          and your card issuer.
+          Your {currency} plan price is charged in South African rand through
+          Yoco at the equivalent amount. Card acceptance and any conversion
+          fees depend on Yoco and your card issuer.
         </p>
       )}
       <div
@@ -961,7 +959,9 @@ export const MainBillingComponent: FC<{
         {plans.map((name) => {
           const action = planAction(name);
           const amount =
-            name === 'FREE' ? 0 : zaPriceFor(name, checkoutPeriod);
+            name === 'FREE'
+              ? 0
+              : priceForCurrency(name, checkoutPeriod, currency);
           return (
             <PlanCard
               key={name}

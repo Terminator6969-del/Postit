@@ -32,6 +32,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { ThrottlerRealIpGuard } from '@postitza/nestjs-libraries/throttler/throttler.provider';
 import dayjs from 'dayjs';
+import { displayCurrencyForLocation } from '@postitza/nestjs-libraries/services/payment/display.currency';
 
 @ApiTags('Billing')
 @Controller('/billing')
@@ -125,6 +126,11 @@ export class BillingController {
       return { blocked: true };
     }
 
+    body.currency = displayCurrencyForLocation(
+      (req.headers['cf-ipcountry'] as string) ||
+        (req.headers['x-vercel-ip-country'] as string),
+      req.headers['accept-language'] as string
+    );
     const uniqueId = req?.cookies?.track;
     return (await this.provider(org)).embedded(
       uniqueId,

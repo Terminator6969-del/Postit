@@ -1,4 +1,4 @@
-import { IsIn } from 'class-validator';
+import { IsIn, IsOptional } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export class BillingSubscribeDto {
@@ -7,6 +7,12 @@ export class BillingSubscribeDto {
 
   @IsIn(['STANDARD', 'PRO', 'ULTIMATE'])
   billing: 'STANDARD' | 'PRO' | 'ULTIMATE';
+
+  // Filled by the server from the request's country. Never trusted from the
+  // client, since a forged value would unlock the cheaper ZAR book.
+  @IsOptional()
+  @IsIn(['ZAR', 'USD', 'EUR', 'GBP'])
+  currency?: 'ZAR' | 'USD' | 'EUR' | 'GBP';
 
   utm: string;
 

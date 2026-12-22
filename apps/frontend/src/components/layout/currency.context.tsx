@@ -4,48 +4,18 @@ import {
   createContext,
   FC,
   ReactNode,
-  useCallback,
   useContext,
-  useMemo,
-  useState,
 } from 'react';
-import {
-  CURRENCY_COOKIE,
-  type DisplayCurrency,
-  isDisplayCurrency,
-} from '@postitza/nestjs-libraries/services/payment/display.currency';
+import { type DisplayCurrency } from '@postitza/nestjs-libraries/services/payment/display.currency';
 
-type CurrencyContextValue = {
-  currency: DisplayCurrency;
-  setCurrency: (currency: DisplayCurrency) => void;
-};
-
-const CurrencyContext = createContext<CurrencyContextValue>({
-  currency: 'USD',
-  setCurrency: () => undefined,
-});
+const CurrencyContext = createContext<DisplayCurrency>('USD');
 
 export const CurrencyProvider: FC<{
   initialCurrency: DisplayCurrency;
   children: ReactNode;
 }> = ({ initialCurrency, children }) => {
-  const [currency, setCurrencyState] = useState<DisplayCurrency>(initialCurrency);
-
-  const setCurrency = useCallback((next: DisplayCurrency) => {
-    if (!isDisplayCurrency(next)) return;
-    setCurrencyState(next);
-    document.cookie =
-      `${CURRENCY_COOKIE}=${next}; Path=/; Max-Age=31536000; SameSite=Lax` +
-      (window.location.protocol === 'https:' ? '; Secure' : '');
-  }, []);
-
-  const value = useMemo(
-    () => ({ currency, setCurrency }),
-    [currency, setCurrency]
-  );
-
   return (
-    <CurrencyContext.Provider value={value}>
+    <CurrencyContext.Provider value={initialCurrency}>
       {children}
     </CurrencyContext.Provider>
   );

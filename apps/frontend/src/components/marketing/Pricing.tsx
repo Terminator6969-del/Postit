@@ -3,17 +3,14 @@
 import { useState } from "react";
 import {
   pricingZa,
-  zaPriceFor,
+  priceForCurrency,
   zaTiers as allZaTiers,
   yearlySavingPercent,
   ZaTier,
 } from "@postitza/nestjs-libraries/services/payment/pricing.za";
 import {
-  CURRENCY_RATES_AS_OF,
-  DISPLAY_CURRENCIES,
-  DISPLAY_CURRENCY_LABELS,
   DisplayCurrency,
-  formatDisplayPrice,
+  formatCurrencyAmount,
 } from "@postitza/nestjs-libraries/services/payment/display.currency";
 import { useCurrency } from "@postitza/frontend/components/layout/currency.context";
 
@@ -35,7 +32,8 @@ const count = (value: number) =>
 // the cheapest plan actually gives.
 const yearlySaving = Math.min(...allZaTiers.map(yearlySavingPercent));
 
-const perMonthOnYearly = (tier: ZaTier) => pricingZa[tier].year / 12;
+const perMonthOnYearly = (tier: ZaTier, currency: DisplayCurrency) =>
+  priceForCurrency(tier, "YEARLY", currency) / 12;
 
 const Check = () => (
   <svg
@@ -98,8 +96,8 @@ function PlanCard({
   period: Period;
   featured: boolean;
 }) {
-  const price = zaPriceFor(tier, period);
-  const { currency } = useCurrency();
+  const currency = useCurrency();
+  const price = priceForCurrency(tier, period, currency);
 
   return (
     <div
@@ -128,7 +126,7 @@ function PlanCard({
       <div>
         <div className="flex items-baseline gap-1.5">
           <span className="font-jakarta text-[44px] font-bold leading-[48px] tracking-[-0.02em]">
-            {formatDisplayPrice(price, currency)}
+            {formatCurrencyAmount(price, currency)}
           </span>
           <span className="text-[15px] text-white/70">
             {period === "MONTHLY" ? "/ month" : "/ year"}
@@ -137,7 +135,7 @@ function PlanCard({
         <p className="mt-1 text-[14px] leading-[20px] text-white/55">
           {period === "MONTHLY"
             ? "Billed for one month"
-            : `${formatDisplayPrice(perMonthOnYearly(tier), currency)} a month, paid once`}
+            : `${formatCurrencyAmount(perMonthOnYearly(tier, currency), currency)} a month, paid once`}
         </p>
       </div>
 
@@ -197,12 +195,18 @@ const comparisons: {
   {
     label: "Monthly price",
     value: (tier, currency) =>
-      formatDisplayPrice(pricingZa[tier].month, currency),
+      formatCurrencyAmount(
+        priceForCurrency(tier, "MONTHLY", currency),
+        currency
+      ),
   },
   {
     label: "Yearly price",
     value: (tier, currency) =>
-      formatDisplayPrice(pricingZa[tier].year, currency),
+      formatCurrencyAmount(
+        priceForCurrency(tier, "YEARLY", currency),
+        currency
+      ),
   },
   {
     label: "AI credits a month",
@@ -246,7 +250,7 @@ export default function Pricing({
   showIntro?: boolean;
 } = {}) {
   const [period, setPeriod] = useState<Period>("MONTHLY");
-  const { currency, setCurrency } = useCurrency();
+  const currency = useCurrency();
 
   return (
     <section id="pricing" className="flex flex-col items-center">
@@ -256,7 +260,7 @@ export default function Pricing({
           <p className="text-[18px] font-normal leading-[23.44px] text-[#d1d1d1] sm:text-[22px] sm:leading-[28.64px]">
             {currency === "ZAR"
               ? "Pick a plan, pay for a month or a year with Yoco, and publish until the period ends. No card is kept on file, nothing renews on its own, and every price below is in rand."
-              : "Prices are shown in your selected currency at indicative exchange rates. Pick a plan and pay for one month or year in South African rand via Yoco. No card is kept on file and nothing renews on its own."}
+              : `Prices are shown in ${currency}. Checkout is charged in South African rand via Yoco at the equivalent amount. No card is kept on file and nothing renews on its own.`}
           </p>
         </div>
       )}
@@ -289,25 +293,6 @@ export default function Pricing({
         ))}
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-2 text-[14px] text-white/60">
-        <label htmlFor="pricing-currency">Currency</label>
-        <select
-          id="pricing-currency"
-          aria-label="Display currency"
-          value={currency}
-          onChange={(event) =>
-            setCurrency(event.target.value as DisplayCurrency)
-          }
-          className="rounded-full border border-white/20 bg-[#190B30] px-3 py-1.5 text-[14px] text-white outline-none focus:border-white/50"
-        >
-          {DISPLAY_CURRENCIES.map((value) => (
-            <option key={value} value={value}>
-              {DISPLAY_CURRENCY_LABELS[value]}
-            </option>
-          ))}
-        </select>
-      </div>
-
       <div className="mt-10 grid w-full auto-rows-fr gap-4 text-left md:grid-cols-2 xl:grid-cols-3">
         {TIERS.map((tier) => (
           <PlanCard
@@ -322,7 +307,7 @@ export default function Pricing({
       <p className="mt-6 max-w-[720px] text-center text-[15px] leading-[22px] text-white/55">
         {currency === "ZAR"
           ? "Prices are in South African rand. Yoco accepts South African cards and instant EFT."
-          : `Prices are shown in ${currency} at indicative exchange rates (${CURRENCY_RATES_AS_OF}). Checkout is charged in South African rand via Yoco. Card acceptance and any conversion fees depend on Yoco and your card issuer.`}
+          : `Your ${currency} plan price is charged in South African rand through Yoco at the equivalent amount. Card acceptance and any conversion fees depend on Yoco and your card issuer.`}
       </p>
 
       <div className="mt-20 w-full">

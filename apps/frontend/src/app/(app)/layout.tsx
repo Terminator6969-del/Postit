@@ -17,7 +17,7 @@ import { DubAnalytics } from '@postitza/frontend/components/layout/dubAnalytics'
 import { FacebookComponent } from '@postitza/frontend/components/layout/facebook.component';
 import { GoogleTagManagerComponent } from '@postitza/frontend/components/layout/gtm.component';
 import { cookies, headers } from 'next/headers';
-import { CURRENCY_COOKIE, resolveDisplayCurrency } from '@postitza/nestjs-libraries/services/payment/display.currency';
+import { displayCurrencyForLocation } from '@postitza/nestjs-libraries/services/payment/display.currency';
 import { CurrencyProvider } from '@postitza/frontend/components/layout/currency.context';
 import {
   cookieName,
@@ -31,8 +31,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
   const language = cookieStore.get(cookieName)?.value || fallbackLng;
   const requestHeaders = await headers();
-  const initialCurrency = resolveDisplayCurrency(
-    cookieStore.get(CURRENCY_COOKIE)?.value,
+  const initialCurrency = displayCurrencyForLocation(
     requestHeaders.get('cf-ipcountry') || requestHeaders.get('x-vercel-ip-country'),
     requestHeaders.get('accept-language')
   );

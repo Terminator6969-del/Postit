@@ -76,7 +76,7 @@ export const pricing: PricingInterface = {
     client_approvals: false,
     bulk_upload: false,
   },
-  STANDARD: paidTierPricing('STANDARD', 29, 278),
-  PRO: paidTierPricing('PRO', 49, 470),
-  ULTIMATE: paidTierPricing('ULTIMATE', 99, 950),
+  STANDARD: paidTierPricing('STANDARD', 29, 290),
+  PRO: paidTierPricing('PRO', 59, 590),
+  ULTIMATE: paidTierPricing('ULTIMATE', 119, 1190),
 };

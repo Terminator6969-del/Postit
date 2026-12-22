@@ -14,11 +14,12 @@ import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/
 import { BillingSubscribeDto } from '@postitza/nestjs-libraries/dtos/billing/billing.subscribe.dto';
 import { YOCO_PROVIDER } from '@postitza/nestjs-libraries/services/payment/payment.providers';
 import {
+  chargeZarForCurrency,
   channelsFor,
   isZaTier,
+  priceForCurrency,
   pricingZa,
   toCents,
-  zaPriceFor,
   ZaTier,
   ZA_CURRENCY,
 } from '@postitza/nestjs-libraries/services/payment/pricing.za';
@@ -234,7 +235,8 @@ export class YocoProvider extends PaymentProviderAbstract {
       throw new HttpException(`Unknown plan ${tier}`, 400);
     }
 
-    const gross = zaPriceFor(tier, body.period);
+    const priceCurrency = body.currency || 'ZAR';
+    const gross = chargeZarForCurrency(tier, body.period, priceCurrency);
 
     const response = await fetch(YOCO_CHECKOUT_URL, {
       method: 'POST',
@@ -253,6 +255,9 @@ export class YocoProvider extends PaymentProviderAbstract {
           userId,
           tier,
           period: body.period,
+          priceCurrency,
+          listAmount: priceForCurrency(tier, body.period, priceCurrency),
+          chargedZar: gross,
           paymentLedgerVersion: PAYMENT_LEDGER_VERSION,
           uniqueId,
         },

@@ -1,10 +1,12 @@
 import { pricing } from '@postitza/nestjs-libraries/database/prisma/subscriptions/pricing';
 import {
+  chargeZarForCurrency,
   channelsFor,
   CREDIT_PRICES,
   creditsFor,
   isZaTier,
   pricingZa,
+  priceForCurrency,
   toCents,
   ZA_CURRENCY,
   zaPriceFor,
@@ -14,11 +16,11 @@ import {
 } from './pricing.za';
 
 const expected = {
-  STANDARD: { rand: [199, 1990], usd: [29, 278], channel: 5, credits: 350, webhooks: 2 },
-  PRO: { rand: [399, 3990], usd: [49, 470], channel: 30, credits: 600, webhooks: 30 },
+  STANDARD: { rand: [199, 1990], usd: [29, 290], channel: 5, credits: 350, webhooks: 2 },
+  PRO: { rand: [399, 3990], usd: [59, 590], channel: 30, credits: 600, webhooks: 30 },
   ULTIMATE: {
     rand: [799, 7990],
-    usd: [99, 950],
+    usd: [119, 1190],
     channel: 100,
     credits: 1200,
     webhooks: 10000,
@@ -133,5 +135,17 @@ describe('ZA billing catalogue', () => {
       const perCredit = pricingZa[tier].month / pricingZa[tier].features.credits;
       expect(perCredit).toBeGreaterThan(0.3);
     }
+  });
+
+  it('charges higher international list prices and settles them in ZAR', () => {
+    expect(priceForCurrency('STANDARD', 'MONTHLY', 'USD')).toBe(29);
+    expect(priceForCurrency('PRO', 'MONTHLY', 'USD')).toBe(59);
+    expect(priceForCurrency('ULTIMATE', 'MONTHLY', 'USD')).toBe(119);
+    expect(priceForCurrency('PRO', 'MONTHLY', 'EUR')).toBe(55);
+    expect(priceForCurrency('ULTIMATE', 'YEARLY', 'GBP')).toBe(950);
+    expect(priceForCurrency('PRO', 'MONTHLY', 'ZAR')).toBe(399);
+    expect(chargeZarForCurrency('STANDARD', 'MONTHLY', 'USD')).toBe(514.08);
+    expect(chargeZarForCurrency('PRO', 'MONTHLY', 'GBP')).toBe(1064.7);
+    expect(chargeZarForCurrency('PRO', 'MONTHLY', 'ZAR')).toBe(399);
   });
 });

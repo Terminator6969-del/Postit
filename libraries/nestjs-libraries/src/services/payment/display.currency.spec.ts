@@ -1,8 +1,8 @@
 import {
   currencyForCountry,
   currencyFromAcceptLanguage,
-  formatDisplayPrice,
-  resolveDisplayCurrency,
+  displayCurrencyForLocation,
+  formatCurrencyAmount,
 } from './display.currency';
 
 describe('display currency', () => {
@@ -16,22 +16,22 @@ describe('display currency', () => {
     expect(currencyForCountry('XX')).toBe('USD');
   });
 
-  it('uses a saved choice before location and language', () => {
-    expect(resolveDisplayCurrency('GBP', 'ZA', 'en-ZA')).toBe('GBP');
-    expect(resolveDisplayCurrency(null, 'ZA', 'en-US')).toBe('ZAR');
-    expect(resolveDisplayCurrency(undefined, '', 'en-GB,en;q=0.9')).toBe('GBP');
-    expect(resolveDisplayCurrency(null, null, 'en-ZA,en;q=0.9')).toBe('ZAR');
+  it('uses location before language', () => {
+    expect(displayCurrencyForLocation('ZA', 'en-US')).toBe('ZAR');
+    expect(displayCurrencyForLocation('', 'en-GB,en;q=0.9')).toBe('GBP');
+    expect(displayCurrencyForLocation(null, 'en-ZA,en;q=0.9')).toBe('ZAR');
     expect(currencyFromAcceptLanguage('fr-FR,fr;q=0.9')).toBe('EUR');
     expect(currencyFromAcceptLanguage('en-US;q=0.5,de-DE;q=1')).toBe('EUR');
-    expect(resolveDisplayCurrency(null, null, null)).toBe('USD');
+    expect(displayCurrencyForLocation(null, null)).toBe('USD');
   });
 
-  it('shows indicative local currency without changing the ZAR price', () => {
-    expect(formatDisplayPrice(199, 'ZAR')).toBe('R199');
-    expect(formatDisplayPrice(199, 'USD')).toBe('$11.23');
-    expect(formatDisplayPrice(399, 'EUR')).toBe('€21.03');
-    expect(formatDisplayPrice(799, 'GBP')).toBe('£35.27');
-    expect(formatDisplayPrice(1990, 'ZAR')).toBe('R1,990');
-    expect(formatDisplayPrice(1990, 'USD')).toBe('$112.26');
+  it('formats fixed regional list prices in their own currency', () => {
+    expect(formatCurrencyAmount(29, 'USD')).toBe('$29');
+    expect(formatCurrencyAmount(59, 'USD')).toBe('$59');
+    expect(formatCurrencyAmount(27, 'EUR')).toBe('€27');
+    expect(formatCurrencyAmount(23, 'GBP')).toBe('£23');
+    expect(formatCurrencyAmount(199, 'ZAR')).toBe('R199');
+    expect(formatCurrencyAmount(1990, 'ZAR')).toBe('R1,990');
+    expect(formatCurrencyAmount(290 / 12, 'USD')).toBe('$24.17');
   });
 });

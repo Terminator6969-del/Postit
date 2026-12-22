@@ -256,4 +256,62 @@ describe('YocoProvider', () => {
       });
     });
   });
+
+  describe('international list pricing', () => {
+    beforeEach(() => {
+      jest.replaceProperty(process, 'env', {
+        ...process.env,
+        FRONTEND_URL: 'https://app.test',
+        YOCO_SECRET_KEY: 'test-key',
+        YOCO_WEBHOOK_SECRET: `whsec_${key.toString('base64')}`,
+      });
+      checkoutFetch.mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            redirectUrl: 'https://pay.yoco.test/checkout',
+            id: 'checkout_1',
+          }),
+          { status: 200 }
+        )
+      );
+    });
+
+    it('charges the USD Standard list price as ZAR and records both', async () => {
+      await provider.subscribe(
+        'track_1',
+        'org-1',
+        'user-1',
+        {
+          billing: 'STANDARD',
+          period: 'MONTHLY',
+          currency: 'USD',
+        } as any,
+        false
+      );
+
+      const [, request] = checkoutFetch.mock.calls[0];
+      const body = JSON.parse(request.body);
+      expect(body.currency).toBe('ZAR');
+      expect(body.amount).toBe(51408);
+      expect(body.metadata).toMatchObject({
+        tier: 'STANDARD',
+        period: 'MONTHLY',
+        priceCurrency: 'USD',
+        listAmount: 29,
+        chargedZar: 514.08,
+      });
+    });
+
+    it('keeps old clients without currency on the ZAR book', async () => {
+      await provider.subscribe(
+        'track_1',
+        'org-1',
+        'user-1',
+        { billing: 'PRO', period: 'MONTHLY' } as any,
+        false
+      );
+      const [, request] = checkoutFetch.mock.calls[0];
+      expect(JSON.parse(request.body).amount).toBe(39900);
+    });
+  });
 });

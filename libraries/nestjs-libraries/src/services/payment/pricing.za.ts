@@ -1,4 +1,9 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
+import {
+  ZAR_TO_DISPLAY_CURRENCY,
+  type DisplayCurrency,
+} from '@postitza/nestjs-libraries/services/payment/display.currency';
+
 export type ZaTier = 'STANDARD' | 'PRO' | 'ULTIMATE';
 
 export interface PricingFeatures {
@@ -149,6 +154,59 @@ export const pricingZa: Record<ZaTier, ZaPlan> = {
 };
 
 export const ZA_CURRENCY = 'ZAR';
+
+export const pricePeriod = (period: 'MONTHLY' | 'YEARLY', amount: { month: number; year: number }) =>
+  period === 'YEARLY' ? amount.year : amount.month;
+
+// International list prices in local currency. Monthly is the public
+// anchor; yearly is ten months (the same two-months-free offer as ZAR).
+// Yoco settles card charges in ZAR, so `chargeZarForCurrency` converts the
+// local list price to the exact rand amount sent to checkout.
+export const INTERNATIONAL_PRICING: Record<
+  Exclude<DisplayCurrency, 'ZAR'>,
+  Record<ZaTier, { month: number; year: number }>
+> = {
+  USD: {
+    STANDARD: { month: 29, year: 290 },
+    PRO: { month: 59, year: 590 },
+    ULTIMATE: { month: 119, year: 1190 },
+  },
+  EUR: {
+    STANDARD: { month: 27, year: 270 },
+    PRO: { month: 55, year: 550 },
+    ULTIMATE: { month: 111, year: 1110 },
+  },
+  GBP: {
+    STANDARD: { month: 23, year: 230 },
+    PRO: { month: 47, year: 470 },
+    ULTIMATE: { month: 95, year: 950 },
+  },
+};
+
+export const priceForCurrency = (
+  tier: ZaTier,
+  period: 'MONTHLY' | 'YEARLY',
+  currency: DisplayCurrency = 'ZAR'
+): number => {
+  if (currency === 'ZAR') return zaPriceFor(tier, period);
+  return pricePeriod(period, INTERNATIONAL_PRICING[currency][tier]);
+};
+
+// The amount in ZAR sent to Yoco for a local list price. Fixed to the same
+// published display rates so the customer's shown price and charge agree.
+export const chargeZarForCurrency = (
+  tier: ZaTier,
+  period: 'MONTHLY' | 'YEARLY',
+  currency: DisplayCurrency = 'ZAR'
+): number => {
+  const localAmount = priceForCurrency(tier, period, currency);
+  if (currency === 'ZAR') return localAmount;
+  return (
+    Math.round(
+      (localAmount / ZAR_TO_DISPLAY_CURRENCY[currency]) * 100
+    ) / 100
+  );
+};
 
 // ZAR is a 2-decimal currency; Yoco takes the amount in cents.
 export const toCents = (rand: number) => Math.round(rand * 100);
