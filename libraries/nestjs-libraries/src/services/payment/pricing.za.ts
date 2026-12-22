@@ -31,8 +31,8 @@ export interface PricingFeatures {
 export const CREDIT_PRICES = {
   ai_text: 1,
   ai_text_variants: 3,
-  // A rendered image costs R0.19 (MAI-Image-2.7-Flash) to R0.28 (FLUX 3.1
-  // Fast when the backup runs), so three credits keeps it at or under cost.
+  // Rendered image costs are recorded from gateway usage in AiUsageEvent.
+  // Keep this price unchanged while FLUX 3.1 fast is primary and Muse is backup.
   ai_image: 3,
   ai_image_expanded: 4,
   clipping_minute: 1,

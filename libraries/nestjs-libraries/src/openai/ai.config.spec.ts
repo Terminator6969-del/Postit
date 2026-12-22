@@ -32,14 +32,14 @@ describe('AI model configuration', () => {
   });
 
   it('keeps image generation in its own family', () => {
-    expect(modelFor('image')).toBe('MAI-Image-2.7-Flash');
+    expect(modelFor('image')).toBe('bfl/flux-3.1-image');
     // A chat fallback would be useless for an image call.
-    expect(fallbackFor('image')).toBe('FLUX 3.1 Image (Fast)');
+    expect(fallbackFor('image')).toBe('meta/muse-image-2.0');
 
     // A deployment-wide text fallback must not leak into the image role.
     process.env.AI_MODEL_FALLBACK = 'gpt-6.2-sol';
     expect(fallbackFor('draft')).toBe('gpt-6.2-sol');
-    expect(fallbackFor('image')).toBe('FLUX 3.1 Image (Fast)');
+    expect(fallbackFor('image')).toBe('meta/muse-image-2.0');
   });
 
   it('lets each role be overridden independently', () => {
@@ -87,6 +87,6 @@ describe('AI model configuration', () => {
     expect(imageProviderOptionsFor('bfl/flux-3.1-image')).toEqual({
       blackForestLabs: { mode: 'fast', outputFormat: 'png' },
     });
-    expect(imageProviderOptionsFor('microsoft/mai-image-2.7-flash')).toBeUndefined();
+    expect(imageProviderOptionsFor('meta/muse-image-2.0')).toBeUndefined();
   });
 });

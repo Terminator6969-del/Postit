@@ -32,15 +32,15 @@ const ENV_KEY: Record<AiRole, string> = {
 // input and $0.35/M output make a post cost well under a cent, and at
 // medium/high reasoning it still answers in a few seconds. Terra at high effort
 // is the backup for text, so a provider hiccup degrades speed, not quality.
-// Images are a separate market: MAI-Image-2.7-Flash at $10.24 per 1k renders is
-// the standard, FLUX 3.1 Fast at $15 per 1k the backup.
+// Images are a separate market: FLUX 3.1 Image in fast mode is the standard;
+// Muse Image 2.0 is the backup.
 const DEFAULT_MODEL: Record<AiRole, string> = {
   fast: 'muse-ember-1.1',
   draft: 'muse-ember-1.1',
   agent: 'muse-ember-1.1',
   clips: 'muse-ember-1.1',
   insert: 'muse-ember-1.1',
-  image: 'MAI-Image-2.7-Flash',
+  image: 'bfl/flux-3.1-image',
 };
 
 // A text fallback is useless for an image call, and vice versa, so each stays
@@ -51,7 +51,7 @@ const DEFAULT_FALLBACK: Record<AiRole, string> = {
   agent: 'gpt-6.1-terra',
   clips: 'gpt-6.1-terra',
   insert: 'gpt-6.1-terra',
-  image: 'FLUX 3.1 Image (Fast)',
+  image: 'meta/muse-image-2.0',
 };
 
 export const modelFor = (role: AiRole): string =>
@@ -314,7 +314,7 @@ export const assertImagePixelBudget = (size: string | undefined): void => {
 // FLUX 3.1 Image defaults to its slow, double-priced quality mode and JPEG
 // output. Fast mode scores the same in the arena for half the price, and PNG
 // is what the media upload expects. These gateway-only options belong to
-// FLUX 3.1 Image; other image models (like MAI) get the plain payload.
+// FLUX 3.1 Image; other image models (like Muse Image 2) get the plain payload.
 export const imageProviderOptionsFor = (model: string) =>
   model.includes('flux-3.1-image')
     ? { blackForestLabs: { mode: 'fast', outputFormat: 'png' } }

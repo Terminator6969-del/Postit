@@ -71,7 +71,7 @@ code change (see [.env.example](<.env.example>) for the full list):
 | `draft` | `AI_MODEL_DRAFT` | post drafts, threads, rewrites | `muse-ember-1.1` |
 | `agent` | `AI_MODEL_AGENT` | Mastra assistant and `/copilot/agent` | `muse-ember-1.1` |
 | `clips` | `AI_MODEL_CLIPS` | picking clipping moments | `muse-ember-1.1` |
-| `image` | `AI_MODEL_IMAGE` | post images | `MAI-Image-2.7-Flash` (backup `FLUX 3.1 Image (Fast)`) |
+| `image` | `AI_MODEL_IMAGE` | post images | `bfl/flux-3.1-image` in fast mode (backup `meta/muse-image-2.0`) |
 
 The backup is `gpt-6.1-terra` at `high` effort: a provider hiccup costs speed,
 not quality. `AI_REASONING_<ROLE>` sends a provider-specific `reasoning_effort`
