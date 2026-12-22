@@ -734,9 +734,9 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
             )}
 
             {videos.length > 0 && (
-              <div className="columns-2 gap-x-[12px] md:columns-3 lg:columns-4">
+              <div className="grid grid-cols-4 gap-x-[12px] gap-y-[20px]">
                 {videos.map((video) => (
-                  <article key={video.id} className="group mb-[20px] inline-block w-full break-inside-avoid">
+                  <article key={video.id} className="group min-w-0">
                     <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[12px] bg-black">
                       <a
                         href={video.url}
