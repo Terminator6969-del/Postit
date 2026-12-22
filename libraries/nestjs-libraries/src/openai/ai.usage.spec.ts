@@ -30,7 +30,7 @@ describe('AI usage context', () => {
     setAiUsageRecorder(async (event) => {
       events.push(event);
     });
-    await recordAiUsage({
+    recordAiUsage({
       kind: 'text',
       action: 'ai_text',
       model: 'meta/muse-ember-1.1',
@@ -43,8 +43,9 @@ describe('AI usage context', () => {
     setAiUsageRecorder(async () => {
       throw new Error('database unavailable');
     });
-    await expect(
+    expect(() =>
       recordAiUsage({ kind: 'text', costSource: 'unavailable' })
-    ).resolves.toBeUndefined();
+    ).not.toThrow();
+    await Promise.resolve();
   });
 });

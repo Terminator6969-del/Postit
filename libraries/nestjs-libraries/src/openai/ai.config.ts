@@ -203,7 +203,7 @@ const recordTextUsage = async (
 ): Promise<void> => {
   const usage = result?.usage || null;
   const cost = asNumber(usage?.cost) ?? asNumber(usage?.market_cost);
-  await recordAiUsage({
+  recordAiUsage({
     ...getAiUsageContext(),
     kind: 'text',
     role,
@@ -237,7 +237,7 @@ const recordImageUsage = async (
   const cost = asNumber(metadata?.cost) ?? asNumber(usage?.cost);
   const imageCount =
     result?.data?.length ?? result?.images?.length ?? (cost === null ? null : 1);
-  await recordAiUsage({
+  recordAiUsage({
     ...getAiUsageContext(),
     kind: 'image',
     role: 'image',

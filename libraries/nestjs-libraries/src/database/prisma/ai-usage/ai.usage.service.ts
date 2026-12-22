@@ -65,7 +65,9 @@ export class AiUsageService implements OnModuleInit {
   }
 
   async getSummary(params: { from: Date; to: Date }) {
-    const events = await this._repository.list(params.from, params.to);
+    const rows = await this._repository.list(params.from, params.to);
+    const truncated = rows.length > 50000;
+    const events = truncated ? rows.slice(0, 50000) : rows;
     const buckets = new Map<string, UsageBucket>();
 
     for (const event of events) {
@@ -138,6 +140,7 @@ export class AiUsageService implements OnModuleInit {
       window: { from: params.from.toISOString(), to: params.to.toISOString() },
       currency: 'USD',
       events: events.length,
+      truncated,
       jobs: new Set(events.map((event) => event.jobId).filter(Boolean)).size,
       totalCostUsd: round(
         events.reduce((sum, event) => sum + (event.costUsd === null ? 0 : Number(event.costUsd)), 0)

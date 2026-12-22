@@ -1,5 +1,6 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
+  BadRequestException,
   Controller,
   Get,
   HttpException,
@@ -104,6 +105,12 @@ export class AdminController {
     this.assertSuperAdmin(user);
     const fromDate = from ? dayjs(from) : dayjs().subtract(7, 'day');
     const toDate = to ? dayjs(to) : dayjs();
+    if (!fromDate.isValid() || !toDate.isValid()) {
+      throw new BadRequestException('from and to must be valid dates');
+    }
+    if (fromDate.isAfter(toDate)) {
+      throw new BadRequestException('from must not be after to');
+    }
     return this._aiUsageService.getSummary({
       from: fromDate.startOf('day').toDate(),
       to: toDate.endOf('day').toDate(),

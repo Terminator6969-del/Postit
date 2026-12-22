@@ -21,6 +21,7 @@ import {
   organizationId,
 } from '@postitza/nestjs-libraries/temporal/temporal.search.attribute';
 import { OpenaiService } from '@postitza/nestjs-libraries/openai/openai.service';
+import { withAiUsageContext } from '@postitza/nestjs-libraries/openai/ai.usage';
 import { UploadFactory } from '@postitza/nestjs-libraries/upload/upload.factory';
 import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import {
@@ -328,8 +329,9 @@ export class AutopostService {
           content: state.load.description || state.description,
         });
 
-    const generatedImage = await this._openaiService.generateImage(
-      generatedTextToBeSentToDallE
+    const generatedImage = await withAiUsageContext(
+      { organizationId: orgId, action: 'ai_image' },
+      () => this._openaiService.generateImage(generatedTextToBeSentToDallE)
     );
     const image = await this.storage.uploadSimple(
       'data:image/png;base64,' + generatedImage

@@ -17,7 +17,7 @@ export class AiUsageRepository {
     return this._usage.model.aiUsageEvent.findMany({
       where: { createdAt: { gte: from, lte: to } },
       orderBy: { createdAt: 'asc' },
-      take: 50000,
+      take: 50001,
     });
   }
 }

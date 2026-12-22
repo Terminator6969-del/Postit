@@ -41,6 +41,7 @@ import {
   ResolveCommentDto,
 } from '@postitza/nestjs-libraries/dtos/comments/add.comment.dto';
 import { RealIP } from 'nestjs-real-ip';
+import { withAiUsageContext } from '@postitza/nestjs-libraries/openai/ai.usage';
 
 @ApiTags('Posts')
 @Controller('/posts')
@@ -382,6 +383,9 @@ export class PostsController {
     @GetOrgFromRequest() org: Organization,
     @Body() body: { content: string; len: number }
   ) {
-    return this._postsService.separatePosts(body.content, body.len);
+    return withAiUsageContext(
+      { organizationId: org.id, action: 'separate_posts' },
+      () => this._postsService.separatePosts(body.content, body.len)
+    );
   }
 }

@@ -18,6 +18,7 @@ import { PostsService } from '@postitza/nestjs-libraries/database/prisma/posts/p
 import { MediaService } from '@postitza/nestjs-libraries/database/prisma/media/media.service';
 import { OpenaiService } from '@postitza/nestjs-libraries/openai/openai.service';
 import { DeepgramService } from '@postitza/nestjs-libraries/deepgram/deepgram.service';
+import { withAiUsageContext } from '@postitza/nestjs-libraries/openai/ai.usage';
 import { organizationId } from '@postitza/nestjs-libraries/temporal/temporal.search.attribute';
 import { truncateForTemporal } from '@postitza/nestjs-libraries/integrations/social.abstract';
 import { makeId } from '@postitza/nestjs-libraries/services/make.is';
@@ -579,11 +580,15 @@ export class ClippingService {
       throw new ClippingStop('No speech was found in this video.');
     }
 
-    const picked = await this._openAi.pickClips(
-      clipping.title || '',
-      language,
-      segments,
-      clipping.maxClips
+    const picked = await withAiUsageContext(
+      { organizationId: clipping.organizationId, action: 'clipping_clips' },
+      () =>
+        this._openAi.pickClips(
+          clipping.title || '',
+          language,
+          segments,
+          clipping.maxClips
+        )
     );
 
     const clips = picked

@@ -19,8 +19,10 @@ Vercel AI Gateway text responses expose the billed cost in `usage.cost`.
 Gateway image responses expose it in `providerMetadata.gateway.cost`.
 If a provider does not return cost, the row is stored with
 `costSource=unavailable` and `costUsd=NULL`; we never invent a price.
-Agent-runtime calls (CopilotKit/Mastra) and Deepgram clipping are not covered
-by this first pass.
+Separate-posts, auto-post image generation and clip picking get a scoped
+usage context even where their charge happens elsewhere. Agent-runtime calls
+(CopilotKit/Mastra) and Deepgram transcription are not covered by this first
+pass.
 
 ## Reading it
 

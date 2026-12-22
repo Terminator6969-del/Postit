@@ -53,17 +53,25 @@ export function setAiUsageRecorder(next: AiUsageRecorder): void {
   recorder = next;
 }
 
-// Measurement must never fail a customer's AI call. The sink logs and drops a
-// row when the database is unavailable; the AI response has already succeeded.
-export async function recordAiUsage(event: AiUsageEvent): Promise<void> {
-  if (!recorder) return;
+// Measurement must never fail or delay a customer's AI call. The insert is
+// started without awaiting it; a failed/unavailable sink is logged and dropped.
+export function recordAiUsage(event: AiUsageEvent): void {
+  const sink = recorder;
+  if (!sink) return;
   try {
-    await recorder(event);
+    const pending = sink(event);
+    if (pending && typeof pending.then === 'function') {
+      pending.catch((error) => logRecordError(event, error));
+    }
   } catch (error) {
-    logger.warn(
-      `Could not record AI usage for ${event.action || 'unknown action'}: ${
-        error instanceof Error ? error.message : 'unknown error'
-      }`
-    );
+    logRecordError(event, error);
   }
+}
+
+function logRecordError(event: AiUsageEvent, error: unknown) {
+  logger.warn(
+    `Could not record AI usage for ${event.action || 'unknown action'}: ${
+      error instanceof Error ? error.message : 'unknown error'
+    }`
+  );
 }
