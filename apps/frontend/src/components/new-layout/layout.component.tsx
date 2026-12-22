@@ -117,7 +117,13 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                 jakartaSans.className
               )}
             >
-              <div>{user?.admin ? <Impersonate /> : <div />}</div>
+              <div>
+                {user?.admin && pathname.startsWith('/admin') ? (
+                  <Impersonate />
+                ) : (
+                  <div />
+                )}
+              </div>
               {user.tier === 'FREE' && isGeneral && billingEnabled ? (
                 <FirstBillingComponent />
               ) : (
