@@ -191,11 +191,19 @@ export class VideoLibraryService {
     }
   }
 
-  async listVideos(organizationId: string, rawFilters: any) {
+  async listVideos(
+    organizationId: string,
+    rawFilters: any,
+    options?: { onlyCreators?: string[] }
+  ) {
     await this.ensureBackfill(organizationId);
-    const all = (await this._repo.listVideos(organizationId)).map((video) =>
+    const allVideos = (await this._repo.listVideos(organizationId)).map((video) =>
       this.toRecord(video)
     );
+    const onlyCreators = options?.onlyCreators;
+    const all = Array.isArray(onlyCreators)
+      ? allVideos.filter((video) => onlyCreators.includes(video.creatorId))
+      : allVideos;
     const filters = normaliseVideoFilters(rawFilters);
     const filtered = all.filter((video) => this.matches(video, filters, Date.now()));
     filtered.sort((a, b) => this.compare(a, b, filters.sort));
@@ -233,6 +241,21 @@ export class VideoLibraryService {
         ),
       },
     };
+  }
+
+  async listTrackedInstagramVideos(
+    organizationId: string,
+    rawFilters: any
+  ) {
+    const tracked = await this._repo.listTracked(organizationId);
+    const creators = tracked
+      .filter((row: any) => row.platform === 'instagram')
+      .map((row: any) => String(row.externalId).toLowerCase());
+    return this.listVideos(
+      organizationId,
+      { ...rawFilters, platform: 'instagram' },
+      { onlyCreators: creators }
+    );
   }
 
   private matches(

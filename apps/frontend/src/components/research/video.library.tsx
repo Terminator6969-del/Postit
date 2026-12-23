@@ -221,7 +221,13 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
       await mutate();
       toaster.show(
         result?.synced
-          ? `Synced ${result.synced} Instagram Reel${result.synced === 1 ? '' : 's'}`
+          ? `Synced ${result.synced} Instagram Reel${result.synced === 1 ? '' : 's'}${
+              result.accounts
+                ? ` from ${result.accounts} creator${result.accounts === 1 ? '' : 's'}`
+                : ''
+            }`
+          : result?.noTracked
+          ? 'No Instagram creators are tracked yet. Add creators via Manage creators.'
           : 'No Instagram Reels were returned'
       );
     } catch (err) {
@@ -369,20 +375,28 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
               {libraryOnly
                 ? 'The viral reels you saved to study, copy and reuse.'
                 : instagramOnly
-                ? 'Real Instagram Reels from your connected account, ranked against its own median.'
+                ? "Real Instagram Reels from tracked creators, ranked against each creator's own median."
                 : 'Browse the outliers you’ve uncovered, then save the winners to your Library.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-[10px]">
             {instagramOnly ? (
-              <button
-                type="button"
-                onClick={syncInstagram}
-                disabled={syncingInstagram}
-                className="rounded-[7px] bg-btnPrimary px-[10px] py-[7px] text-[12px] font-[600] text-white disabled:opacity-50"
-              >
-                {syncingInstagram ? 'Refreshing…' : '↻ Refresh from Instagram'}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={syncInstagram}
+                  disabled={syncingInstagram}
+                  className="rounded-[7px] bg-btnPrimary px-[10px] py-[7px] text-[12px] font-[600] text-white disabled:opacity-50"
+                >
+                  {syncingInstagram ? 'Refreshing…' : '↻ Refresh from Instagram'}
+                </button>
+                <a
+                  href="/channels"
+                  className="rounded-[7px] px-[8px] py-[6px] text-[12px] font-[500] text-newTextColor hover:bg-newTableHeader"
+                >
+                  Manage creators
+                </a>
+              </>
             ) : (
               <a
                 href="/research"
@@ -702,21 +716,29 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                     : ' Save a winning reel from Videos to keep it here, or clear your filters.'
                   : instagramOnly
                   ? data.total === 0
-                    ? ' Connect Instagram, then refresh from Instagram to load your latest Reels.'
+                    ? ' Track Instagram creators in Manage creators, then refresh to load their Reels.'
                     : ' No Reels match these filters. Clear a filter to see them again.'
                   : data.total === 0 && !filters.vault
                   ? ' Run your first research scan and its analysed Shorts will land here automatically.'
                   : ' Try clearing a filter or switch to Feed.'}
                 <div className="mt-[10px] flex gap-[7px]">
                   {instagramOnly && !libraryOnly ? (
-                    <button
-                      type="button"
-                      onClick={syncInstagram}
-                      disabled={syncingInstagram}
-                      className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white disabled:opacity-50"
-                    >
-                      {syncingInstagram ? 'Refreshing…' : 'Refresh from Instagram'}
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={syncInstagram}
+                        disabled={syncingInstagram}
+                        className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white disabled:opacity-50"
+                      >
+                        {syncingInstagram ? 'Refreshing…' : 'Refresh from Instagram'}
+                      </button>
+                      <a
+                        href="/channels"
+                        className="rounded-[8px] border border-blockSeparator px-[11px] py-[7px] text-[12px]"
+                      >
+                        Manage creators
+                      </a>
+                    </>
                   ) : (
                     <a href={libraryOnly ? '/videos' : '/research'} className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white">
                       {libraryOnly ? 'Browse reels' : 'Open Outlier Lab'}

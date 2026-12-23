@@ -134,11 +134,9 @@ connected channel can be added to the evidence in a future iteration.
   formula templates and a sample of existing winning hooks. It returns exactly
   20 original, varied hooks with style, source formula and why-it-works. It
   never copies source wording; the prompt forbids invented claims and metrics.
-- **Platform coverage:** channel discovery/tracking is populated only from
-  YouTube Shorts evidence today. The tracking table and endpoint accept
-  `youtube`, `tiktok` and `instagram` keys for future connectors, but there is
-  no Instagram/TikTok channel harvesting UI or API data yet. Do not market this
-  as cross-platform tracking until those connectors are built.
+- **Platform coverage:** channel discovery/tracking is populated from YouTube
+  Shorts evidence and tracked Instagram competitors via Business Discovery.
+  TikTok has no data connector yet; do not market cross-platform tracking.
 
 ## Deliberate limitations
 
@@ -176,39 +174,42 @@ context rail has four destinations:
 Old (non-nav) tools remain routable for deep links/history: `/research` and
 `/channels` are in the Discover family, `/hooks` is in the Library family.
 
-## Instagram-only Discover feed
+## Instagram competitor feed
 
-Discover and Library now load Instagram Reels from the connected
-`instagram-standalone` account instead of mixing in ResearchVideo's YouTube
-rows. `GET /research/instagram/videos` filters the shared library table to
-`platform=instagram`; `POST /research/instagram/sync` reads the connected
-account token via IntegrationService and calls Graph API v25:
+Discover and Library load Instagram Reels from **tracked competitor creators**,
+not from the connected account. `GET /research/instagram/videos` returns only
+videos whose creatorId is in `TrackedChannel` for platform `instagram`.
+`POST /research/instagram/sync` is gated to Pro/Ultimate and uses the connected
+account token to call Graph API v25 Business Discovery for each tracked handle.
 
-- `/media` returns the account's recent media and captions
-- only `REELS` (or video media) are imported
-- `/insights?metric=views,reach,saved,likes,comments,shares` provides real
-  per-reel metrics; missing insights skip that reel rather than invent values
-- engagement = (likes + comments) ÷ views
-- outlier multiple = reel views ÷ median views across the fetched reels
-- a reel is marked `isOutlier` only at ≥2× the median and ≥1,000 views
+- recent media is limited to 30 Reels per creator and fetched in batches of 4
+- included media must have `view_count`; likes and comments come from the same
+  media response
+- engagement = (likes + comments) / views
+- outlier multiple = reel views / median views across that creator's fetched Reels
+- a reel is marked outlier at >=2x that creator's median and >=1,000 views
+- sync upserts `ResearchVideo`, preserving the Library/Vault flag
 
-The sync upserts into ResearchVideo (preserving the Library/Vault flag) and
-returns counts + account. It needs the connected Instagram token to still be
-valid or refreshable. The current data source is the **connected account's
-own Reels only** — it is not Instagram competitor discovery; that would need
-approved Business Discovery access and a user-supplied account list.
+Tracked usernames are stored in `TrackedChannel` with the handle as externalId.
+`/channels` can track a new Instagram creator by handle and immediately sync; an
+untracked channel disappears from the Instagram feed. Own-account Instagram rows
+remain in the database but are excluded by the tracked-creator filter.
 
+Meta hashtag search is not available (Instagram Public Content Access requires
+Meta review), so this is not global Instagram search. It discovers from the
+handles a workspace tracks. There is no scheduled background refresh yet; the
+Refresh from Instagram button runs the sync.
 
 ## Plan gating and run caps
 
 The `research` plan entitlement is Pro/Ultimate only. Standard keeps
-scheduling, AI drafting, images, analytics and own-account Instagram sync.
-The gated POST actions are creating a research run, importing a research
-video, generating hooks and generating a script. Reading existing research
-stays available so a downgrade does not hide saved work.
+scheduling, AI drafting, images, analytics and its existing data. Creating a
+research run, importing a research video, generating hooks, generating a
+script and syncing tracked Instagram creators are gated. Reading existing
+research stays available so a downgrade does not hide saved work.
 
 Current research run caps: five search queries, 20 results per query, 18
 video detail loads, 12 videos sent to the analyst and one retry for a failed
-detail fetch. The charge is refunded when a run or script fails. The measured
-AI cost of these actions is recorded in `AiUsageEvent` before any tariff
-change is considered.
+detail fetch. Instagram discovery fetches at most 30 recent Reels per tracked
+creator per sync. A failed run or script is refunded. Measured AI costs are
+recorded in `AiUsageEvent` before any tariff change is considered.

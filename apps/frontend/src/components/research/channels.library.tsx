@@ -52,6 +52,9 @@ export const ChannelsLibrary: FC = () => {
   const [sort, setSort] = useState('signal');
   const [trackedOnly, setTrackedOnly] = useState(false);
   const [trackingId, setTrackingId] = useState<string | null>(null);
+  const [newHandle, setNewHandle] = useState('');
+  const [addingHandle, setAddingHandle] = useState(false);
+  const [handleError, setHandleError] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search), 250);
@@ -112,6 +115,46 @@ export const ChannelsLibrary: FC = () => {
     [fetch, mutate, toaster]
   );
 
+  const trackInstagramHandle = useCallback(
+    async (event: React.FormEvent) => {
+      event.preventDefault();
+      const handle = newHandle.trim().replace(/^@/, '').toLowerCase();
+      if (!/^[a-z0-9._]{1,30}$/.test(handle)) {
+        setHandleError('Enter a valid Instagram handle, e.g. @creatorname.');
+        return;
+      }
+      setAddingHandle(true);
+      setHandleError(null);
+      try {
+        const response = await fetch('/research/channels/track', {
+          method: 'POST',
+          body: JSON.stringify({
+            platform: 'instagram',
+            externalId: handle,
+            name: handle,
+            url: `https://www.instagram.com/${handle}/`,
+            tracked: true,
+          }),
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(result?.message || 'Could not track that Instagram creator.');
+        }
+        await fetch('/research/instagram/sync', { method: 'POST' });
+        await mutate();
+        setNewHandle('');
+        toaster.show(`Tracking @${handle}. Reels refreshed.`);
+      } catch (err) {
+        setHandleError(
+          err instanceof Error ? err.message : 'Could not track that creator.'
+        );
+      } finally {
+        setAddingHandle(false);
+      }
+    },
+    [fetch, mutate, newHandle, toaster]
+  );
+
   return (
     <ResearchShell>
       <div className="mx-auto flex w-full max-w-[1450px] flex-col gap-[15px] p-[18px] mobile:p-[10px]">
@@ -121,8 +164,33 @@ export const ChannelsLibrary: FC = () => {
             Discover successful channels in your niche
           </h2>
           <p className="mt-[7px] max-w-[760px] text-[14px] leading-[1.5] text-textItemBlur">
-            Learn from their success and replicate those tactics in your next video. Every channel here comes from the Shorts you researched — ranked by measured outlier signals, not follower vanity.
+            Learn from their success and replicate those tactics in your next video. Only tracked Instagram creators feed the Instagram Discover page, ranked by measured outlier signals rather than follower count.
           </p>
+          <form
+            onSubmit={trackInstagramHandle}
+            className="mt-[16px] flex flex-wrap items-end gap-[7px]"
+          >
+            <label className="flex min-w-[230px] flex-1 flex-col gap-[4px] text-[11px] text-textItemBlur">
+              Track an Instagram creator
+              <input
+                value={newHandle}
+                onChange={(event) => setNewHandle(event.target.value)}
+                placeholder="@creatorname"
+                aria-label="Instagram creator handle"
+                className="rounded-[8px] border border-blockSeparator bg-input px-[10px] py-[7px] text-[12px] text-newTextColor placeholder-inputText outline-none focus:border-btnPrimary"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={addingHandle}
+              className="rounded-[7px] bg-btnPrimary px-[10px] py-[7px] text-[11px] font-[600] text-white disabled:opacity-50"
+            >
+              {addingHandle ? 'Tracking...' : 'Track creator'}
+            </button>
+          </form>
+          {handleError && (
+            <div className="mt-[6px] text-[11px] text-red-300">{handleError}</div>
+          )}
         </section>
 
         <div className="flex flex-wrap items-center gap-[6px]">

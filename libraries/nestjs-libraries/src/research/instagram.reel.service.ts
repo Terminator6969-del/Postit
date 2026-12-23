@@ -6,8 +6,8 @@ import { ResearchVideoRepository } from '@postitza/nestjs-libraries/database/pri
 
 const GRAPH_VERSION = 'v25.0';
 const GRAPH_BASE = `https://graph.facebook.com/${GRAPH_VERSION}`;
-const MEDIA_FIELDS =
-  'id,caption,media_type,media_product_type,permalink,thumbnail_url,media_url,timestamp,username,like_count,comments_count';
+const ACCOUNTS_PER_BATCH = 4;
+const REELS_PER_CREATOR = 30;
 
 type InstagramMedia = {
   id: string;
@@ -16,20 +16,44 @@ type InstagramMedia = {
   media_product_type?: string;
   permalink?: string;
   thumbnail_url?: string;
-  media_url?: string;
   timestamp?: string;
-  username?: string;
+  view_count?: number;
   like_count?: number;
   comments_count?: number;
 };
 
-type InstagramInsights = {
-  views?: number;
-  reach?: number;
-  saved?: number;
-  likes?: number;
-  comments?: number;
-  shares?: number;
+type Creator = {
+  username: string;
+  reels: InstagramMedia[];
+  medianViews: number;
+};
+
+const usernameFor = (value: unknown) =>
+  String(value || '').trim().replace(/^@/, '').toLowerCase();
+
+const validUsername = (value: string) => /^[a-z0-9._]{1,30}$/.test(value);
+
+const discoveryFields = (username: string) =>
+  `business_discovery.username(${username}){id,username,followers_count,media_count,` +
+  `media.limit(${REELS_PER_CREATOR}){id,caption,media_type,media_product_type,` +
+  'view_count,like_count,comments_count,thumbnail_url,permalink,timestamp}}';
+
+const median = (values: number[]) => {
+  if (!values.length) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2
+    ? sorted[mid]
+    : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+
+const reelTitle = (caption?: string) => {
+  const line =
+    (caption || '')
+      .split(/\r?\n/)
+      .map((value) => value.trim())
+      .find(Boolean) || 'Instagram Reel';
+  return line.length > 100 ? `${line.slice(0, 97).trimEnd()}...` : line;
 };
 
 @Injectable()
@@ -70,13 +94,7 @@ export class InstagramReelService {
         token = refreshed.accessToken;
       }
     }
-    const username = integration.profile || integration.name;
-    return {
-      token,
-      accountId: integration.internalId,
-      username,
-      accountUrl: `https://www.instagram.com/${String(username).replace(/^@/, '')}/`,
-    };
+    return { token, accountId: integration.internalId };
   }
 
   private async graph(url: string) {
@@ -90,133 +108,129 @@ export class InstagramReelService {
     return data;
   }
 
-  private async listMedia(accountId: string, token: string): Promise<InstagramMedia[]> {
-    const videos: InstagramMedia[] = [];
-    let url: string | null =
-      `${GRAPH_BASE}/${encodeURIComponent(accountId)}/media?fields=${MEDIA_FIELDS}` +
-      `&limit=50&access_token=${encodeURIComponent(token)}`;
-    for (let page = 0; page < 4 && url; page++) {
-      const data = await this.graph(url);
-      videos.push(...(data.data || []));
-      url = data.paging?.next || null;
-    }
-    return videos;
-  }
-
-  private async insights(mediaId: string, token: string): Promise<InstagramInsights> {
-    try {
-      const data = await this.graph(
-        `${GRAPH_BASE}/${encodeURIComponent(mediaId)}/insights?metric=views,reach,saved,likes,comments,shares` +
-          `&access_token=${encodeURIComponent(token)}`
-      );
-      const values: InstagramInsights = {};
-      for (const metric of data.data || []) {
-        const value = metric?.values?.[0]?.value;
-        if (typeof value === 'number') {
-          (values as any)[metric.name] = value;
-        }
-      }
-      return values;
-    } catch (error) {
-      this.logger.warn(
-        `Instagram insights unavailable for ${mediaId}: ${
-          error instanceof Error ? error.message : 'unknown error'
-        }`
-      );
-      return {};
-    }
+  private async competitorReels(
+    accountId: string,
+    token: string,
+    username: string
+  ): Promise<Creator | null> {
+    const fields = discoveryFields(username);
+    const data = await this.graph(
+      `${GRAPH_BASE}/${encodeURIComponent(accountId)}?fields=${encodeURIComponent(fields)}` +
+        `&access_token=${encodeURIComponent(token)}`
+    );
+    const discovery = data?.business_discovery;
+    if (!discovery) return null;
+    const reels: InstagramMedia[] = (discovery.media?.data || []).filter(
+      (media: InstagramMedia) =>
+        (media.media_product_type === 'REELS' || media.media_type === 'VIDEO') &&
+        Number.isFinite(Number(media.view_count)) &&
+        Number(media.view_count) > 0
+    );
+    if (!reels.length) return null;
+    return {
+      username: usernameFor(discovery.username || username),
+      reels,
+      medianViews: median(reels.map((reel) => Number(reel.view_count))),
+    };
   }
 
   async sync(organizationId: string) {
     const connection = await this.connection(organizationId);
     if (!connection) {
-      return { connected: false, synced: 0, skipped: 0 };
+      return { connected: false, synced: 0, skipped: 0, accounts: 0 };
     }
 
-    const media = await this.listMedia(connection.accountId, connection.token);
-    const reels = media.filter(
-      (item) => item.media_product_type === 'REELS' || item.media_type === 'VIDEO'
-    );
-    const details = await Promise.all(
-      reels.map(async (reel) => {
-        const stats = await this.insights(reel.id, connection.token);
-        const views = stats.views;
-        if (typeof views !== 'number' || views <= 0) return null;
-        const likes = stats.likes ?? reel.like_count ?? null;
-        const comments = stats.comments ?? reel.comments_count ?? null;
+    const tracked = (await this._videoRepository.listTracked(organizationId))
+      .filter((row: any) => row.platform === 'instagram')
+      .map((row: any) => usernameFor(row.externalId))
+      .filter((username: string) => validUsername(username));
+
+    if (!tracked.length) {
+      return { connected: true, synced: 0, skipped: 0, accounts: 0, noTracked: true };
+    }
+
+    const creators: Creator[] = [];
+    const failedAccounts: string[] = [];
+    let skipped = 0;
+    for (let index = 0; index < tracked.length; index += ACCOUNTS_PER_BATCH) {
+      const batch = tracked.slice(index, index + ACCOUNTS_PER_BATCH);
+      const results = await Promise.all(
+        batch.map(async (username: string) => {
+          try {
+            return await this.competitorReels(
+              connection.accountId,
+              connection.token,
+              username
+            );
+          } catch (error) {
+            failedAccounts.push(username);
+            this.logger.warn(
+              `Instagram competitor ${username} could not be loaded: ${
+                error instanceof Error ? error.message : 'unknown error'
+              }`
+            );
+            return null;
+          }
+        })
+      );
+      for (const result of results) {
+        if (result) creators.push(result);
+        else skipped++;
+      }
+    }
+
+    const videos = creators.flatMap((creator) =>
+      creator.reels.map((reel) => {
+        const views = Number(reel.view_count);
+        const likes = Number(reel.like_count) || 0;
+        const comments = Number(reel.comments_count) || 0;
         const timestamp = reel.timestamp ? new Date(reel.timestamp) : null;
         const ageDays =
           timestamp && !Number.isNaN(timestamp.getTime())
             ? Math.max(0, Math.floor((Date.now() - timestamp.getTime()) / 86_400_000))
             : null;
-        const line =
-          (reel.caption || '')
-            .split(/\r?\n/)
-            .map((value) => value.trim())
-            .find(Boolean) || 'Instagram Reel';
+        const outlierMultiple =
+          creator.medianViews > 0
+            ? Number((views / creator.medianViews).toFixed(2))
+            : null;
         return {
-          title: line.length > 100 ? `${line.slice(0, 99).trimEnd()}…` : line,
-          caption: reel.caption || '',
+          researchId: null,
+          platform: 'instagram',
           externalId: reel.id,
-          url: reel.permalink || connection.accountUrl,
-          thumbnail: reel.thumbnail_url || reel.media_url || '',
-          createdAt: reel.timestamp || null,
-          ageDays,
+          url: reel.permalink || `https://www.instagram.com/${creator.username}/`,
+          thumbnail: reel.thumbnail_url || '',
+          title: reelTitle(reel.caption),
+          creatorId: creator.username,
+          creatorName: creator.username,
+          creatorUrl: `https://www.instagram.com/${creator.username}/`,
           views,
           likes,
           comments,
           engagementRate:
-            views > 0 ? Number((((likes || 0) + (comments || 0)) / views * 100).toFixed(2)) : null,
-          username: reel.username || connection.username,
+            views > 0
+              ? Number((((likes + comments) / views) * 100).toFixed(2))
+              : null,
+          lengthSeconds: null,
+          ageDays,
+          outlierMultiple,
+          isOutlier: !!outlierMultiple && outlierMultiple >= 2 && views >= 1000,
+          formatName: null,
+          whyItWorks: null,
+          angle: null,
+          hook: null,
+          scriptBeats: [],
+          description: reel.caption || '',
         };
       })
     );
-    const usable = details.filter(Boolean) as NonNullable<(typeof details)[number]>[];
-    const sortedViews = usable.map((item) => item.views).sort((a, b) => a - b);
-    const mid = Math.floor(sortedViews.length / 2);
-    const medianViews = sortedViews.length
-      ? sortedViews.length % 2
-        ? sortedViews[mid]
-        : (sortedViews[mid - 1] + sortedViews[mid]) / 2
-      : 0;
-
-    const videos = usable.map((item) => {
-      const outlierMultiple =
-        medianViews > 0 ? Number((item.views / medianViews).toFixed(2)) : null;
-      return {
-        researchId: null,
-        platform: 'instagram',
-        externalId: item.externalId,
-        url: item.url,
-        thumbnail: item.thumbnail,
-        title: item.title,
-        creatorId: connection.accountId,
-        creatorName: item.username,
-        creatorUrl: connection.accountUrl,
-        views: item.views,
-        likes: item.likes,
-        comments: item.comments,
-        engagementRate: item.engagementRate,
-        lengthSeconds: null,
-        ageDays: item.ageDays,
-        outlierMultiple,
-        isOutlier: !!outlierMultiple && outlierMultiple >= 2 && item.views >= 1000,
-        formatName: null,
-        whyItWorks: null,
-        angle: null,
-        hook: null,
-        scriptBeats: [],
-        description: item.caption,
-      };
-    });
 
     await this._videoRepository.importInstagramVideos(organizationId, videos);
     return {
       connected: true,
       synced: videos.length,
-      skipped: reels.length - videos.length,
-      account: connection.username,
-      medianViews,
+      skipped,
+      accounts: creators.length,
+      failedAccounts,
       capturedAt: new Date().toISOString(),
     };
   }

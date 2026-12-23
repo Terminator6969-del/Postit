@@ -132,14 +132,11 @@ export class ResearchController {
     @GetOrgFromRequest() org: Organization,
     @Query() query: Record<string, string>
   ) {
-    return this._videoLibraryService.listVideos(org.id, {
-      ...query,
-      platform: 'instagram',
-    });
+    return this._videoLibraryService.listTrackedInstagramVideos(org.id, query);
   }
 
   @Post('/instagram/sync')
-  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  @CheckPolicies([AuthorizationActions.Create, Sections.RESEARCH])
   syncInstagram(@GetOrgFromRequest() org: Organization) {
     return this._instagramReelService.sync(org.id);
   }
