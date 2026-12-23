@@ -53,7 +53,10 @@ const reelTitle = (caption?: string) => {
       .split(/\r?\n/)
       .map((value) => value.trim())
       .find(Boolean) || 'Instagram Reel';
-  return line.length > 100 ? `${line.slice(0, 97).trimEnd()}...` : line;
+  const characters = Array.from(line);
+  return characters.length > 100
+    ? `${characters.slice(0, 97).join('').trimEnd()}...`
+    : line;
 };
 
 @Injectable()
