@@ -82,7 +82,7 @@ export class PermissionsService {
         }
 
         const totalChannels = (
-          await this._integrationService.getIntegrationsList(orgId)
+          await this._integrationService.getAllIntegrationsList(orgId)
         ).filter((f) => !f.refreshNeeded).length;
 
         if (

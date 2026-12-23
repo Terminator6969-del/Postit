@@ -128,6 +128,9 @@ export class PublicIntegrationsController {
     @Param('id') id?: string
   ) {
     Sentry.metrics.count('public_api-request', 1);
+    if (id) {
+      await this._integrationService.getIntegrationById(org.id, id);
+    }
     return { date: await this._postsService.findFreeDateTime(org.id, id) };
   }
 
@@ -151,6 +154,15 @@ export class PublicIntegrationsController {
     @Body() rawBody: any
   ) {
     Sentry.metrics.count('public_api-request', 1);
+    for (const post of Array.isArray(rawBody?.posts) ? rawBody.posts : []) {
+      const integrationId = post?.integration?.id || post?.integrationId;
+      if (integrationId) {
+        await this._integrationService.getIntegrationById(
+          org.id,
+          integrationId
+        );
+      }
+    }
     const body = await this._postsService.mapTypeToPost(
       {
         ...rawBody,
@@ -247,7 +259,9 @@ export class PublicIntegrationsController {
     @Param('group') group: string
   ) {
     Sentry.metrics.count('public_api-request', 1);
-    return this._postsService.deletePost(org.id, group);
+    return this._postsService
+      .getPostsByGroup(org.id, group)
+      .then(() => this._postsService.deletePost(org.id, group));
   }
 
   @Get('/is-connected')
@@ -356,6 +370,12 @@ export class PublicIntegrationsController {
         .includes(integration)
     ) {
       throw new HttpException({ msg: 'Integration not allowed' }, 400);
+    }
+    if (integration === 'youtube') {
+      throw new HttpException(
+        { msg: 'YouTube is not available through the Public API' },
+        403
+      );
     }
 
     // A provider migrated via MIGRATE_PROVIDERS reconnects through its target
@@ -567,6 +587,10 @@ export class PublicIntegrationsController {
     @Param('id') id: string
   ) {
     Sentry.metrics.count('public_api-request', 1);
+    const target = await this._integrationService.getIntegrationById(org.id, id);
+    if (!target) {
+      throw new HttpException({ msg: 'Integration not found' }, 404);
+    }
     const isTherePosts = await this._integrationService.getPostsForChannel(
       org.id,
       id
@@ -633,6 +657,7 @@ export class PublicIntegrationsController {
     @Param('id') id: string
   ) {
     Sentry.metrics.count('public_api-request', 1);
+    await this._postsService.getPostsRecursively(id, true, org.id, true);
     return this._postsService.getMissingContent(org.id, id);
   }
 
@@ -673,6 +698,7 @@ export class PublicIntegrationsController {
     @Body() body: ChangePostStatusDto
   ) {
     Sentry.metrics.count('public_api-request', 1);
+    await this._postsService.getPostsRecursively(id, true, org.id, true);
     return this._postsService.changePostStatus(org.id, id, body.status);
   }
 
@@ -683,6 +709,7 @@ export class PublicIntegrationsController {
     @Body('releaseId') releaseId: string
   ) {
     Sentry.metrics.count('public_api-request', 1);
+    await this._postsService.getPostsRecursively(id, true, org.id, true);
     // the batch only links the posts in the dashboard
     const { batchId, ...post } = await this._postsService.updateReleaseId(
       org.id,

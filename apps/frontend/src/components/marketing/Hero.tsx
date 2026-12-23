@@ -1,14 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { HERO_SOCIALS } from "@postitza/frontend/components/marketing/data";
 
 export default function Hero() {
-  const [agentic, setAgentic] = useState(true);
-
-  const desktopPoster = agentic ? "/videos/hero-agentic-poster.jpg" : "/videos/hero-poster.jpg";
-  const mobilePoster = agentic ? "/videos/hero-mobile-agentic-poster.jpg" : "/videos/hero-mobile-poster.jpg";
-  const videoSrc = agentic ? "/videos/hero-agentic.mp4" : "/videos/hero.mp4";
+  const desktopPoster = "/videos/hero-poster.jpg";
+  const mobilePoster = "/videos/hero-mobile-poster.jpg";
+  const videoSrc = "/videos/hero.mp4";
 
   return (
     <>
@@ -36,7 +33,7 @@ export default function Hero() {
                 draggable={false}
                 className="h-[48px] w-[48px] object-contain sm:h-[56px] sm:w-[56px]"
               />
-              <span>Let the agent do it for you</span>
+              <span>Let the assistant help you plan</span>
             </span>
           </div>
 
@@ -102,19 +99,7 @@ export default function Hero() {
       <section className="section-demo">
         <div className="mb-[18px] flex gap-[8px] h-[53px] p-[6px] justify-center items-center text-[16px] max-sm:text-[12px]">
           <div>One calendar</div>
-          <button
-            aria-label="Toggle scheduling mode"
-            className="p-[2px] w-[36px] h-[20px] rounded-[100px] relative transition-colors"
-            style={{ backgroundColor: "#FC69FF" }}
-            onClick={() => setAgentic((v) => !v)}
-          >
-            <span className="w-full h-full block relative">
-              <span
-                className="absolute top-0 w-[16px] h-[16px] bg-white rounded-full transition-[left]"
-                style={{ left: agentic ? 0 : 16 }}
-              />
-            </span>
-          </button>
+          <span className="h-[5px] w-[5px] rounded-full bg-white/40" />
           <div>Seven channels</div>
         </div>
 

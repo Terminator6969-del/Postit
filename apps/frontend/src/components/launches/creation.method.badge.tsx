@@ -11,7 +11,7 @@ interface Props {
 }
 
 const tooltipFor = (m: string) =>
-  m === 'AUTOPOST' ? 'Auto-posted by system' : `Created via ${m}`;
+    m === 'AUTOPOST' ? 'Autopost draft created' : `Created via ${m}`;
 
 export const CreationMethodBadge: FC<Props> = ({
   creationMethod,

@@ -20,7 +20,7 @@ export default function TermsPage() {
         className="mb-[8px]"
       />
       <h1>Terms of Service</h1>
-      <p className="text-sm opacity-70">Last updated: 17 December 2026</p>
+      <p className="text-sm opacity-70">Last updated: 23 December 2026</p>
 
       <p>
         These Terms govern your use of Postit, a social-media scheduling
@@ -43,7 +43,28 @@ export default function TermsPage() {
         platform&rsquo;s rules and for the content you publish.
       </p>
 
-      <h2>3. Plans and payment</h2>
+      <h2>3. YouTube API Services</h2>
+      <p>
+        If you connect YouTube, your use of those features is also subject to
+        the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>.
+        By using our application with YouTube, you agree to be bound by those
+        terms. You choose and approve each video you upload. YouTube is not
+        available through the Public API, AI Agent, MCP server or other external
+        connectors, and it is excluded from Autopost and repeat posts. Postit
+        does not auto-like, auto-comment or auto-repost on YouTube. You can
+        revoke Postit&rsquo;s access in your Google Account permissions or by
+        disconnecting the channel.
+      </p>
+      <p>
+        Our handling of information received from Google APIs follows the{' '}
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">
+          Google API Services User Data Policy
+        </a>
+        , including its Limited Use requirements. See the{' '}
+        <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.
+      </p>
+
+      <h2>4. Plans and payment</h2>
       <p>
         Plans are billed in South African rand through Yoco. Payments are
         one-off for a defined period and do not auto-renew. A paid period ends
@@ -52,7 +73,7 @@ export default function TermsPage() {
         charged only once we are registered for it.
       </p>
 
-      <h2>4. Cancellations and refunds</h2>
+      <h2>5. Cancellations and refunds</h2>
       <p>
         Every new account starts with a free 14-day Starter trial (one channel
         and 50 credits). No payment details are required for the trial and it
@@ -81,27 +102,27 @@ export default function TermsPage() {
         Electronic Communications and Transactions Act 25 of 2002.
       </p>
 
-      <h2>5. Availability and changes</h2>
+      <h2>6. Availability and changes</h2>
       <p>
         We aim to keep the service available but do not guarantee uninterrupted
         operation. We may change or discontinue features with reasonable
         notice.
       </p>
 
-      <h2>6. Liability</h2>
+      <h2>7. Liability</h2>
       <p>
         To the extent permitted by South African law, we are not liable for
         indirect or consequential loss, including lost followers or revenue,
         arising from use of the service.
       </p>
 
-      <h2>7. Termination</h2>
+      <h2>8. Termination</h2>
       <p>
         You may delete your account at any time. We may suspend or terminate
         accounts that breach these Terms or abuse the service.
       </p>
 
-      <h2>8. Governing law</h2>
+      <h2>9. Governing law</h2>
       <p>
         These Terms are governed by the laws of the Republic of South Africa.
       </p>

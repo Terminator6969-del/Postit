@@ -35,6 +35,7 @@ import {
   EncryptionService,
   integrationEncryptedFields,
 } from '@postitza/nestjs-libraries/services/encryption.service';
+import { isExternalConnectorRequest } from '@postitza/nestjs-libraries/chat/async.storage';
 
 dayjs.extend(utc);
 
@@ -158,7 +159,15 @@ export class IntegrationService {
     return this._integrationRepository.updateOnCustomerName(org, id, name);
   }
 
-  getIntegrationsList(org: string, tx?: Prisma.TransactionClient) {
+  async getIntegrationsList(org: string, tx?: Prisma.TransactionClient) {
+    const integrations = await this.getAllIntegrationsList(org, tx);
+    if (!isExternalConnectorRequest()) return integrations;
+    return integrations.filter(
+      (integration: any) => integration.providerIdentifier !== 'youtube'
+    );
+  }
+
+  getAllIntegrationsList(org: string, tx?: Prisma.TransactionClient) {
     return this._integrationRepository.getIntegrationsList(org, tx);
   }
 
@@ -183,15 +192,37 @@ export class IntegrationService {
     return this._integrationRepository.updateNameAndUrl(id, name, url);
   }
 
-  getIntegrationById(org: string, id: string) {
-    return this._integrationRepository.getIntegrationById(org, id);
+  async getIntegrationById(org: string, id: string) {
+    const integration = await this._integrationRepository.getIntegrationById(
+      org,
+      id
+    );
+    return this.assertExternalAccessAllowed(integration);
   }
 
-  getIntegrationByInternalId(org: string, internalId: string) {
-    return this._integrationRepository.getIntegrationByInternalId(
-      org,
-      internalId
-    );
+  async getIntegrationByInternalId(org: string, internalId: string) {
+    const integration =
+      await this._integrationRepository.getIntegrationByInternalId(
+        org,
+        internalId
+      );
+    return this.assertExternalAccessAllowed(integration);
+  }
+
+  private assertExternalAccessAllowed<T extends { providerIdentifier?: string }>(
+    integration: T | null | undefined
+  ): T | null {
+    if (
+      integration &&
+      integration.providerIdentifier === 'youtube' &&
+      isExternalConnectorRequest()
+    ) {
+      throw new HttpException(
+        'YouTube is not available through the Public API or external connectors.',
+        HttpStatus.FORBIDDEN
+      );
+    }
+    return integration || null;
   }
 
   async refreshToken(provider: SocialProvider, refresh: string) {
@@ -477,6 +508,12 @@ export class IntegrationService {
     integration: string,
     redirectUrl?: string
   ) {
+    if (integration === 'youtube' && isExternalConnectorRequest()) {
+      throw new HttpException(
+        'YouTube is not available through the Public API or external connectors.',
+        HttpStatus.FORBIDDEN
+      );
+    }
     if (
       !this._integrationManager
         .getAllowedSocialsIntegrations()

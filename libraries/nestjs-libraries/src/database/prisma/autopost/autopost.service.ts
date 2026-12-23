@@ -412,7 +412,10 @@ export class AutopostService {
 
     const integrationsToSend =
       parseIntegrations.length === 0 ? integrations : neededIntegrations;
-    if (integrationsToSend.length === 0) {
+    const allowedIntegrations = integrationsToSend.filter(
+      (integration) => integration.providerIdentifier !== 'youtube'
+    );
+    if (allowedIntegrations.length === 0) {
       return;
     }
 
@@ -445,7 +448,7 @@ export class AutopostService {
       id,
       body: getPost,
       load,
-      integrations: integrationsToSend,
+      integrations: allowedIntegrations,
     });
   }
 }

@@ -9,6 +9,7 @@ import {
 } from '@postitza/nestjs-libraries/integrations/integration.manager';
 import { getValidationSchemas } from '@postitza/nestjs-libraries/chat/validation.schemas.helper';
 import { checkAuth } from '@postitza/nestjs-libraries/chat/auth.context';
+import { isExternalConnectorRequest } from '@postitza/nestjs-libraries/chat/async.storage';
 
 @Injectable()
 export class IntegrationValidationTool implements AgentToolInterface {
@@ -85,6 +86,20 @@ export class IntegrationValidationTool implements AgentToolInterface {
       }),
       execute: async (inputData, context) => {
         checkAuth(inputData, context);
+        if (
+          inputData.platform === 'youtube' &&
+          isExternalConnectorRequest()
+        ) {
+          return {
+            output: {
+              rules:
+                'YouTube is not available through the Public API, AI Agent or external connectors.',
+              maxLength: 0,
+              settings: false,
+              tools: [],
+            },
+          };
+        }
         const integration = socialIntegrationList.find(
           (p) => p.identifier === inputData.platform
         )!;

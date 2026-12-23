@@ -360,6 +360,9 @@ const McpSection = ({
               'Connect Postit MCP server to your client (Http streaming) to schedule your posts faster.'
             )}
           </div>
+          <div className="mt-[4px] text-[12px] text-textItemBlur">
+            YouTube is not available through the Public API, MCP server or AI Agent.
+          </div>
         </div>
         <div className="flex flex-wrap gap-[6px] shrink-0 pt-[2px]">
           {officialConnectors && (

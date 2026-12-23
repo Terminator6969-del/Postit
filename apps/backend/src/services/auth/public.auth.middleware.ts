@@ -6,6 +6,7 @@ import { OrganizationService } from '@postitza/nestjs-libraries/database/prisma/
 import { OAuthService } from '@postitza/nestjs-libraries/database/prisma/oauth/oauth.service';
 import { HttpForbiddenException } from '@postitza/nestjs-libraries/services/exception.filter';
 import { setSentryUserContext } from '@postitza/nestjs-libraries/sentry/initialize.sentry';
+import { runWithContext } from '@postitza/nestjs-libraries/chat/async.storage';
 
 @Injectable()
 export class PublicAuthMiddleware implements NestMiddleware {
@@ -112,6 +113,13 @@ export class PublicAuthMiddleware implements NestMiddleware {
       // @ts-ignore
       paymentId: req.org.paymentId,
     });
-    next();
+    runWithContext(
+      {
+        requestId: 'public-api',
+        auth: (req as any).org,
+        externalConnector: true,
+      },
+      () => next()
+    );
   }
 }

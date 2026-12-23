@@ -3,62 +3,6 @@
 import { useState } from "react";
 import { CHANNEL_GRID } from "@postitza/frontend/components/marketing/data";
 
-const AGENTIC_CARDS = [
-  {
-    title: "Plan with AI",
-    desc: "Draft and refine captions right inside the composer, then send them straight to your calendar.",
-    icon: "/svgs/agents/chatgpt.svg",
-    box: "box-three",
-    reverse: true,
-    video: "/videos/chatgpt.mp4",
-    poster: "/images/agentic/chatgpt.webp",
-  },
-  {
-    title: "One calendar",
-    desc: "Plan a week of posts in one place, then review everything in a single calendar.",
-    icon: "/svgs/agents/claude.svg",
-    box: "box-two",
-    reverse: false,
-    video: "/videos/claude-mcp.mp4",
-    poster: "/images/agentic/claude.webp",
-  },
-  {
-    title: "Cross-post",
-    desc: "Write a post once and send it to Instagram, TikTok and Facebook together.",
-    icon: "/svgs/agents/claude-code.svg",
-    box: "box-one",
-    reverse: true,
-    video: "/videos/claude.mp4",
-    poster: "/images/agentic/claude-code.webp",
-  },
-  {
-    title: "Stay consistent",
-    desc: "Keep your queue full by scheduling posts weeks ahead of time.",
-    icon: "/svgs/agents/grok-bot.svg",
-    box: "box-four",
-    reverse: false,
-    video: "/videos/grok-bot.mp4",
-    poster: "/images/agentic/grok.webp",
-  },
-  {
-    title: "Automate the routine",
-    desc: "Let repeat posts and scheduled slots handle the routine while you focus on the work.",
-    icon: "/svgs/agents/hermes.svg",
-    box: "box-two",
-    reverse: true,
-    video: "/videos/hermes.mp4",
-    poster: "/images/agentic/hermes.webp",
-  },
-  {
-    title: "Preview each channel",
-    desc: "Turn one idea into posts for each platform, with a preview before you publish.",
-    icon: "/svgs/agents/muse.svg",
-    box: "box-three",
-    reverse: false,
-    video: "/videos/muse.mp4",
-    poster: "/images/agentic/muse.webp",
-  },
-];
 
 const FEATURE_CARDS = [
   {
@@ -99,15 +43,15 @@ const FEATURE_CARDS = [
   },
   {
     tag: "plugs",
-    title: "Auto actions",
-    desc: "Set a milestone, like 100 likes on a post, and Postit will auto-post, auto-like, or auto-comment for you, so your best content keeps picking up engagement.",
+    title: "Optional plugs for X and Bluesky",
+    desc: "On X and Bluesky only, you can enable like-threshold plugs to repost a post or add a follow-up after it reaches your chosen threshold. YouTube is not supported.",
     gradient: "bg-[linear-gradient(to_bottom_right,#4C27E1,#2F007B)]",
     dir: "flex-col-reverse 2xl:flex-col-reverse",
     width: "2xl:w-[778px]",
     video: null,
     desktop: "/tools/Tool-Improvement.png",
     mobile: "/tools/Tool-Improvement.png",
-    alt: "Auto actions",
+    alt: "Optional plugs for X and Bluesky",
   },
   {
     tag: "analytics",
@@ -299,78 +243,6 @@ function Squiggle() {
   );
 }
 
-export function AgenticGrid() {
-  return (
-    <section>
-      <div className="mb-[60px] max-sm:mb-[40px] flex justify-center">
-        <h2 className="max-w-[768px] whitespace-pre max-sm:whitespace-normal">
-          {"Power Your Content\nwith "}
-          <span className="relative inline-block">
-            one
-            <Squiggle />
-          </span>{" "}
-          calendar
-        </h2>
-      </div>
-      <div className="grid grid-cols-2 max-sm:grid-cols-1 w-full gap-[12px]">
-        {AGENTIC_CARDS.map((card) => (
-          <div
-            key={card.title}
-            className={`flex gap-[40px] max-sm:gap-[20px] p-[40px] max-sm:p-[20px] rounded-[32px] max-sm:rounded-[24px] min-h-[636px] max-sm:min-h-0 flex-col ${card.box} ${
-              card.reverse ? "max-sm:flex-col-reverse" : ""
-            } ${card.reverse ? "" : "flex-col-reverse"}`}
-          >
-            <div className="flex flex-col gap-[16px] max-sm:gap-[12px]">
-              <div className="flex items-center gap-[12px]">
-                <img src={card.icon} alt="" width={38} height={38} className="w-[38px] h-[38px]" />
-                <h3 className="font-jakarta font-semibold text-[38px] leading-[1.1] max-sm:text-[22px]">
-                  {card.title}
-                </h3>
-              </div>
-              <p className="font-dm text-[22px] max-sm:text-[18px] leading-normal text-white/90">{card.desc}</p>
-            </div>
-            <div className="relative w-full overflow-hidden rounded-[24px] max-sm:rounded-[16px] bg-black aspect-[574/400] mt-auto">
-              <video
-                className="absolute inset-0 w-full h-full object-cover"
-                autoPlay
-                muted
-                loop
-                playsInline
-                poster={card.poster}
-                src={card.video}
-              />
-            </div>
-          </div>
-        ))}
-
-        <div className="col-span-2 max-sm:col-span-1 box-one rounded-[32px] max-sm:rounded-[24px] p-[40px] max-sm:p-[20px] flex items-center gap-[40px] max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-[20px] min-h-[430px] max-sm:min-h-0">
-          <div className="flex flex-col gap-[16px] max-sm:gap-[12px] w-[375px] shrink-0 max-sm:w-full">
-            <div className="flex flex-col gap-[20px] max-sm:flex-row max-sm:items-center max-sm:gap-[12px]">
-              <img src="/svgs/agents/terminal.svg" alt="" width={44} height={44} className="w-[44px] h-[44px]" />
-              <h3 className="font-jakarta font-semibold text-[38px] leading-[1.1] max-sm:text-[22px] max-w-[329px]">
-                Your workflow
-              </h3>
-            </div>
-            <p className="font-dm font-medium max-sm:font-normal text-[22px] max-sm:text-[18px] leading-normal text-white/80 max-sm:text-white/90 max-w-[312px] max-sm:max-w-none">
-              Postit is self-hostable under AGPL-3.0, with your data and your own social accounts under your control.
-            </p>
-          </div>
-          <div className="relative w-full overflow-hidden rounded-[24px] max-sm:rounded-[16px] bg-black flex-1 aspect-[825/350] max-sm:aspect-[574/400]">
-            <video
-              className="absolute inset-0 w-full h-full object-cover"
-              autoPlay
-              muted
-              loop
-              playsInline
-              poster="/images/agentic/automate.webp"
-              src="/videos/api.mp4"
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export function Features() {
   return (

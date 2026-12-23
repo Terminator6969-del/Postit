@@ -1,110 +1,6 @@
 // Content data for the Postit landing page clone.
-export type Agent = { href: string; label: string; icon: string };
 export type Channel = { slug: string; label: string; icon: string };
 export type Faq = { q: string; a: string };
-
-export const AGENTS: Agent[] = [
-  {
-    "href": "/chatgpt",
-    "label": "ChatGPT",
-    "icon": "chatgpt"
-  },
-  {
-    "href": "/dots",
-    "label": "OpenAI dots",
-    "icon": "dots"
-  },
-  {
-    "href": "/claude",
-    "label": "Claude",
-    "icon": "claude"
-  },
-  {
-    "href": "/claude-duet",
-    "label": "Claude Duet",
-    "icon": "claude-duet"
-  },
-  {
-    "href": "/claude-cowork",
-    "label": "Claude Cowork",
-    "icon": "claude-cowork"
-  },
-  {
-    "href": "/claude-code",
-    "label": "Claude Code",
-    "icon": "claude-code"
-  },
-  {
-    "href": "/codex",
-    "label": "Codex",
-    "icon": "codex"
-  },
-  {
-    "href": "/cursor",
-    "label": "Cursor",
-    "icon": "cursor"
-  },
-  {
-    "href": "/openclaw",
-    "label": "OpenClaw",
-    "icon": "openclaw"
-  },
-  {
-    "href": "/hermes",
-    "label": "Hermes Agent",
-    "icon": "hermes"
-  },
-  {
-    "href": "/grok-bot",
-    "label": "Grok Bot",
-    "icon": "grok-bot"
-  },
-  {
-    "href": "/grok-build",
-    "label": "Grok Build",
-    "icon": "grok-build"
-  },
-  {
-    "href": "/muse",
-    "label": "Muse",
-    "icon": "muse"
-  },
-  {
-    "href": "/manus",
-    "label": "Manus",
-    "icon": "manus"
-  },
-  {
-    "href": "/cue",
-    "label": "Cue",
-    "icon": "cue"
-  },
-  {
-    "href": "/perplexity-computer",
-    "label": "Perplexity Computer",
-    "icon": "perplexity"
-  },
-  {
-    "href": "/nanoclaw",
-    "label": "nanoclaw",
-    "icon": "nanoclaw"
-  },
-  {
-    "href": "/paperclip",
-    "label": "Paperclip",
-    "icon": "paperclip"
-  },
-  {
-    "href": "/mcp",
-    "label": "MCP Server",
-    "icon": "mcp"
-  },
-  {
-    "href": "/agent",
-    "label": "AI Agents CLI",
-    "icon": "terminal"
-  }
-];
 
 export const CHANNELS: Channel[] = [
   { "slug": "instagram", "label": "Instagram", "icon": "Instagram" },
@@ -115,6 +11,10 @@ export const CHANNELS: Channel[] = [
 ];
 
 export const FAQS: Faq[] = [
+  {
+    q: "How does Postit handle YouTube?",
+    a: "<p>YouTube uploads are created and approved by you in Postit. YouTube is not available through the Public API, AI Agent, MCP server or other external connectors, and it is excluded from Autopost and repeat posts. Postit does not auto-like, auto-comment or auto-repost on YouTube.</p>"
+  },
   {
     q: "What is Postit?",
     a: "<p>Postit is a social media scheduler built in South Africa. You write a post once, choose the channels, and everything lands in one visual calendar where you can review and reschedule before it goes out.</p><p>It supports Instagram, TikTok, Facebook, YouTube and Pinterest. Each connected account counts as one channel.</p>"
@@ -157,18 +57,6 @@ export const FAQS: Faq[] = [
   },
 ];
 
-
-export const HERO_ROTATOR = [
-  { label: "AI agents", icon: null as string | null },
-  { label: "ChatGPT", icon: "/svgs/agents/chatgpt.svg" },
-  { label: "Claude", icon: "/svgs/agents/claude.svg" },
-  { label: "Claude Code", icon: "/svgs/agents/claude-code.svg" },
-  { label: "Grok Bot", icon: "/svgs/agents/grok-bot.svg" },
-  { label: "Muse", icon: "/svgs/agents/muse.svg" },
-  { label: "OpenAI dots", icon: "/svgs/agents/dots.svg" },
-  { label: "OpenClaw", icon: "/svgs/agents/openclaw.svg" },
-  { label: "Hermes Agent", icon: "/svgs/agents/hermes.svg" },
-];
 
 // Only platforms enabled in ALLOWED_PLATFORMS (integration.manager.ts).
 export const HERO_SOCIALS = ["Instagram", "Youtube", "Facebook", "TikTok", "Pinterest"];

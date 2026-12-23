@@ -1,6 +1,8 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
 import {
   BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
   ValidationPipe,
@@ -29,6 +31,7 @@ import { makeId } from '@postitza/nestjs-libraries/services/make.is';
 import utc from 'dayjs/plugin/utc';
 import { MediaService } from '@postitza/nestjs-libraries/database/prisma/media/media.service';
 import { ShortLinkService } from '@postitza/nestjs-libraries/short-linking/short.link.service';
+import { isExternalConnectorRequest } from '@postitza/nestjs-libraries/chat/async.storage';
 import { CreateTagDto } from '@postitza/nestjs-libraries/dtos/posts/create.tag.dto';
 import {
   minifyPostsList,
@@ -332,6 +335,7 @@ export class PostsService {
     if (!post || !post.releaseId) {
       return [];
     }
+    this.assertExternalAccessAllowed(post);
 
     if (post.releaseId === 'missing') {
       return { missing: true };
@@ -796,6 +800,7 @@ export class PostsService {
     if (!post) {
       return [];
     }
+    this.assertExternalAccessAllowed(post);
 
     return [
       post!,
@@ -811,7 +816,27 @@ export class PostsService {
   }
 
   async getPosts(orgId: string, query: GetPostsDto) {
-    return this._postRepository.getPosts(orgId, query);
+    const posts = await this._postRepository.getPosts(orgId, query);
+    if (!isExternalConnectorRequest()) return posts;
+    return posts.filter(
+      (post: any) => post.integration?.providerIdentifier !== 'youtube'
+    );
+  }
+
+  private assertExternalAccessAllowed<T extends {
+    integration?: { providerIdentifier?: string } | null;
+  }>(post: T | null | undefined): T | null {
+    if (
+      post &&
+      post.integration?.providerIdentifier === 'youtube' &&
+      isExternalConnectorRequest()
+    ) {
+      throw new HttpException(
+        'YouTube is not available through the Public API or external connectors.',
+        HttpStatus.FORBIDDEN
+      );
+    }
+    return post || null;
   }
 
   async getPostsMinified(orgId: string, query: GetPostsDto) {
@@ -1009,6 +1034,17 @@ export class PostsService {
 
   async getPostsByGroup(orgId: string, group: string) {
     const loadAll = await this._postRepository.getPostsByGroup(orgId, group);
+    if (
+      isExternalConnectorRequest() &&
+      loadAll.some(
+        (post: any) => post.integration?.providerIdentifier === 'youtube'
+      )
+    ) {
+      throw new HttpException(
+        'YouTube is not available through the Public API or external connectors.',
+        HttpStatus.FORBIDDEN
+      );
+    }
     const posts = this.arrangePostsByGroup(loadAll, undefined);
     if (!posts.length) {
       throw new NotFoundException('Post not found');
@@ -1465,6 +1501,11 @@ export class PostsService {
       const provider = this._integrationManager.getSocialIntegration(
         (post.settings as any)?.__type
       );
+      if (body.inter && provider?.identifier === 'youtube') {
+        throw new BadRequestException(
+          'Repeat posts are not available for YouTube. Create each YouTube upload individually.'
+        );
+      }
       const removeLinks = !!provider?.stripLinks?.();
 
       const messages = (post.value || []).map((p) => p.content);

@@ -108,7 +108,9 @@ export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({
 
   const sortedIntegrations = useMemo(() => {
     return orderBy(
-      data || [],
+      (data || []).filter(
+        (integration: any) => integration.identifier !== 'youtube'
+      ),
       ['type', 'disabled', 'identifier'],
       ['desc', 'asc', 'asc']
     );

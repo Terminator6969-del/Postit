@@ -51,7 +51,7 @@ If the post cannot be deleted, the result contains output.errors explaining why.
 
         const [post] = await this._postsService.getPostsRecursively(
           inputData.id,
-          false,
+          true,
           organizationId,
           true
         );

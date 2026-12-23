@@ -88,6 +88,7 @@ describe('applying a subscription payment', () => {
       repository,
       {
         getIntegrationsList: jest.fn().mockResolvedValue([]),
+        getAllIntegrationsList: jest.fn().mockResolvedValue([]),
         changeActiveCron,
       } as unknown as IntegrationService,
       {} as OrganizationService

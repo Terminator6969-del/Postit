@@ -76,12 +76,12 @@ function planHighlights(tier: ZaTier) {
     features.research
       ? "Research suite: outlier research, hook generation and script breakdowns"
       : null,
-    features.autoPost ? "Auto-post and repeat posts" : null,
+    features.autoPost ? "Autopost drafts and repeat posts (not YouTube)" : null,
     features.webhooks >= 1000
       ? "Unlimited webhooks"
       : `${features.webhooks} webhooks`,
     "Unlimited posts and scheduling",
-    "Public API and analytics",
+    "Public API and analytics (not YouTube)",
   ];
 
   return items.filter(Boolean) as string[];
@@ -229,11 +229,11 @@ const comparisons: {
     value: (tier) => webhookLabel(pricingZa[tier].features.webhooks),
   },
   {
-    label: "Public API",
+    label: "Public API (YouTube excluded)",
     value: (tier) => pricingZa[tier].features.public_api,
   },
   {
-    label: "Auto-post and repeat posts",
+    label: "Autopost drafts and repeat posts (YouTube excluded)",
     value: (tier) => pricingZa[tier].features.autoPost,
   },
   {
@@ -315,10 +315,17 @@ export default function Pricing({
           Compare the plans
         </h3>
         <p className="mx-auto mt-3 max-w-[620px] text-center text-[15px] leading-[22px] text-white/60">
-          Every plan includes unlimited posts, the calendar, analytics and the
-          public API. Higher plans add channels, AI credits, clipping minutes
-          and team seats.
+          Every plan includes unlimited posts, the calendar and analytics, plus
+          the Public API for supported channels. Higher plans add channels, AI
+          credits, clipping minutes and team seats.
         </p>
+        <div className="mx-auto mt-4 max-w-[760px] rounded-[12px] border border-white/15 bg-white/[0.06] px-4 py-3 text-center text-[13px] leading-[20px] text-white/75">
+          <strong className="text-white">YouTube stays manual.</strong> You
+          review and approve every YouTube upload yourself. YouTube is excluded
+          from the Public API, AI Agent, MCP/external connectors, Autopost and
+          repeat posts. Postit does not auto-like, auto-comment or auto-repost
+          on YouTube.
+        </div>
 
         <div className="mt-8 w-full overflow-x-auto">
           <table className="w-full min-w-[680px] border-collapse text-[15px]">

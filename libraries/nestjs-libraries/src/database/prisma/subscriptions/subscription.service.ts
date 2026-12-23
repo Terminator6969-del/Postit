@@ -192,7 +192,7 @@ export class SubscriptionService {
     const from = pricing[getCurrentSubscription?.subscriptionTier || 'FREE'];
     const to = pricing[billing];
 
-    const allChannels = await this._integrationService.getIntegrationsList(
+    const allChannels = await this._integrationService.getAllIntegrationsList(
       organizationId,
       tx
     );
@@ -279,7 +279,7 @@ export class SubscriptionService {
     const from = pricing[getCurrentSubscription?.subscriptionTier || 'FREE'];
     const to = pricing[billing];
 
-    const allChannels = await this._integrationService.getIntegrationsList(
+    const allChannels = await this._integrationService.getAllIntegrationsList(
       getOrgByCustomerId?.id!
     );
     const currentTotalChannels = allChannels.filter((f) => !f.disabled);

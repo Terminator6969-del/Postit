@@ -22,6 +22,7 @@ import { MastraAgent } from '@ag-ui/mastra';
 import { MastraService } from '@postitza/nestjs-libraries/chat/mastra.service';
 import { Request, Response } from 'express';
 import { RequestContext } from '@mastra/core/di';
+import { runWithContext } from '@postitza/nestjs-libraries/chat/async.storage';
 import { CheckPolicies } from '@postitza/backend/services/auth/permissions/permissions.ability';
 import { AuthorizationActions, Sections } from '@postitza/backend/services/auth/permissions/permission.exception.class';
 import {
@@ -94,7 +95,13 @@ export class CopilotController {
     });
 
     try {
-      return await copilotRuntimeHandler(req, res);
+      await runWithContext(
+        { requestId: 'copilot-chat', auth: organization, externalConnector: true },
+        async () => {
+          await copilotRuntimeHandler(req, res);
+        }
+      );
+      return;
     } catch (err) {
       await this._subscriptionService.refundAction(organization.id, charge);
       throw err;
@@ -152,7 +159,13 @@ export class CopilotController {
     });
 
     try {
-      return await copilotRuntimeHandler(req, res);
+      await runWithContext(
+        { requestId: 'copilot-agent', auth: organization, externalConnector: true },
+        async () => {
+          await copilotRuntimeHandler(req, res);
+        }
+      );
+      return;
     } catch (err) {
       await this._subscriptionService.refundAction(organization.id, charge);
       throw err;

@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         className="mb-[8px]"
       />
       <h1>Privacy Policy</h1>
-      <p className="text-sm opacity-70">Last updated: 15 December 2026</p>
+      <p className="text-sm opacity-70">Last updated: 23 December 2026</p>
 
       <p>
         Postit is operated from South Africa by KRP Technologies (Pty) Ltd. We
@@ -35,6 +35,11 @@ export default function PrivacyPage() {
         <li>
           Social-platform credentials and tokens needed to publish on your
           behalf.
+        </li>
+        <li>
+          When you connect YouTube: information and content made available by
+          YouTube API Services, such as your channel, videos, view and
+          engagement analytics, and the videos you choose to upload.
         </li>
         <li>Content you schedule, and basic usage and error telemetry.</li>
         <li>
@@ -79,10 +84,34 @@ export default function PrivacyPage() {
           password reset, reminders).
         </li>
         <li>
+          <strong>Google and YouTube</strong> — YouTube API Services, used to
+          provide YouTube channel data, analytics and the uploads you approve.
+        </li>
+        <li>
           <strong>Cloudflare</strong> — file storage and content delivery, when
           object storage is enabled.
         </li>
       </ul>
+      <h2>YouTube API Services</h2>
+      <p>
+        Postit uses YouTube API Services for the YouTube features you choose to
+        connect. By using Postit with YouTube, you agree to be bound by the{' '}
+        <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>.
+        Our use of information received from Google APIs follows the{' '}
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">
+          Google API Services User Data Policy
+        </a>
+        , including its Limited Use requirements. See
+        the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>{' '}
+        to understand how Google handles your information.
+      </p>
+      <p>
+        We do not sell your YouTube data, use it for advertising, or use it to
+        train AI models. You can disconnect YouTube in Postit or revoke
+        Postit&rsquo;s access from your{' '}
+        <a href="https://myaccount.google.com/permissions">Google Account permissions</a>{' '}
+        at any time.
+      </p>
       <p>
         Some of these providers process information outside South Africa. Where
         that happens we rely on the provider&rsquo;s contractual safeguards and
@@ -96,7 +125,8 @@ export default function PrivacyPage() {
         removes your profile, your scheduled content and your connected-account
         records, and it disconnects every platform we publish to. If you cannot
         sign in, email our Information Officer at privacy@getpostit.co.za
-        and we will delete the account for you within 30 days. We keep only what
+        and we will delete the account for you within 7 calendar days. This
+        also deletes your YouTube data held by Postit. We keep only what
         tax and accounting law requires us to keep, and we tell you what that is
         when you ask.
       </p>

@@ -8,7 +8,6 @@ import Pricing from '@postitza/frontend/components/marketing/Pricing';
 import FaqSection from '@postitza/frontend/components/marketing/Faq';
 import Footer from '@postitza/frontend/components/marketing/Footer';
 import {
-  AgenticGrid,
   Channels,
   CtaBanner,
   DemoVideo,
@@ -31,7 +30,6 @@ export default function MarketingPage() {
           <TrustedBy />
           <WhoIsFor />
           <DemoVideo />
-          <AgenticGrid />
           <Features />
           <Channels />
           <Pricing />

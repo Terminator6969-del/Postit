@@ -576,9 +576,11 @@ export async function postWorkflowV108({
   );
 
   // Check if the post is repeatable
-  const repeatPost = !post.intervalInDays
-    ? []
-    : [
+  const repeatPost =
+    !post.intervalInDays ||
+    post.integration?.providerIdentifier === 'youtube'
+      ? []
+      : [
         {
           type: 'repeat-post',
           delay:
