@@ -393,7 +393,7 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                   disabled={syncingInstagram}
                   className="rounded-[7px] bg-btnPrimary px-[10px] py-[7px] text-[12px] font-[600] text-white disabled:opacity-50"
                 >
-                  {syncingInstagram ? 'Refreshing…' : '↻ Refresh from Instagram'}
+                  {syncingInstagram ? 'Refreshing…' : '↻ Refresh from Instagram · 5 credits'}
                 </button>
               </>
             ) : (
@@ -762,7 +762,7 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                         disabled={syncingInstagram}
                         className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white disabled:opacity-50"
                       >
-                        {syncingInstagram ? 'Refreshing…' : 'Refresh from Instagram'}
+                        {syncingInstagram ? 'Refreshing…' : 'Refresh from Instagram · 5 credits'}
                       </button>
                     </>
                   ) : (

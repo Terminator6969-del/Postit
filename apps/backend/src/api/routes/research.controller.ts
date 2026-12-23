@@ -12,6 +12,7 @@ import { ResearchService } from '@postitza/nestjs-libraries/research/research.se
 import { VideoLibraryService } from '@postitza/nestjs-libraries/research/video.library.service';
 import { ResearchGrowthService } from '@postitza/nestjs-libraries/research/research.growth.service';
 import { InstagramReelService } from '@postitza/nestjs-libraries/research/instagram.reel.service';
+import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import {
   AddResearchVideoDto,
   CreateResearchDto,
@@ -29,7 +30,8 @@ export class ResearchController {
     private _researchService: ResearchService,
     private _videoLibraryService: VideoLibraryService,
     private _researchGrowthService: ResearchGrowthService,
-    private _instagramReelService: InstagramReelService
+    private _instagramReelService: InstagramReelService,
+    private _subscriptionService: SubscriptionService
   ) {}
 
   @Get('/')
@@ -137,8 +139,21 @@ export class ResearchController {
 
   @Post('/instagram/sync')
   @CheckPolicies([AuthorizationActions.Create, Sections.RESEARCH])
-  syncInstagram(@GetOrgFromRequest() org: Organization) {
-    return this._instagramReelService.sync(org.id);
+  async syncInstagram(@GetOrgFromRequest() org: Organization) {
+    const charge = await this._subscriptionService.chargeAction(
+      org,
+      'instagram_refresh'
+    );
+    try {
+      const result = await this._instagramReelService.sync(org.id);
+      if (!result.connected || result.noTracked || !result.synced) {
+        await this._subscriptionService.refundAction(org.id, charge);
+      }
+      return result;
+    } catch (error) {
+      await this._subscriptionService.refundAction(org.id, charge);
+      throw error;
+    }
   }
 
   @Get('/:id')

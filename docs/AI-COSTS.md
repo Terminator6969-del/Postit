@@ -64,3 +64,6 @@ a research video, generating hooks and generating a script are gated; read
 access and own-account Instagram sync stay available on Standard. Existing
 research run caps remain: 5 queries, 20 results each, 18 detail loads, 12
 analysed videos and one retry. A failed run/script is refunded.
+
+
+`instagram_refresh` is a 5-credit access/quota charge per manual Refresh from Instagram. It is not an AI model call; the underlying Graph Business Discovery requests have no direct per-call bill. Viewing and sorting consume no credits.
