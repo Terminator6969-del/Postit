@@ -67,6 +67,10 @@ export class TrackChannelDto {
   @IsString()
   @Length(5, 500)
   url: string;
+
+  @IsOptional()
+  @IsIn(['south_africa', 'africa', 'worldwide'])
+  region?: 'south_africa' | 'africa' | 'worldwide';
 }
 
 export class GenerateHooksDto {

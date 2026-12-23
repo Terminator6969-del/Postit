@@ -183,6 +183,9 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
   const [importError, setImportError] = useState<string | null>(null);
   const [savingFilter, setSavingFilter] = useState(false);
   const [savedFilterError, setSavedFilterError] = useState<string | null>(null);
+  const [region, setRegion] = useState<'south_africa' | 'africa' | 'worldwide'>(
+    'worldwide'
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(filters), 250);
@@ -190,7 +193,9 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
   }, [filters]);
 
   const query = useMemo(() => buildQuery(debounced), [debounced]);
-  const videosKey = `${instagramOnly ? '/research/instagram/videos' : '/research/videos'}?${query}`;
+  const regionQuery =
+    instagramOnly && !libraryOnly ? `&region=${region}` : '';
+  const videosKey = `${instagramOnly ? '/research/instagram/videos' : '/research/videos'}?${query}${regionQuery}`;
   const loadVideos = useCallback(async () => {
     const response = await fetch(videosKey);
     const data = await response.json().catch(() => null);
@@ -521,6 +526,39 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                 Clear
               </button>
             </div>
+
+            {instagramOnly && !libraryOnly && (
+              <div className="border-b border-blockSeparator pb-[10px]">
+                <label
+                  htmlFor="ideas-region"
+                  className="text-[11px] font-[500] text-textItemBlur"
+                >
+                  Select Region:
+                </label>
+                <select
+                  id="ideas-region"
+                  value={region}
+                  onChange={(event) => {
+                    const next = event.target.value as
+                      | 'south_africa'
+                      | 'africa'
+                      | 'worldwide';
+                    setRegion(next);
+                    const nextFilters: VideoLibraryFilters = {
+                      ...filters,
+                      channels: [],
+                    };
+                    setFilters(nextFilters);
+                    setDebounced(nextFilters);
+                  }}
+                  className="mt-[5px] w-full rounded-[7px] border border-blockSeparator bg-input px-[8px] py-[7px] text-[12px] text-inputText outline-none focus:border-btnPrimary"
+                >
+                  <option value="south_africa">South Africa</option>
+                  <option value="africa">Africa</option>
+                  <option value="worldwide">Worldwide</option>
+                </select>
+              </div>
+            )}
 
             {!instagramOnly && presets.length > 0 && (
               <div className="border-b border-blockSeparator pb-[10px]">

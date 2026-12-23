@@ -223,6 +223,7 @@ export interface ChannelSummary {
   averageEngagement: number | null;
   topVideo: ChannelTopVideo | null;
   isTracked: boolean;
+  region: string | null;
 }
 
 export interface ChannelDiscoveryResponse {

@@ -53,6 +53,9 @@ export const ChannelsLibrary: FC = () => {
   const [trackedOnly, setTrackedOnly] = useState(false);
   const [trackingId, setTrackingId] = useState<string | null>(null);
   const [newHandle, setNewHandle] = useState('');
+  const [newRegion, setNewRegion] = useState<
+    'south_africa' | 'africa' | 'worldwide'
+  >('worldwide');
   const [addingHandle, setAddingHandle] = useState(false);
   const [handleError, setHandleError] = useState<string | null>(null);
 
@@ -100,6 +103,9 @@ export const ChannelsLibrary: FC = () => {
             name: channel.name,
             url: channel.url,
             tracked: !channel.isTracked,
+            ...(channel.platform === 'instagram'
+              ? { region: channel.region || 'worldwide' }
+              : {}),
           }),
         });
         const result = await response.json().catch(() => null);
@@ -134,6 +140,7 @@ export const ChannelsLibrary: FC = () => {
             name: handle,
             url: `https://www.instagram.com/${handle}/`,
             tracked: true,
+            region: newRegion,
           }),
         });
         const result = await response.json().catch(() => null);
@@ -152,7 +159,7 @@ export const ChannelsLibrary: FC = () => {
         setAddingHandle(false);
       }
     },
-    [fetch, mutate, newHandle, toaster]
+    [fetch, mutate, newHandle, newRegion, toaster]
   );
 
   return (
@@ -179,6 +186,26 @@ export const ChannelsLibrary: FC = () => {
                 aria-label="Instagram creator handle"
                 className="rounded-[8px] border border-blockSeparator bg-input px-[10px] py-[7px] text-[12px] text-newTextColor placeholder-inputText outline-none focus:border-btnPrimary"
               />
+            </label>
+            <label className="flex flex-col gap-[4px] text-[11px] text-textItemBlur">
+              Region
+              <select
+                value={newRegion}
+                onChange={(event) =>
+                  setNewRegion(
+                    event.target.value as
+                      | 'south_africa'
+                      | 'africa'
+                      | 'worldwide'
+                  )
+                }
+                aria-label="Creator region"
+                className="rounded-[8px] border border-blockSeparator bg-input px-[8px] py-[7px] text-[12px] text-inputText outline-none focus:border-btnPrimary"
+              >
+                <option value="south_africa">South Africa</option>
+                <option value="africa">Africa</option>
+                <option value="worldwide">Worldwide</option>
+              </select>
             </label>
             <button
               type="submit"

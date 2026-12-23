@@ -48,7 +48,9 @@ export class ResearchGrowthService {
   async listChannels(organizationId: string, raw: any): Promise<ChannelDiscoveryResponse> {
     const library = await this._videoLibrary.listVideos(organizationId, { limit: 500 });
     const tracked = await this._videoRepository.listTracked(organizationId);
-    const trackedKeys = new Set(tracked.map((row: any) => `${row.platform}:${row.externalId}`));
+    const trackedByKey = new Map(
+      tracked.map((row: any) => [`${row.platform}:${row.externalId}`, row])
+    );
     const q = String(raw?.q || '').trim().toLowerCase();
     const platform = String(raw?.platform || '');
     const sort = CHANNEL_SORTS.includes(raw?.sort) ? raw.sort : 'signal';
@@ -70,7 +72,8 @@ export class ResearchGrowthService {
           bestOutlierMultiple: null,
           averageEngagement: null,
           topVideo: null,
-          isTracked: trackedKeys.has(key),
+          isTracked: trackedByKey.has(key),
+          region: trackedByKey.get(key)?.region || null,
         };
         grouped.set(key, channel);
       }
@@ -157,13 +160,22 @@ export class ResearchGrowthService {
       await this._videoRepository.untrackChannel(organizationId, dto.platform, dto.externalId);
       return { tracked: false };
     }
-    const row = await this._videoRepository.trackChannel(
-      organizationId,
-      dto.platform,
-      dto.externalId,
-      dto.name,
-      url.toString()
-    );
+    const row = dto.region
+      ? await this._videoRepository.trackChannel(
+          organizationId,
+          dto.platform,
+          dto.externalId,
+          dto.name,
+          url.toString(),
+          dto.region
+        )
+      : await this._videoRepository.trackChannel(
+          organizationId,
+          dto.platform,
+          dto.externalId,
+          dto.name,
+          url.toString()
+        );
     return { tracked: true, id: row.id };
   }
 

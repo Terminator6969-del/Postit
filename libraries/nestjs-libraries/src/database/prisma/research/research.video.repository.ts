@@ -18,7 +18,7 @@ export class ResearchVideoRepository {
     return this._videos.model.researchVideo.findMany({
       where: { organizationId },
       orderBy: { createdAt: 'desc' },
-      take: 500,
+      take: 2000,
     });
   }
 
@@ -230,7 +230,8 @@ export class ResearchVideoRepository {
     platform: string,
     externalId: string,
     name: string,
-    url: string
+    url: string,
+    region?: string
   ) {
     return this._tracked.model.trackedChannel.upsert({
       where: {
@@ -240,8 +241,15 @@ export class ResearchVideoRepository {
           externalId,
         },
       },
-      update: { name, url },
-      create: { organizationId, platform, externalId, name, url },
+      update: { name, url, ...(region ? { region } : {}) },
+      create: {
+        organizationId,
+        platform,
+        externalId,
+        name,
+        url,
+        ...(region ? { region } : {}),
+      },
     });
   }
 

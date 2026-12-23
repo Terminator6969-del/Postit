@@ -2008,6 +2008,7 @@ model TrackedChannel {
   externalId     String
   name           String
   url            String
+  region         String       @default("south_africa")
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 

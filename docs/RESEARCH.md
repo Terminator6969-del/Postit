@@ -213,3 +213,14 @@ video detail loads, 12 videos sent to the analyst and one retry for a failed
 detail fetch. Instagram discovery fetches at most 30 recent Reels per tracked
 creator per sync. A failed run or script is refunded. Measured AI costs are
 recorded in `AiUsageEvent` before any tariff change is considered.
+
+
+## Region selection
+
+TrackedChannel stores a region bucket: `south_africa`, `africa` (other African
+countries) or `worldwide` (outside Africa). The Discover filter defaults to
+**Worldwide** and offers **Select Region: South Africa, Africa, Worldwide**.
+South Africa shows only the SA bucket; Africa shows SA + other African
+creators; Worldwide shows every tracked creator. Switching region clears
+creator checkbox filters, and Library (saved reels) is not region-limited.
+The Channels manager accepts a region when tracking a new Instagram handle.

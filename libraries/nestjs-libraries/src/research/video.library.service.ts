@@ -248,8 +248,23 @@ export class VideoLibraryService {
     rawFilters: any
   ) {
     const tracked = await this._repo.listTracked(organizationId);
+    const region = ['south_africa', 'africa', 'worldwide'].includes(
+      String(rawFilters?.region || '')
+    )
+      ? String(rawFilters.region)
+      : 'worldwide';
+    const allowedRegions =
+      region === 'south_africa'
+        ? ['south_africa']
+        : region === 'africa'
+        ? ['south_africa', 'africa']
+        : ['south_africa', 'africa', 'worldwide'];
     const creators = tracked
-      .filter((row: any) => row.platform === 'instagram')
+      .filter(
+        (row: any) =>
+          row.platform === 'instagram' &&
+          allowedRegions.includes(String(row.region || 'south_africa'))
+      )
       .map((row: any) => String(row.externalId).toLowerCase());
     return this.listVideos(
       organizationId,
