@@ -249,7 +249,7 @@ export const TopMenu: FC = () => {
   );
   return (
     <>
-      <div className="flex flex-1 flex-col minCustom:gap-[28px] custom:gap-[16px] blurMe">
+      <div className="contents">
         {
           // @ts-ignore
           user?.orgId &&
@@ -290,7 +290,7 @@ export const TopMenu: FC = () => {
               ))
         }
       </div>
-      <div className="flex flex-col minCustom:gap-[28px] custom:gap-[16px] blurMe">
+      <div className="contents">
         {secondMenu
           .filter((f) => {
             if (f.hide) {

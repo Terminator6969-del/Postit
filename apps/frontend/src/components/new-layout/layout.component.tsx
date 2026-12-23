@@ -152,7 +152,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           showAdminToolbar && 'pt-[52px]'
                         )}
                       >
-                        <div className="flex flex-col h-full gap-[32px] mobile:gap-[16px] flex-1 pt-[12px] pb-[20px] mobile:pb-[12px]">
+                        <div className="blurMe flex flex-col h-full flex-1 justify-between pt-[24px] pb-[20px] mobile:pt-[18px] mobile:pb-[14px]">
                           <TopMenu />
                         </div>
                       </div>
