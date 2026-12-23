@@ -819,9 +819,20 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                       >
                         {video.inVault ? '★' : '☆'}
                       </button>
-                      <span className="pointer-events-none absolute right-[8px] top-[8px] flex h-[25px] w-[25px] items-center justify-center rounded-full bg-black/55 text-[10px] font-[700] text-white backdrop-blur">
-                        {video.platform === 'instagram' ? 'IG' : (PLATFORM_EMOJI[video.platform] || '▶')}
-                      </span>
+                      {video.platform === 'instagram' ? (
+                        <img
+                          src="/icons/platforms/instagram.png"
+                          alt="Instagram"
+                          aria-hidden="true"
+                          width={25}
+                          height={25}
+                          className="pointer-events-none absolute right-[8px] top-[8px] h-[25px] w-[25px] object-contain"
+                        />
+                      ) : (
+                        <span className="pointer-events-none absolute right-[8px] top-[8px] flex h-[25px] w-[25px] items-center justify-center rounded-full bg-black/55 text-[10px] font-[700] text-white backdrop-blur">
+                          {PLATFORM_EMOJI[video.platform] || '▶'}
+                        </span>
+                      )}
                     </div>
 
                     <div className="px-[2px] pt-[8px]">
