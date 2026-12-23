@@ -181,6 +181,7 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
   const [syncingInstagram, setSyncingInstagram] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [importUrl, setImportUrl] = useState('');
+  const [importHandle, setImportHandle] = useState('');
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [savingFilter, setSavingFilter] = useState(false);
@@ -323,22 +324,30 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
     try {
       const response = await fetch('/research/videos/import', {
         method: 'POST',
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({
+          url,
+          ...(instagramOnly ? { creatorHandle: importHandle.trim() } : {}),
+        }),
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) {
         throw new Error(typeof result?.message === 'string' ? result.message : 'Could not add that video');
       }
       setImportUrl('');
+      setImportHandle('');
       setShowImport(false);
+      if (instagramOnly) {
+        setRegion('worldwide');
+        setPage(1);
+      }
       await mutate();
-      toaster.show('Video added to your library');
+      toaster.show(instagramOnly ? 'Instagram Reel added to Discover' : 'Video added to your library');
     } catch (err) {
       setImportError(err instanceof Error ? err.message : 'Could not add that video');
     } finally {
       setImporting(false);
     }
-  }, [fetch, importUrl, importing, mutate, toaster]);
+  }, [fetch, importHandle, importUrl, importing, instagramOnly, mutate, toaster]);
 
   const saveFilter = useCallback(async () => {
     if (savingFilter) return;
@@ -421,16 +430,22 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                 ✦ Scan a niche
               </a>
             )}
-            {!instagramOnly && (
+            {!libraryOnly && (
               <button
                 type="button"
                 onClick={() => setShowImport((value) => !value)}
-                className="rounded-[7px] px-[8px] py-[6px] text-[12px] font-[500] text-newTextColor hover:bg-newTableHeader"
+                className="flex items-center gap-[5px] rounded-[7px] px-[8px] py-[6px] text-[12px] font-[500] text-newTextColor hover:bg-newTableHeader"
               >
-                {showImport ? 'Close URL entry' : '+ Add video URL'}
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M10.5 13.5a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.5 1.5M13.5 10.5a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.5-1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+                {showImport ? 'Close URL entry' : 'Add video URL'}
               </button>
             )}
             <label className="flex items-center gap-[5px] text-[12px] text-textItemBlur">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M8 5v14m0 0-3-3m3 3 3-3M16 19V5m0 0-3 3m3-3 3 3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
               <span>Sort by</span>
               <select
                 value={filters.sort}
@@ -452,9 +467,11 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
           </div>
         </section>
 
-        {!instagramOnly && showImport && (
+        {!libraryOnly && showImport && (
           <section className="flex flex-col gap-[8px] rounded-[12px] border border-blockSeparator bg-newBgLineColor p-[12px]">
-            <div className="text-[12px] font-[600]">Add a YouTube video by URL</div>
+            <div className="text-[12px] font-[600]">
+              {instagramOnly ? 'Add an Instagram Reel by URL' : 'Add a YouTube video by URL'}
+            </div>
             <div className="flex gap-[7px]">
               <input
                 value={importUrl}
@@ -462,9 +479,25 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') addVideo();
                 }}
-                placeholder="https://www.youtube.com/shorts/… or https://youtu.be/…"
+                placeholder={
+                  instagramOnly
+                    ? 'https://www.instagram.com/reel/…'
+                    : 'https://www.youtube.com/shorts/… or https://youtu.be/…'
+                }
                 className="min-w-0 flex-1 rounded-[8px] border border-blockSeparator bg-input px-[10px] py-[8px] text-[13px] text-newTextColor placeholder-inputText outline-none focus:border-btnPrimary"
               />
+              {instagramOnly && (
+                <input
+                  value={importHandle}
+                  onChange={(event) => setImportHandle(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') addVideo();
+                  }}
+                  placeholder="@creatorhandle (optional)"
+                  aria-label="Instagram creator handle"
+                  className="w-[190px] rounded-[8px] border border-blockSeparator bg-input px-[10px] py-[8px] text-[13px] text-newTextColor placeholder-inputText outline-none focus:border-btnPrimary"
+                />
+              )}
               <button
                 type="button"
                 disabled={importing || importUrl.trim().length < 5}
@@ -476,7 +509,9 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
             </div>
             {importError && <div className="text-[12px] text-red-300">{importError}</div>}
             <div className="text-[11px] text-textItemBlur">
-              Official YouTube stats are used when YouTube is connected; otherwise public page stats are used.
+              {instagramOnly
+                ? "Paste a public Reel link. If Instagram blocks the link, add the creator's @handle so we can look it up via Business Discovery. The creator is added to Worldwide if needed."
+                : 'Official YouTube stats are used when YouTube is connected; otherwise public page stats are used.'}
             </div>
           </section>
         )}

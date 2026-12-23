@@ -151,8 +151,44 @@ export class ResearchVideoRepository {
   ) {
     if (!videos.length) return { count: 0 };
     const rows = await Promise.all(
-      videos.map((video) => {
+      videos.map(async (video) => {
         const scriptBeats = (video.scriptBeats || []) as unknown as any;
+        const existingByUrl = await this._videos.model.researchVideo.findFirst({
+          where: {
+            organizationId,
+            platform: video.platform,
+            url: video.url,
+          },
+          select: { id: true },
+        });
+        if (existingByUrl) {
+          return this._videos.model.researchVideo.update({
+            where: { id: existingByUrl.id },
+            data: {
+              externalId: video.externalId,
+              url: video.url,
+              thumbnail: video.thumbnail,
+              title: video.title,
+              creatorId: video.creatorId,
+              creatorName: video.creatorName,
+              creatorUrl: video.creatorUrl,
+              views: video.views,
+              likes: video.likes,
+              comments: video.comments,
+              engagementRate: video.engagementRate,
+              lengthSeconds: video.lengthSeconds,
+              ageDays: video.ageDays,
+              outlierMultiple: video.outlierMultiple,
+              isOutlier: video.isOutlier,
+              formatName: video.formatName,
+              whyItWorks: video.whyItWorks,
+              angle: video.angle,
+              hook: video.hook,
+              scriptBeats,
+              description: video.description,
+            },
+          });
+        }
         return this._videos.model.researchVideo.upsert({
           where: {
             organizationId_platform_externalId: {

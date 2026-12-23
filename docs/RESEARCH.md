@@ -234,3 +234,18 @@ cards). Previous/Next controls and a `Showing x-y of z` count sit below the
 grid. Changing a filter, sort or region resets to page 1. The filtered result
 set is loaded up to 2,000 Reels so pagination and CSV export cover the full
 current view.
+
+
+### Add video URL (Instagram)
+
+The top-right Add video URL control works on Instagram Discover. Paste a public
+instagram.com/reel/ (also reels, p or tv) link and optionally the creator's
+@handle. With a handle, the service reads that creator's latest 100 public
+Reels through Graph Business Discovery, matches the link's shortcode in the
+permalink, and uses real views, likes, comments and timestamp. It compares
+against the same latest-30 median used by sync and tracks an unknown creator
+in the Worldwide bucket. Without a handle it attempts the public embed page,
+but Instagram may rate-limit or block that with a login page; in that case the
+API returns a clear message asking for the creator handle. Instagram oEmbed
+requires Meta review and is not used. Duplicate URLs/shortcodes are rejected,
+and sync canonicalizes permalinks so a later refresh updates the same row.

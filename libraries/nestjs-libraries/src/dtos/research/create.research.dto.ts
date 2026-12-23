@@ -32,6 +32,11 @@ export class AddResearchVideoDto {
   @IsString()
   @Length(5, 500)
   url: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(2, 60)
+  creatorHandle?: string;
 }
 
 export class SetResearchVideoVaultDto {

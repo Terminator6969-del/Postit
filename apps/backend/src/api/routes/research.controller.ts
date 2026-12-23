@@ -11,7 +11,10 @@ import { GetOrgFromRequest } from '@postitza/nestjs-libraries/user/org.from.requ
 import { ResearchService } from '@postitza/nestjs-libraries/research/research.service';
 import { VideoLibraryService } from '@postitza/nestjs-libraries/research/video.library.service';
 import { ResearchGrowthService } from '@postitza/nestjs-libraries/research/research.growth.service';
-import { InstagramReelService } from '@postitza/nestjs-libraries/research/instagram.reel.service';
+import {
+  InstagramReelService,
+  isInstagramReelUrl,
+} from '@postitza/nestjs-libraries/research/instagram.reel.service';
 import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import {
   AddResearchVideoDto,
@@ -61,6 +64,13 @@ export class ResearchController {
     @GetOrgFromRequest() org: Organization,
     @Body() body: AddResearchVideoDto
   ) {
+    if (isInstagramReelUrl(body.url)) {
+      return this._instagramReelService.addReelUrl(
+        org.id,
+        body.url,
+        body.creatorHandle
+      );
+    }
     return this._videoLibraryService.addYouTubeUrl(org, body);
   }
 
