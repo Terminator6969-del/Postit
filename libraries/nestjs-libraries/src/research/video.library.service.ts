@@ -613,9 +613,10 @@ export class VideoLibraryService {
       dto.transcript !== undefined
         ? dto.transcript.trim().slice(0, 30000)
         : (video.transcript || '').trim().slice(0, 30000);
-    if (!video.description?.trim() && !transcript) {
+    const captionText = (video.description || video.title || '').trim();
+    if (!transcript && captionText.length < 40) {
       throw new BadRequestException(
-        'This Reel has no caption or transcript to analyze. Add a transcript and try again.'
+        'This Reel has almost no caption text. Paste a transcript to analyze it.'
       );
     }
     const hasTranscript = transcript.length > 0;

@@ -133,6 +133,9 @@ export const VideoAnalysis: FC = () => {
   }, [video?.id, video?.transcript]);
 
   const analysis = video?.analysis as ReelAnalysis | null | undefined;
+  const hasEnoughText =
+    transcriptInput.trim().length > 0 ||
+    (video?.description || video?.title || '').trim().length >= 40;
 
   const topTabs = useMemo<AnalysisTab[]>(
     () => TABS.map(([key]) => key),
@@ -351,7 +354,7 @@ export const VideoAnalysis: FC = () => {
               <button
                 type="button"
                 onClick={analyze}
-                disabled={analyzing}
+                disabled={analyzing || !hasEnoughText}
                 className="rounded-[8px] bg-btnPrimary px-[12px] py-[8px] text-[12px] font-[600] text-white disabled:opacity-50"
               >
                 {analyzing
@@ -361,6 +364,12 @@ export const VideoAnalysis: FC = () => {
                   : 'Analyze Reel · 2 credits'}
               </button>
             </div>
+
+            {!hasEnoughText && (
+              <div className="mt-[8px] text-[11px] text-amber-300">
+                This Reel has almost no caption text. Paste a transcript below to enable analysis.
+              </div>
+            )}
 
             {analysisError && (
               <div className="mt-[10px] rounded-[9px] border border-red-500/30 bg-red-950/30 p-[10px] text-[12px] text-red-200">
@@ -600,7 +609,7 @@ export const VideoAnalysis: FC = () => {
                   <button
                     type="button"
                     onClick={analyze}
-                    disabled={analyzing}
+                    disabled={analyzing || !hasEnoughText}
                     className="rounded-[8px] border border-blockSeparator px-[10px] py-[6px] text-[11px] font-[600] text-newTextColor hover:bg-newTableHeader disabled:opacity-50"
                   >
                     {analyzing
