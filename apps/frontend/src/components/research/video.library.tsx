@@ -28,8 +28,10 @@ const EMPTY_FILTERS: VideoLibraryFilters = {
   months: null,
   vault: false,
   sort: 'outlier',
-  limit: 200,
+  limit: 2000,
 };
+
+const PAGE_SIZE = 16;
 
 const SORTS: { value: VideoLibrarySort; label: string }[] = [
   { value: 'outlier', label: 'Outlier score' },
@@ -183,6 +185,7 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
   const [importError, setImportError] = useState<string | null>(null);
   const [savingFilter, setSavingFilter] = useState(false);
   const [savedFilterError, setSavedFilterError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
   const [region, setRegion] = useState<'south_africa' | 'africa' | 'worldwide'>(
     'worldwide'
   );
@@ -254,6 +257,20 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
   );
 
   const videos = data?.videos || [];
+  const pageCount = Math.max(1, Math.ceil((data?.total || 0) / PAGE_SIZE));
+  const pageVideos = videos.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  useEffect(() => {
+    setPage(1);
+  }, [query, region]);
+
+  useEffect(() => {
+    if (page > pageCount) setPage(pageCount);
+  }, [page, pageCount]);
+
+  useEffect(() => {
+    if (page > 1) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [page]);
   const channels = data?.facets.channels || [];
   const platforms = data?.facets.platforms || [];
 
@@ -724,7 +741,14 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
           <section className="flex min-w-0 flex-col gap-[10px]">
             <div className="flex flex-wrap items-center justify-between gap-[8px]">
               <div className="text-[12px] text-textItemBlur">
-                {data ? `${data.total} videos in this view` : 'Loading videos…'}
+                {data
+                  ? data.total
+                    ? `Showing ${(page - 1) * PAGE_SIZE + 1}–${Math.min(
+                        page * PAGE_SIZE,
+                        data.total
+                      )} of ${data.total} videos`
+                    : '0 videos in this view'
+                  : 'Loading videos…'}
               </div>
             </div>
 
@@ -783,7 +807,7 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
 
             {videos.length > 0 && (
               <div className="grid grid-cols-4 gap-x-[12px] gap-y-[20px]">
-                {videos.map((video) => (
+                {pageVideos.map((video) => (
                   <article key={video.id} className="group min-w-0">
                     <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[12px] bg-black">
                       <a
@@ -862,6 +886,34 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                     </div>
                   </article>
                 ))}
+              </div>
+            )}
+
+            {data && pageCount > 1 && (
+              <div className="mt-[4px] flex items-center justify-between gap-[10px] border-t border-blockSeparator pt-[12px] text-[12px] text-textItemBlur">
+                <span>
+                  Page {page} of {pageCount}
+                </span>
+                <div className="flex items-center gap-[6px]">
+                  <button
+                    type="button"
+                    onClick={() => setPage((value) => Math.max(1, value - 1))}
+                    disabled={page <= 1}
+                    className="rounded-[7px] border border-blockSeparator px-[10px] py-[6px] text-newTextColor disabled:opacity-40"
+                  >
+                    ← Previous
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPage((value) => Math.min(pageCount, value + 1))
+                    }
+                    disabled={page >= pageCount}
+                    className="rounded-[7px] border border-blockSeparator px-[10px] py-[6px] text-newTextColor disabled:opacity-40"
+                  >
+                    Next →
+                  </button>
+                </div>
               </div>
             )}
           </section>

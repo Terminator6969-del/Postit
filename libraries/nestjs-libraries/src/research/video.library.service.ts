@@ -74,7 +74,7 @@ export function normaliseVideoFilters(raw: any): VideoLibraryFilters {
     months: finiteNumber(raw?.months),
     vault: raw?.vault === true || raw?.vault === 'true',
     sort,
-    limit: Math.max(1, Math.min(500, Math.round(finiteNumber(raw?.limit) || 200))),
+    limit: Math.max(1, Math.min(2000, Math.round(finiteNumber(raw?.limit) || 200))),
   };
 }
 

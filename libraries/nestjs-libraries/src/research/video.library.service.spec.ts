@@ -86,7 +86,7 @@ describe('VideoLibraryService filters', () => {
       months: 9,
       vault: true,
       sort: 'engagement',
-      limit: 500,
+      limit: 2000,
     });
     expect(filters.maxOutlier).toBeNull();
   });

@@ -227,3 +227,10 @@ The Channels manager accepts a region when tracking a new Instagram handle.
 
 The Discover header no longer shows a Manage creators link; `/channels` remains
 routable directly.
+
+
+Discover shows at most **16 Reels per page in a four-column grid** (4 rows x 4
+cards). Previous/Next controls and a `Showing x-y of z` count sit below the
+grid. Changing a filter, sort or region resets to page 1. The filtered result
+set is loaded up to 2,000 Reels so pagination and CSV export cover the full
+current view.
