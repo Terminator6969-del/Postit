@@ -22,6 +22,56 @@ export class ResearchVideoRepository {
     });
   }
 
+  getVideoById(organizationId: string, id: string) {
+    return this._videos.model.researchVideo.findFirst({
+      where: { id, organizationId },
+    });
+  }
+
+  updateVideoAnalysis(
+    organizationId: string,
+    id: string,
+    data: {
+      transcript: string | null;
+      analysis: any;
+      analyzedAt: Date;
+      hook: string | null;
+      angle: string | null;
+      formatName: string | null;
+      whyItWorks: string | null;
+      scriptBeats: any;
+    }
+  ) {
+    return this._videos.model.researchVideo.updateMany({
+      where: { id, organizationId },
+      data: {
+        transcript: data.transcript,
+        analysis: data.analysis,
+        analyzedAt: data.analyzedAt,
+        hook: data.hook,
+        angle: data.angle,
+        formatName: data.formatName,
+        whyItWorks: data.whyItWorks,
+        scriptBeats: data.scriptBeats,
+      },
+    });
+  }
+
+  saveVideoScript(
+    organizationId: string,
+    id: string,
+    script: any,
+    generatedAt: Date
+  ) {
+    return this._videos.model.researchVideo.updateMany({
+      where: { id, organizationId },
+      data: {
+        script,
+        scriptGeneratedAt: generatedAt,
+      },
+    });
+  }
+
   async importedResearchIds(organizationId: string) {
     const rows = await this._videos.model.researchVideo.findMany({
       where: { organizationId, researchId: { not: null } },
@@ -78,7 +128,7 @@ export class ResearchVideoRepository {
             organizationId,
             researchId,
             scriptBeats,
-          },
+          } as any,
         });
       })
     ).then((rows) => ({ count: rows.length }));
@@ -139,7 +189,7 @@ export class ResearchVideoRepository {
         ...video,
         organizationId,
         scriptBeats: (video.scriptBeats || []) as unknown as any,
-      },
+      } as any,
     });
   }
 
@@ -223,7 +273,7 @@ export class ResearchVideoRepository {
             ...video,
             organizationId,
             scriptBeats,
-          },
+          } as any,
         });
       })
     );

@@ -95,7 +95,7 @@ const AnalysisSchema = z.object({
   ),
 });
 
-const ScriptSchema = z.object({
+export const ScriptSchema = z.object({
   title: z.string(),
   formatName: z.string(),
   targetDurationSeconds: z.number(),
@@ -114,7 +114,7 @@ const ScriptSchema = z.object({
   productionNotes: z.string(),
 });
 
-const TONE_LABEL: Record<ResearchScriptTone, string> = {
+export const TONE_LABEL: Record<ResearchScriptTone, string> = {
   punchy: 'Punchy and direct: short sentences, high momentum, no waffle.',
   warm: 'Warm and relatable: conversational, human, reassuring.',
   expert: 'Expert and clear: credible, specific and confident without hype.',

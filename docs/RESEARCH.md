@@ -249,3 +249,25 @@ but Instagram may rate-limit or block that with a login page; in that case the
 API returns a clear message asking for the creator handle. Instagram oEmbed
 requires Meta review and is not used. Duplicate URLs/shortcodes are rejected,
 and sync canonicalizes permalinks so a later refresh updates the same row.
+
+
+### Reel analysis and idea scripts
+
+A Reel card links to `/videos/[id]` for a saved analysis. "Analyze Reel" costs
+2 credits (`video_analyze`) and fills ResearchVideo.analysis via structured AI:
+summary, topic, idea seed, unique angle, why it worked, hook fields,
+storytelling format, story beats and alternate angles. Existing hook/angle/
+format fields are populated for compatibility with Hook Studio. Instagram does
+not supply Reel audio or frames: the UI lets the user paste an optional
+transcript. Without one, analysis is explicitly marked `caption_and_metrics`;
+spokenHook is null and visualLayout is empty. Do not claim to have viewed or
+transcribed the video. Credits refund on failed analysis.
+
+The detail page has Idea Analysis / Hook / Storytelling Format / Visual Layout
+/ Transcript / Script tabs, shortlist-to-Library and a script builder. Creating
+a script from an analyzed Reel costs 2 credits (`research_script`) and saves the
+same structured script shape on ResearchVideo.script. Scripts appear in Create
+under "Scripts from analyzed Reels". Analyzed hook formulas also contribute
+templates to Hook Studio. Discover has an analyzed/unanalyzed filter and a
+top-four analyzed Ideas leaderboard. Saved filters are now visible in the
+Instagram-only Discover view too.

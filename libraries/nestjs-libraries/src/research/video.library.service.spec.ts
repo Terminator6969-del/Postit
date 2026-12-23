@@ -61,6 +61,7 @@ function setup(rows = [video(1), video(2), video(3), video(4)]) {
     { list: jest.fn().mockResolvedValue([]) } as any,
     {} as any,
     {} as any,
+    {} as any,
     {} as any
   );
   return { service, repo };
@@ -75,6 +76,7 @@ describe('VideoLibraryService filters', () => {
       maxViews: '25000',
       months: '9',
       vault: 'true',
+      analyzed: 'true',
       sort: 'engagement',
       limit: '9999',
     });
@@ -85,6 +87,7 @@ describe('VideoLibraryService filters', () => {
       maxViews: 25000,
       months: 9,
       vault: true,
+      analyzed: true,
       sort: 'engagement',
       limit: 2000,
     });
@@ -161,6 +164,7 @@ describe('VideoLibraryService filters', () => {
     const service = new VideoLibraryService(
       repo as any,
       researchRepo as any,
+      {} as any,
       {} as any,
       {} as any,
       {} as any

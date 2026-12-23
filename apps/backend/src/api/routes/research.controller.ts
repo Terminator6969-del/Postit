@@ -18,8 +18,10 @@ import {
 import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import {
   AddResearchVideoDto,
+  AnalyzeResearchVideoDto,
   CreateResearchDto,
   CreateResearchScriptDto,
+  CreateVideoScriptDto,
   GenerateHooksDto,
   SaveVideoFilterDto,
   SetResearchVideoVaultDto,
@@ -56,6 +58,38 @@ export class ResearchController {
     @Query() query: Record<string, string>
   ) {
     return this._videoLibraryService.listVideos(org.id, query);
+  }
+
+  @Get('/video-scripts')
+  @CheckPolicies([AuthorizationActions.Read, Sections.AI])
+  listVideoScripts(@GetOrgFromRequest() org: Organization) {
+    return this._videoLibraryService.listVideoScripts(org.id);
+  }
+
+  @Get('/videos/:id')
+  @CheckPolicies([AuthorizationActions.Read, Sections.AI])
+  getVideo(@GetOrgFromRequest() org: Organization, @Param('id') id: string) {
+    return this._videoLibraryService.getVideo(org.id, id);
+  }
+
+  @Post('/videos/:id/analyze')
+  @CheckPolicies([AuthorizationActions.Create, Sections.RESEARCH])
+  analyzeVideo(
+    @GetOrgFromRequest() org: Organization,
+    @Param('id') id: string,
+    @Body() body: AnalyzeResearchVideoDto
+  ) {
+    return this._videoLibraryService.analyzeVideo(org, id, body);
+  }
+
+  @Post('/videos/:id/script')
+  @CheckPolicies([AuthorizationActions.Create, Sections.RESEARCH])
+  videoScript(
+    @GetOrgFromRequest() org: Organization,
+    @Param('id') id: string,
+    @Body() body: CreateVideoScriptDto
+  ) {
+    return this._videoLibraryService.createVideoScript(org, id, body);
   }
 
   @Post('/videos/import')

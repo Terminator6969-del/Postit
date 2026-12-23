@@ -236,6 +236,31 @@ export class ResearchGrowthService {
         if (!existing || next.totalViews > existing.totalViews) templateMap.set(key, next);
       }
     }
+    for (const video of library.videos) {
+      const analysis = video.analysis;
+      if (!analysis?.hookFormula || !analysis.storytellingFormat) continue;
+      const key = `${analysis.storytellingFormat.toLowerCase()}::${analysis.hookFormula.toLowerCase()}`;
+      const existing = templateMap.get(key);
+      if (existing) {
+        existing.evidenceCount += 1;
+        existing.totalViews += video.views;
+        existing.bestMultiple = Math.max(
+          existing.bestMultiple ?? 0,
+          video.outlierMultiple ?? 0
+        );
+      } else {
+        templateMap.set(key, {
+          id: `video:${video.id}`,
+          name: analysis.storytellingFormat,
+          formula: analysis.hookFormula,
+          whyItWorks: analysis.whyItWorks,
+          evidenceCount: 1,
+          totalViews: video.views,
+          bestMultiple: video.outlierMultiple,
+          sourceRunId: `video:${video.id}`,
+        });
+      }
+    }
     const templates = Array.from(templateMap.values()).sort(
       (a, b) =>
         (b.bestMultiple ?? -1) - (a.bestMultiple ?? -1) ||

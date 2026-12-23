@@ -1977,6 +1977,11 @@ model ResearchVideo {
   hook            String?
   scriptBeats     Json?
   description     String?
+  transcript      String?
+  analysis        Json?
+  analyzedAt      DateTime?
+  script          Json?
+  scriptGeneratedAt DateTime?
   inVault         Boolean      @default(false)
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
@@ -1985,6 +1990,7 @@ model ResearchVideo {
   @@index([organizationId, createdAt])
   @@index([organizationId, outlierMultiple])
   @@index([organizationId, inVault])
+  @@index([organizationId, analyzedAt])
   @@index([researchId])
 }
 

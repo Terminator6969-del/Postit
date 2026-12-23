@@ -28,6 +28,24 @@ export class CreateResearchScriptDto {
   tone?: ResearchScriptTone;
 }
 
+export class AnalyzeResearchVideoDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(30000)
+  transcript?: string;
+}
+
+export class CreateVideoScriptDto {
+  @IsOptional()
+  @IsIn(['punchy', 'warm', 'expert'])
+  tone?: ResearchScriptTone;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  context?: string;
+}
+
 export class AddResearchVideoDto {
   @IsString()
   @Length(5, 500)

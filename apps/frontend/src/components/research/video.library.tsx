@@ -27,6 +27,7 @@ const EMPTY_FILTERS: VideoLibraryFilters = {
   maxEngagement: null,
   months: null,
   vault: false,
+  analyzed: null,
   sort: 'outlier',
   limit: 2000,
 };
@@ -109,6 +110,7 @@ function buildQuery(filters: VideoLibraryFilters): string {
     if (filters[key] !== null) params.set(key, String(filters[key]));
   }
   if (filters.vault) params.set('vault', 'true');
+  if (filters.analyzed !== null) params.set('analyzed', String(filters.analyzed));
   params.set('sort', filters.sort);
   params.set('limit', String(filters.limit));
   return params.toString();
@@ -260,6 +262,14 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
   const videos = data?.videos || [];
   const pageCount = Math.max(1, Math.ceil((data?.total || 0) / PAGE_SIZE));
   const pageVideos = videos.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const ideaLeaders = [...videos]
+    .filter((video) => video.analyzedAt)
+    .sort(
+      (a, b) =>
+        (b.outlierMultiple ?? -1) - (a.outlierMultiple ?? -1) ||
+        b.views - a.views
+    )
+    .slice(0, 4);
 
   useEffect(() => {
     setPage(1);
@@ -606,7 +616,7 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
               </div>
             )}
 
-            {!instagramOnly && presets.length > 0 && (
+            {presets.length > 0 && (
               <div className="border-b border-blockSeparator pb-[10px]">
                 <div className="text-[10px] uppercase tracking-[0.13em] text-textItemBlur">Saved filters</div>
                 <div className="mt-[5px] flex flex-wrap gap-[4px]">
@@ -678,6 +688,34 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                 );
               })}
               {!channels.length && <span className="text-[11px] text-textItemBlur">No channels yet</span>}
+            </div>
+
+            <FilterLabel label="Analysis" />
+            <div className="grid grid-cols-2 gap-[5px]">
+              {[
+                { value: true, label: 'Analyzed' },
+                { value: false, label: 'Unanalyzed' },
+              ].map((option) => (
+                <button
+                  key={option.label}
+                  type="button"
+                  onClick={() =>
+                    patchFilter(
+                      'analyzed',
+                      filters.analyzed === option.value ? null : option.value
+                    )
+                  }
+                  aria-pressed={filters.analyzed === option.value}
+                  className={clsx(
+                    'rounded-[7px] border px-[6px] py-[6px] text-[11px] font-[600] transition',
+                    filters.analyzed === option.value
+                      ? 'border-btnPrimary bg-btnPrimary/15 text-newTextColor'
+                      : 'border-blockSeparator text-textItemBlur hover:text-newTextColor'
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
 
             <FilterLabel label="Outlier score" />
@@ -786,6 +824,57 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                   : 'Loading videos…'}
               </div>
             </div>
+
+            {instagramOnly &&
+              !libraryOnly &&
+              filters.analyzed === null &&
+              ideaLeaders.length > 0 && (
+                <div className="rounded-[12px] border border-blockSeparator bg-newBgLineColor p-[12px]">
+                  <div className="flex flex-wrap items-end justify-between gap-[8px]">
+                    <div>
+                      <div className="text-[11px] font-[600] uppercase tracking-[0.14em] text-btnPrimary">
+                        Ideas leaderboard
+                      </div>
+                      <p className="mt-[2px] text-[11px] text-textItemBlur">
+                        Top analyzed Reels in this view by outlier score.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => patchFilter('analyzed', true)}
+                      className="text-[11px] font-[600] text-btnPrimary hover:underline"
+                    >
+                      Show all analyzed →
+                    </button>
+                  </div>
+                  <div className="mt-[9px] grid gap-[7px] sm:grid-cols-2 xl:grid-cols-4">
+                    {ideaLeaders.map((video) => (
+                      <a
+                        key={video.id}
+                        href={`/videos/${video.id}`}
+                        className="flex min-w-0 items-center gap-[8px] rounded-[9px] border border-blockSeparator p-[7px] transition hover:border-btnPrimary"
+                      >
+                        <img
+                          src={video.thumbnail}
+                          alt=""
+                          className="h-[58px] w-[46px] shrink-0 rounded-[6px] object-cover"
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate text-[12px] font-[600]">
+                            {video.title}
+                          </span>
+                          <span className="mt-[2px] block truncate text-[10px] text-textItemBlur">
+                            @{video.creatorName}
+                          </span>
+                          <span className="mt-[2px] block text-[10px] font-[600] text-emerald-500">
+                            {formatMultiple(video.outlierMultiple)} · {compact(video.views)} views
+                          </span>
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
 
             {error && (
               <div className="rounded-[10px] border border-red-500/30 bg-red-950/30 p-[12px] text-[13px] text-red-200">
@@ -914,6 +1003,19 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                         <span className="text-emerald-500" title="Views divided by this channel's median">▲ {formatMultiple(video.outlierMultiple)}</span>
                         <span className="text-sky-500" title="Views">▶ {compact(video.views)}</span>
                         <span className="text-rose-500" title="Engagement">♥ {formatEngagement(video.engagementRate)}</span>
+                      </div>
+                      <div className="mt-[6px] flex items-center justify-between gap-[6px]">
+                        <a
+                          href={`/videos/${video.id}`}
+                          className="text-[11px] font-[600] text-btnPrimary hover:underline"
+                        >
+                          {video.analyzedAt ? 'View analysis →' : 'Analyze this Reel →'}
+                        </a>
+                        {video.analyzedAt && (
+                          <span className="rounded-full bg-emerald-500/15 px-[6px] py-[2px] text-[9px] font-[600] text-emerald-500">
+                            Analyzed
+                          </span>
+                        )}
                       </div>
                       {video.formatName && (
                         <div className="mt-[5px] truncate text-[10px] text-btnPrimary" title={video.formatName}>{video.formatName}</div>

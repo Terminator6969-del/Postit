@@ -8,6 +8,7 @@ import { useFetch } from '@postitza/helpers/utils/custom.fetch';
 import { useToaster } from '@postitza/react/toaster/toaster';
 import type {
   ResearchRunSummary,
+  SavedVideoScript,
   SavedResearchScript,
 } from '@postitza/nestjs-libraries/research/research.types';
 import { ResearchShell } from './research.nav';
@@ -70,6 +71,17 @@ export const CreateWorkspace: FC = () => {
   const { data: runs = [], isLoading, error } = useSWR<ResearchRunSummary[]>(
     '/research',
     loadRuns,
+    { revalidateOnFocus: false, revalidateOnReconnect: false, refreshWhenHidden: false }
+  );
+  const loadVideoScripts = useCallback(async () => {
+    const response = await fetch('/research/video-scripts');
+    const data = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(data?.message || 'Could not load Reel scripts');
+    return data as SavedVideoScript[];
+  }, [fetch]);
+  const { data: videoScripts = [] } = useSWR<SavedVideoScript[]>(
+    '/research/video-scripts',
+    loadVideoScripts,
     { revalidateOnFocus: false, revalidateOnReconnect: false, refreshWhenHidden: false }
   );
 
@@ -163,7 +175,7 @@ export const CreateWorkspace: FC = () => {
             <span className="text-[11px] text-textItemBlur">{scripts.length} saved</span>
           </div>
 
-          {!isLoading && scripts.length === 0 && (
+          {!isLoading && scripts.length === 0 && videoScripts.length === 0 && (
             <div className="rounded-[12px] border border-blockSeparator bg-newBgLineColor p-[20px] text-[13px] leading-[1.6] text-textItemBlur">
               No scripts saved yet. Open the Outlier Lab, review a winning reel and write a script from its hook and format.
               <div className="mt-[10px]">
@@ -220,6 +232,66 @@ export const CreateWorkspace: FC = () => {
             );
           })}
         </section>
+        {videoScripts.length > 0 && (
+          <section className="flex flex-col gap-[10px]">
+            <div className="flex items-end justify-between gap-[8px]">
+              <div>
+                <div className="text-[11px] font-[600] text-textItemBlur">From Reel analysis</div>
+                <h3 className="text-[21px] font-[650]">Scripts from analyzed Reels</h3>
+              </div>
+              <span className="text-[11px] text-textItemBlur">{videoScripts.length} saved</span>
+            </div>
+            {videoScripts.map((saved) => {
+              const script = saved.script;
+              const text = scriptToText(script);
+              return (
+                <details key={saved.videoId} className="group rounded-[12px] border border-blockSeparator bg-newBgLineColor p-[13px]">
+                  <summary className="cursor-pointer list-none">
+                    <div className="flex flex-wrap items-start justify-between gap-[8px]">
+                      <div className="min-w-0">
+                        <div className="text-[15px] font-[600]">{script.title}</div>
+                        <div className="mt-[4px] text-[11px] text-textItemBlur">
+                          Inspired by @{saved.video.creatorName} · {script.formatName} · ~{script.targetDurationSeconds}s · {formatDate(saved.createdAt)}
+                        </div>
+                      </div>
+                      <span className="text-[11px] text-btnPrimary group-open:hidden">Open script →</span>
+                      <span className="hidden text-[11px] text-btnPrimary group-open:inline">Collapse</span>
+                    </div>
+                    <p className="mt-[8px] text-[12px] leading-[1.45] text-textItemBlur">“{script.hook}”</p>
+                  </summary>
+                  <div className="mt-[12px] border-t border-blockSeparator pt-[12px]">
+                    <div className="grid gap-[7px]">
+                      {script.beats.map((beat, index) => (
+                        <div key={index} className="rounded-[8px] bg-newTableHeader px-[9px] py-[8px]">
+                          <div className="text-[10px] font-[600] text-btnPrimary">{beat.label}{beat.seconds ? ` · ${beat.seconds}` : ''}</div>
+                          <div className="mt-[3px] text-[13px] leading-[1.45]">{beat.voiceover}</div>
+                          {beat.onScreenText && <div className="mt-[3px] text-[10px] text-textItemBlur">On screen: {beat.onScreenText}</div>}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-[9px] text-[12px] leading-[1.5] text-textItemBlur">
+                      <strong className="text-newTextColor">CTA:</strong> {script.cta}
+                    </div>
+                    <div className="mt-[6px] text-[12px] leading-[1.5] text-textItemBlur">
+                      <strong className="text-newTextColor">Caption:</strong> {script.caption}
+                    </div>
+                    <div className="mt-[10px] flex flex-wrap gap-[6px]">
+                      <button type="button" onClick={() => copy(text, 'Script')} className="rounded-[7px] bg-btnPrimary px-[9px] py-[6px] text-[11px] font-[600] text-white">
+                        {copied === 'Script' ? 'Copied' : 'Copy script'}
+                      </button>
+                      <button type="button" onClick={() => downloadText(`${script.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.txt`, text)} className="rounded-[7px] border border-blockSeparator px-[9px] py-[6px] text-[11px] text-newTextColor">
+                        Download .txt
+                      </button>
+                      <a href={`/videos/${saved.videoId}`} className="rounded-[7px] px-[9px] py-[6px] text-[11px] text-textItemBlur hover:text-newTextColor">
+                        Source analysis →
+                      </a>
+                    </div>
+                  </div>
+                </details>
+              );
+            })}
+          </section>
+        )}
       </div>
     </ResearchShell>
   );

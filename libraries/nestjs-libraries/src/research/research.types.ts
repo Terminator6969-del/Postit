@@ -125,6 +125,41 @@ export interface SavedResearchScript {
   createdAt: string;
 }
 
+export interface ReelAnalysis {
+  version: 1;
+  summary: string;
+  topic: string;
+  ideaSeed: string;
+  uniqueAngle: string;
+  whyItWorks: string;
+  spokenHook: string | null;
+  textHook: string | null;
+  hookFormula: string;
+  storytellingFormat: string;
+  storyBeats: string[];
+  visualLayout: string[];
+  alternateAngles: string[];
+  analysisMode: 'caption_and_metrics' | 'with_transcript';
+  limitations: string;
+  generatedAt: string;
+}
+
+export interface SavedVideoScript {
+  videoId: string;
+  title: string;
+  script: ResearchScript;
+  createdAt: string;
+  video: {
+    id: string;
+    title: string;
+    thumbnail: string;
+    creatorName: string;
+    url: string;
+    views: number;
+    outlierMultiple: number | null;
+  };
+}
+
 export interface ResearchRunSummary {
   id: string;
   mode: string;
@@ -151,6 +186,7 @@ export interface VideoLibraryFilters {
   maxEngagement: number | null;
   months: number | null;
   vault: boolean;
+  analyzed: boolean | null;
   sort: VideoLibrarySort;
   limit: number;
 }
@@ -180,6 +216,11 @@ export interface ResearchVideoRecord {
   hook: string | null;
   scriptBeats: string[] | null;
   description: string | null;
+  transcript?: string | null;
+  analysis?: ReelAnalysis | null;
+  analyzedAt?: string | null;
+  script?: ResearchScript | null;
+  scriptGeneratedAt?: string | null;
   inVault: boolean;
   createdAt: string;
 }
