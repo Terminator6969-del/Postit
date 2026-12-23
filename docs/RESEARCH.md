@@ -198,7 +198,7 @@ remain in the database but are excluded by the tracked-creator filter.
 Meta hashtag search is not available (Instagram Public Content Access requires
 Meta review), so this is not global Instagram search. It discovers from the
 handles a workspace tracks. There is no scheduled background refresh yet; the
-Refresh from Instagram button runs the sync.
+Refresh from Instagram button runs the sync. Each refresh costs **5 credits** (`instagram_refresh`), charged once for all tracked creators; viewing and sorting are free. The charge is refunded if the sync fails or returns no Reels.
 
 ## Plan gating and run caps
 
