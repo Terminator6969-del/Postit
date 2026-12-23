@@ -232,7 +232,7 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                 : ''
             }`
           : result?.noTracked
-          ? 'No Instagram creators are tracked yet. Add creators via Manage creators.'
+          ? 'No Instagram creators are tracked yet.'
           : 'No Instagram Reels were returned'
       );
     } catch (err) {
@@ -395,12 +395,6 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                 >
                   {syncingInstagram ? 'Refreshing…' : '↻ Refresh from Instagram'}
                 </button>
-                <a
-                  href="/channels"
-                  className="rounded-[7px] px-[8px] py-[6px] text-[12px] font-[500] text-newTextColor hover:bg-newTableHeader"
-                >
-                  Manage creators
-                </a>
               </>
             ) : (
               <a
@@ -754,7 +748,7 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                     : ' Save a winning reel from Videos to keep it here, or clear your filters.'
                   : instagramOnly
                   ? data.total === 0
-                    ? ' Track Instagram creators in Manage creators, then refresh to load their Reels.'
+                    ? ' No Instagram Reels are available for this region yet. Refresh from Instagram to check again.'
                     : ' No Reels match these filters. Clear a filter to see them again.'
                   : data.total === 0 && !filters.vault
                   ? ' Run your first research scan and its analysed Shorts will land here automatically.'
@@ -770,12 +764,6 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
                       >
                         {syncingInstagram ? 'Refreshing…' : 'Refresh from Instagram'}
                       </button>
-                      <a
-                        href="/channels"
-                        className="rounded-[8px] border border-blockSeparator px-[11px] py-[7px] text-[12px]"
-                      >
-                        Manage creators
-                      </a>
                     </>
                   ) : (
                     <a href={libraryOnly ? '/videos' : '/research'} className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white">

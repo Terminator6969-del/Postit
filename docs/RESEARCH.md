@@ -224,3 +224,6 @@ South Africa shows only the SA bucket; Africa shows SA + other African
 creators; Worldwide shows every tracked creator. Switching region clears
 creator checkbox filters, and Library (saved reels) is not region-limited.
 The Channels manager accepts a region when tracking a new Instagram handle.
+
+The Discover header no longer shows a Manage creators link; `/channels` remains
+routable directly.
