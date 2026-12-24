@@ -6,6 +6,7 @@ import {
   PostDetails,
   PostResponse,
   SocialProvider,
+  TopContentItem,
 } from '@postitza/nestjs-libraries/integrations/social/social.integrations.interface';
 import { makeSecureId } from '@postitza/nestjs-libraries/services/make.secure.id';
 import { timer } from '@postitza/helpers/utils/timer';
@@ -1342,6 +1343,87 @@ export class InstagramProvider
     );
 
     return analytics;
+  }
+
+  async topContent(
+    id: string,
+    token: string,
+    date: number,
+    type = 'graph.facebook.com'
+  ): Promise<TopContentItem[]> {
+    const [accessToken] = token.split('___');
+    const since = dayjs().subtract(Math.max(1, Number(date) || 7), 'day');
+    const fields =
+      'id,caption,media_type,media_product_type,thumbnail_url,media_url,permalink,timestamp,like_count,comments_count';
+    const response = await fetch(
+      `https://${type}/${META_GRAPH_API_VERSION}/${id}/media?fields=${fields}&limit=100&access_token=${encodeURIComponent(accessToken)}`
+    );
+    const body = await response.json();
+    if (!response.ok || body?.error) {
+      throw new Error(
+        body?.error?.message ||
+          `Instagram top content request failed (${response.status}).`
+      );
+    }
+    const media = (body.data || [])
+      .filter((item: any) => item.timestamp && dayjs(item.timestamp).isAfter(since))
+      .sort(
+        (a: any, b: any) =>
+          (Number(b.like_count) || 0) +
+          (Number(b.comments_count) || 0) -
+          ((Number(a.like_count) || 0) + (Number(a.comments_count) || 0))
+      )
+      .slice(0, 30);
+    if (!media.length) return [];
+
+    const items: TopContentItem[] = [];
+    for (let index = 0; index < media.length; index += 5) {
+      const batch = media.slice(index, index + 5);
+      const fetched = await Promise.all(
+        batch.map(async (item: any) => {
+          try {
+            const insightResponse = await fetch(
+              `https://${type}/${META_GRAPH_API_VERSION}/${item.id}/insights?metric=views,reach,saved,likes,comments,shares&access_token=${encodeURIComponent(accessToken)}`
+            );
+            const insightBody = await insightResponse.json();
+            if (!insightResponse.ok || insightBody?.error) return null;
+            const metrics = Object.fromEntries(
+              (insightBody.data || []).map((metric: any) => [
+                metric.name,
+                Number(metric.values?.[0]?.value),
+              ])
+            );
+            const views = Number(metrics.views) || 0;
+            const likes = Number(metrics.likes) || Number(item.like_count) || 0;
+            const comments =
+              Number(metrics.comments) || Number(item.comments_count) || 0;
+            const caption = String(item.caption || '').trim();
+            return {
+              id: String(item.id),
+              title:
+                caption.split(/\r?\n/).find(Boolean)?.slice(0, 140) ||
+                `Instagram ${item.media_product_type || item.media_type || 'post'}`,
+              url: item.permalink || `https://www.instagram.com/p/${item.id}/`,
+              thumbnail: item.thumbnail_url || item.media_url || null,
+              publishedAt: item.timestamp || null,
+              views,
+              likes,
+              comments,
+              engagementRate:
+                views > 0
+                  ? Math.round(((likes + comments) / views) * 10000) / 100
+                  : null,
+            } as TopContentItem;
+          } catch {
+            return null;
+          }
+        })
+      );
+      for (const item of fetched) if (item) items.push(item);
+    }
+    return items
+      .sort((a, b) => b.views - a.views || (b.likes ?? 0) - (a.likes ?? 0))
+      .slice(0, 5);
   }
 
   music(accessToken: string, data: { q: string }) {

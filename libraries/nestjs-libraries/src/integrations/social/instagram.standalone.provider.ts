@@ -336,6 +336,19 @@ export class InstagramStandaloneProvider
     );
   }
 
+  async topContent(
+    id: string,
+    accessToken: string,
+    date: number
+  ) {
+    return instagramProvider.topContent(
+      id,
+      accessToken,
+      date,
+      'graph.facebook.com'
+    );
+  }
+
   async postAnalytics(
     integrationId: string,
     accessToken: string,
