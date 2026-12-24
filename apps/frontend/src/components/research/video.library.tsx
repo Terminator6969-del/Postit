@@ -828,7 +828,7 @@ export const VideoLibrary: FC<{ libraryOnly?: boolean; instagramOnly?: boolean }
             {instagramOnly &&
               !libraryOnly &&
               filters.analyzed === null &&
-              ideaLeaders.length > 0 && (
+              ideaLeaders.length >= 3 && (
                 <div className="rounded-[12px] border border-blockSeparator bg-newBgLineColor p-[12px]">
                   <div className="flex flex-wrap items-end justify-between gap-[8px]">
                     <div>

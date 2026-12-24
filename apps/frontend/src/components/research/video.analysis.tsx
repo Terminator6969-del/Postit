@@ -137,9 +137,13 @@ export const VideoAnalysis: FC = () => {
     transcriptInput.trim().length > 0 ||
     (video?.description || video?.title || '').trim().length >= 40;
 
-  const topTabs = useMemo<AnalysisTab[]>(
-    () => TABS.map(([key]) => key),
-    []
+  const visibleTabs = useMemo(
+    () =>
+      TABS.filter(
+        ([key]) =>
+          key !== 'visuals' || (analysis?.visualLayout?.length ?? 0) > 0
+      ),
+    [analysis?.visualLayout?.length]
   );
 
   const analyze = useCallback(async () => {
@@ -378,7 +382,7 @@ export const VideoAnalysis: FC = () => {
             )}
 
             <div className="mt-[14px] flex flex-wrap gap-[5px] border-b border-blockSeparator pb-[10px]">
-              {topTabs.map((key) => (
+              {visibleTabs.map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
@@ -390,7 +394,7 @@ export const VideoAnalysis: FC = () => {
                       : 'border-transparent text-textItemBlur hover:text-newTextColor'
                   )}
                 >
-                  {TABS.find(([value]) => value === key)?.[1]}
+                  {label}
                 </button>
               ))}
             </div>
