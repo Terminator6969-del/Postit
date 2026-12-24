@@ -124,3 +124,8 @@ fewer will break publishing or analytics; requesting more triggers extra review.
 - `ALLOWED_PLATFORMS` lists seven provider identifiers across five platforms.
   Instagram and TikTok each have two connection variants. Other
   provider modules remain in the repo but are not offered for new connections.
+
+
+## Per-channel Top 5 content
+
+For YouTube channels, Analytics shows the five videos with the most views in the selected 7/30/90-day period, using YouTube Analytics (`dimension=video`, sorted by views). Rows include thumbnail, title, period views, likes, comments, engagement rate and publish date. Results are cached per organization/channel/period for one hour. The provider method is optional (`topContent`); channels whose APIs do not expose video-level data simply show the existing metric cards without a Top 5 panel.

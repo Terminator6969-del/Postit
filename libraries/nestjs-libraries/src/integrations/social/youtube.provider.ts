@@ -6,6 +6,7 @@ import {
   PostDetails,
   PostResponse,
   SocialProvider,
+  TopContentItem,
 } from '@postitza/nestjs-libraries/integrations/social/social.integrations.interface';
 import { Integration } from '@prisma/client';
 import { makeSecureId } from '@postitza/nestjs-libraries/services/make.secure.id';
@@ -1117,5 +1118,87 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
       );
       return [];
     }
+  }
+
+  async topContent(
+    id: string,
+    accessToken: string,
+    date: number
+  ): Promise<TopContentItem[]> {
+    const endDate = dayjs().format('YYYY-MM-DD');
+    const startDate = dayjs()
+      .subtract(Math.max(1, Number(date) || 7), 'day')
+      .format('YYYY-MM-DD');
+    const { client, youtube, youtubeAnalytics } = clientAndYoutube();
+    client.setCredentials({ access_token: accessToken });
+
+    const { data } = await youtubeAnalytics(client).reports.query({
+      ids: 'channel==MINE',
+      startDate,
+      endDate,
+      metrics: 'views,likes,comments',
+      dimensions: 'video',
+      sort: '-views',
+      maxResults: 5,
+    });
+    const rows = data?.rows || [];
+    if (!rows.length) return [];
+    const columns = (data?.columnHeaders || []).map((column) => column.name);
+    const videoColumn = columns.indexOf('video');
+    const viewsColumn = columns.indexOf('views');
+    const likesColumn = columns.indexOf('likes');
+    const commentsColumn = columns.indexOf('comments');
+    const ranked = rows
+      .map((row: any[]) => ({
+        videoId: String(row[videoColumn]),
+        views: Number(row[viewsColumn]) || 0,
+        likes: Number(row[likesColumn]) || 0,
+        comments: Number(row[commentsColumn]) || 0,
+      }))
+      .filter((row) => row.videoId)
+      .sort((a, b) => b.views - a.views)
+      .slice(0, 5);
+    if (!ranked.length) return [];
+
+    let details: Record<string, any> = {};
+    try {
+      const response = await youtube(client).videos.list({
+        part: ['snippet', 'statistics'],
+        id: ranked.map((row) => row.videoId),
+      });
+      details = Object.fromEntries(
+        (response.data.items || []).map((item) => [item.id, item])
+      );
+    } catch (error) {
+      console.error(
+        `Could not load YouTube video details for top content: ${
+          error instanceof Error ? error.message : 'unknown error'
+        }`
+      );
+    }
+
+    return ranked.map((row) => {
+      const detail = details[row.videoId];
+      const snippet = detail?.snippet;
+      const stats = detail?.statistics;
+      const views = row.views;
+      const likes = row.likes || Number(stats?.likeCount) || 0;
+      const comments = row.comments || Number(stats?.commentCount) || 0;
+      return {
+        id: row.videoId,
+        title: snippet?.title || `Video ${row.videoId}`,
+        url: `https://www.youtube.com/watch?v=${row.videoId}`,
+        thumbnail:
+          snippet?.thumbnails?.high?.url ||
+          snippet?.thumbnails?.medium?.url ||
+          `https://i.ytimg.com/vi/${row.videoId}/hqdefault.jpg`,
+        publishedAt: snippet?.publishedAt || null,
+        views,
+        likes,
+        comments,
+        engagementRate:
+          views > 0 ? Math.round(((likes + comments) / views) * 10000) / 100 : null,
+      };
+    });
   }
 }

@@ -42,6 +42,16 @@ export class AnalyticsController {
     return this._integrationService.checkAnalytics(org, integration, date);
   }
 
+  @Get('/:integration/top-content')
+  @CheckPolicies([AuthorizationActions.Create, Sections.ANALYTICS])
+  async getTopContent(
+    @GetOrgFromRequest() org: Organization,
+    @Param('integration') integration: string,
+    @Query('date') date: string
+  ) {
+    return this._integrationService.topContent(org, integration, date);
+  }
+
   @Get('/post/:postId')
   @CheckPolicies([AuthorizationActions.Create, Sections.ANALYTICS])
   async getPostAnalytics(

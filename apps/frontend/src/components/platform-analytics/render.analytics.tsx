@@ -16,6 +16,116 @@ interface AnalyticsDataItem {
   aggregation?: 'latest';
 }
 
+interface TopContentItem {
+  id: string;
+  title: string;
+  url: string;
+  thumbnail: string | null;
+  publishedAt: string | null;
+  views: number;
+  likes: number | null;
+  comments: number | null;
+  engagementRate: number | null;
+}
+
+const compactNumber = (value: number) =>
+  new Intl.NumberFormat('en', {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(value);
+
+const TopContentList: FC<{ integrationId: string; date: number }> = ({
+  integrationId,
+  date,
+}) => {
+  const fetch = useFetch();
+  const loadTopContent = useCallback(async () => {
+    const response = await fetch(
+      `/analytics/${integrationId}/top-content?date=${date}`
+    );
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(payload?.message || 'Could not load top content.');
+    }
+    return (Array.isArray(payload) ? payload : []) as TopContentItem[];
+  }, [date, fetch, integrationId]);
+  const { data = [], error } = useSWR(
+    `/analytics-top-content-${integrationId}-${date}`,
+    loadTopContent,
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+    }
+  );
+
+  if (error) {
+    return (
+      <div className="rounded-[12px] border border-newTableBorder bg-newTableHeader px-[16px] py-[12px] text-[12px] text-textItemBlur">
+        Could not load the top content for this channel.
+      </div>
+    );
+  }
+  if (!data.length) return null;
+
+  return (
+    <section className="rounded-[12px] border border-newTableBorder bg-newBgLineColor p-[16px]">
+      <div className="flex flex-wrap items-end justify-between gap-[8px]">
+        <div>
+          <h3 className="text-[18px] font-semibold text-newTextColor">
+            Top 5 content
+          </h3>
+          <p className="mt-[2px] text-[12px] text-textItemBlur">
+            Best performing content from this channel in the selected period, ranked by views.
+          </p>
+        </div>
+        <span className="text-[11px] text-textItemBlur">Last {date} days</span>
+      </div>
+      <div className="mt-[10px] flex flex-col divide-y divide-newTableBorder">
+        {data.map((item, index) => (
+          <a
+            key={item.id}
+            href={item.url}
+            target="_blank"
+            rel="noreferrer"
+            className="group flex min-w-0 items-center gap-[10px] py-[9px] first:pt-0 last:pb-0"
+          >
+            <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-newTableHeader text-[12px] font-semibold text-newTextColor">
+              {index + 1}
+            </span>
+            <img
+              src={item.thumbnail || ''}
+              alt=""
+              className="h-[48px] w-[64px] shrink-0 rounded-[6px] bg-black object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[13px] font-[600] text-newTextColor group-hover:underline">
+                {item.title}
+              </div>
+              <div className="mt-[3px] flex flex-wrap items-center gap-x-[10px] gap-y-[2px] text-[11px] text-textItemBlur">
+                <span>{Intl.NumberFormat().format(item.views)} views</span>
+                <span>{Intl.NumberFormat().format(item.likes ?? 0)} likes</span>
+                <span>{Intl.NumberFormat().format(item.comments ?? 0)} comments</span>
+                {item.engagementRate !== null && (
+                  <span>{item.engagementRate.toFixed(2)}% engagement</span>
+                )}
+              </div>
+            </div>
+            {item.publishedAt && (
+              <span className="hidden shrink-0 text-[11px] text-textItemBlur sm:block">
+                {new Date(item.publishedAt).toLocaleDateString('en-ZA', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </span>
+            )}
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+};
+
 const TrendIndicator: FC<{ value: number; average?: boolean }> = ({
   value,
   average,
@@ -328,26 +438,31 @@ export const RenderAnalytics: FC<{
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[16px]">
-      {data?.length === 0 && (
-        <EmptyState onRefresh={refreshChannel(integration as any)} />
-      )}
-      {data?.map((item: AnalyticsDataItem, index: number) => (
-        <AnalyticsCard
-          key={`analytics-${index}`}
-          item={item}
-          total={totals[index]}
-          index={index}
-          showTrends={showTrends}
-        />
-      ))}
-      {!showTrends && !!data?.length && (
-        <div className="col-span-full text-[12px] text-textItemBlur">
-          {t(
-            'analytics_trends_pro',
-            'Trend comparisons are available on Pro and Ultimate.'
-          )}
-        </div>
+    <div className="flex flex-col gap-[16px]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[16px]">
+        {data?.length === 0 && (
+          <EmptyState onRefresh={refreshChannel(integration as any)} />
+        )}
+        {data?.map((item: AnalyticsDataItem, index: number) => (
+          <AnalyticsCard
+            key={`analytics-${index}`}
+            item={item}
+            total={totals[index]}
+            index={index}
+            showTrends={showTrends}
+          />
+        ))}
+        {!showTrends && !!data?.length && (
+          <div className="col-span-full text-[12px] text-textItemBlur">
+            {t(
+              'analytics_trends_pro',
+              'Trend comparisons are available on Pro and Ultimate.'
+            )}
+          </div>
+        )}
+      </div>
+      {!!data?.length && (
+        <TopContentList integrationId={integration.id} date={date} />
       )}
     </div>
   );

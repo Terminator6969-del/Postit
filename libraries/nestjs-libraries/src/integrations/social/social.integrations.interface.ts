@@ -28,6 +28,11 @@ export interface IAuthenticator {
     accessToken: string,
     date: number
   ): Promise<AnalyticsData[]>;
+  topContent?(
+    id: string,
+    accessToken: string,
+    date: number
+  ): Promise<TopContentItem[]>;
   postAnalytics?(
     integrationId: string,
     accessToken: string,
@@ -74,6 +79,18 @@ export interface AnalyticsData {
   // Snapshot metrics (e.g. Instagram follower_count) must show the latest
   // value, not the sum of every day's cumulative snapshot.
   aggregation?: 'latest';
+}
+
+export interface TopContentItem {
+  id: string;
+  title: string;
+  url: string;
+  thumbnail: string | null;
+  publishedAt: string | null;
+  views: number;
+  likes: number | null;
+  comments: number | null;
+  engagementRate: number | null;
 }
 
 

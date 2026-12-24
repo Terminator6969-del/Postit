@@ -11,6 +11,7 @@ import { IntegrationManager } from '@postitza/nestjs-libraries/integrations/inte
 import {
   AnalyticsData,
   SocialProvider,
+  TopContentItem,
 } from '@postitza/nestjs-libraries/integrations/social/social.integrations.interface';
 import { Integration, Organization, Prisma } from '@prisma/client';
 import { NotificationService } from '@postitza/nestjs-libraries/database/prisma/notifications/notification.service';
@@ -732,6 +733,72 @@ export class IntegrationService {
     }
 
     return [];
+  }
+
+  async topContent(
+    org: Organization,
+    integration: string,
+    date: string
+  ): Promise<TopContentItem[]> {
+    const days = Number(date) > 0 ? Number(date) : 7;
+    const getIntegration = await this.getIntegrationById(org.id, integration);
+    if (!getIntegration) {
+      throw new HttpException('Channel not found.', HttpStatus.NOT_FOUND);
+    }
+    if (getIntegration.type !== 'social') return [];
+    const integrationProvider = this._integrationManager.getSocialIntegration(
+      getIntegration.providerIdentifier
+    );
+    if (!integrationProvider.topContent) return [];
+
+    if (dayjs(getIntegration?.tokenExpiration).isBefore(dayjs())) {
+      const data = await this._refreshIntegrationService.refresh(getIntegration);
+      if (!data) {
+        throw new HttpException(
+          'Could not refresh the channel connection. Reconnect the channel and try again.',
+          HttpStatus.BAD_GATEWAY
+        );
+      }
+      const { accessToken } = data;
+      if (!accessToken) {
+        throw new HttpException(
+          'Could not refresh the channel connection. Reconnect the channel and try again.',
+          HttpStatus.BAD_GATEWAY
+        );
+      }
+      getIntegration.token = accessToken;
+      if (integrationProvider.refreshWait) await timer(10000);
+    }
+
+    const cacheKey = `integration:top-content:${org.id}:${integration}:${days}`;
+    const cached = await ioRedis.get(cacheKey);
+    if (cached) return JSON.parse(cached);
+
+    try {
+      const content = await integrationProvider.topContent(
+        getIntegration.internalId,
+        getIntegration.token,
+        days
+      );
+      await ioRedis.set(
+        cacheKey,
+        JSON.stringify(content),
+        'EX',
+        !process.env.NODE_ENV || process.env.NODE_ENV === 'development'
+          ? 1
+          : 3600
+      );
+      return content;
+    } catch (error) {
+      if (error instanceof RefreshToken) {
+        return this.topContent(org, integration, date);
+      }
+      console.error(
+        `Top content request failed for ${getIntegration.providerIdentifier} (${integration})`,
+        error
+      );
+      return [];
+    }
   }
 
   customers(orgId: string) {
