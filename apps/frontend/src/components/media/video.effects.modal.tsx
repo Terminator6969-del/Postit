@@ -474,7 +474,7 @@ export const QuickEffectsModal: FC<{
 
   if (stage === 'rendering') {
     return (
-      <div className="flex w-full flex-col gap-[24px] whitespace-normal py-[8px]">
+      <div className="flex w-full flex-col gap-[24px] whitespace-normal py-[8px] mobile:pb-[88px]">
         <div className="flex flex-col items-center justify-center gap-[16px] rounded-[18px] border border-newColColor bg-newBgColor px-[24px] py-[48px] text-center">
           <div className="h-[32px] w-[32px] animate-spin rounded-full border-[3px] border-[#612BD3] border-t-transparent" />
           <div className="text-[20px] font-[600]">
@@ -484,8 +484,8 @@ export const QuickEffectsModal: FC<{
           </div>
           <div className="max-w-[400px] text-[14px] leading-[1.55] text-newTextColor/60">
             We’re rendering a new copy of your video. Your original stays in the
-            library. You can close this window; the finished video will still
-            arrive.
+            library. You can close this window; the finished video will still be
+            saved there.
           </div>
           {jobError && (
             <div className="flex flex-col items-center gap-[8px]">
@@ -508,7 +508,7 @@ export const QuickEffectsModal: FC<{
 
   if (stage === 'failed') {
     return (
-      <div className="flex w-full flex-col gap-[20px] whitespace-normal py-[8px]">
+      <div className="flex w-full flex-col gap-[20px] whitespace-normal py-[8px] mobile:pb-[88px]">
         <div className="rounded-[18px] border border-red-500/20 bg-newBgColor px-[24px] py-[30px]">
           <div className="text-[18px] font-[600]">
             That effect didn’t finish
@@ -544,7 +544,7 @@ export const QuickEffectsModal: FC<{
   if (stage === 'done' && job?.outputMedia) {
     const resultUrl = mediaDirectory.set(job.outputMedia.path);
     return (
-      <div className="flex w-full flex-col gap-[20px] whitespace-normal py-[8px]">
+      <div className="flex w-full flex-col gap-[20px] whitespace-normal py-[8px] mobile:pb-[88px]">
         <div className="flex flex-col items-center gap-[16px]">
           <div className="text-[14px] text-newTextColor/60">
             Your new video is in the library. The original is unchanged.
@@ -581,7 +581,7 @@ export const QuickEffectsModal: FC<{
   }
 
   return (
-    <div className="flex w-full flex-col gap-[22px] whitespace-normal py-[6px]">
+    <div className="flex w-full flex-col gap-[22px] whitespace-normal py-[6px] mobile:pb-[88px]">
       <div className="text-[14px] leading-[1.55] text-newTextColor/60">
         Choose one effect and one moment. We add it to a new copy of your video.
       </div>
@@ -632,7 +632,8 @@ export const QuickEffectsModal: FC<{
           <div
             className={clsx(
               'relative w-full overflow-hidden rounded-[16px] border border-newColColor bg-black',
-              isLandscape ? 'max-w-[460px]' : 'max-w-[280px]'
+              isLandscape ? 'max-w-[460px]' : 'max-w-[280px]',
+              'mobile:!max-w-[200px]'
             )}
             style={
               {
@@ -643,7 +644,7 @@ export const QuickEffectsModal: FC<{
           >
             <video
               ref={videoRef}
-              src={sourceUrl}
+              src={`${sourceUrl}#t=0.1`}
               className="absolute inset-0 h-full w-full origin-center object-cover"
               style={{ transform: `scale(${previewZoom})` }}
               muted={false}
