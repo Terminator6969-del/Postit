@@ -53,6 +53,10 @@ import { useLaunchStore } from '@postitza/frontend/components/new-launch/store';
 import { useShallow } from 'zustand/react/shallow';
 import { LoadingComponent } from '@postitza/frontend/components/layout/loading';
 import { useDebounce } from 'use-debounce';
+import {
+  QuickEffectMedia,
+  QuickEffectsModal,
+} from '@postitza/frontend/components/media/video.effects.modal';
 const Polonto = dynamic(
   () => import('@postitza/frontend/components/launches/polonto')
 );
@@ -451,6 +455,45 @@ export const MediaBox: FC<{
     }
   }, [selected, mutate, page, t]);
 
+  const openQuickEffects = useCallback(
+    (media: QuickEffectMedia) => (event: React.MouseEvent) => {
+      event.stopPropagation();
+      modals.openModal({
+        title: t('quick_effects', 'Quick effects'),
+        askClose: false,
+        closeOnEscape: true,
+        size: '940px',
+        children: (close) => (
+          <QuickEffectsModal
+            media={media}
+            onClose={close}
+            onCompleted={() => {
+              mutate();
+            }}
+            onUse={
+              standalone
+                ? undefined
+                : (result) => {
+                    setSelected((previous: any[]) => {
+                      if (previous.some((item) => item.id === result.id)) {
+                        return previous;
+                      }
+                      if (previous.some((item) => item.id === media.id)) {
+                        return previous.map((item) =>
+                          item.id === media.id ? { ...item, ...result } : item
+                        );
+                      }
+                      return [...previous, result];
+                    });
+                  }
+            }
+          />
+        ),
+      });
+    },
+    [modals, mutate, standalone, t]
+  );
+
   const btn = useMemo(() => {
     return (
       <button
@@ -656,6 +699,18 @@ export const MediaBox: FC<{
                       {media.originalName}
                     </div>
                     <div className="w-full h-full rounded-[6px] overflow-hidden relative">
+                      {hasExtension(media.path, 'mp4') && (
+                        <button
+                          type="button"
+                          aria-label={`Quick effects for ${
+                            media.originalName || 'this video'
+                          }`}
+                          onClick={openQuickEffects(media)}
+                          className="absolute start-[8px] top-[8px] z-[100] hidden cursor-pointer items-center rounded-[6px] bg-black/70 px-[8px] py-[4px] text-[11px] font-[600] text-white backdrop-blur-sm transition-colors hover:bg-[#612BD3] group-hover:flex mobile:flex"
+                        >
+                          Effects
+                        </button>
+                      )}
                       <div className="absolute z-[20] left-[50%] top-[50%] -translate-x-[50%] -translate-y-[50%]">
                         <div
                           onClick={maximize(media)}

@@ -51,6 +51,7 @@ model Organization {
   researchVideos      ResearchVideo[]
   videoSavedFilters   VideoSavedFilter[]
   trackedChannels     TrackedChannel[]
+  videoEffects        VideoEffect[]
 
   @@index([apiKey])
   @@index([streakSince])
@@ -368,6 +369,31 @@ model ClippingClip {
   clipping   Clipping  @relation(fields: [clippingId], references: [id])
 
   @@index([clippingId])
+}
+
+// One render of a small, fixed video effect. The original Media row is never
+// rewritten: a completed effect points at a new media row it created.
+model VideoEffect {
+  id               String       @id @default(uuid())
+  organizationId   String
+  sourceMediaId    String
+  outputMediaId    String?
+  type             String
+  startSeconds     Float
+  durationSeconds  Float?
+  text             String?
+  position         String?
+  status           String       @default("queued")
+  error            String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  startedAt        DateTime?
+  completedAt      DateTime?
+  organization     Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@index([sourceMediaId])
+  @@index([status])
 }
 
 model Subscription {

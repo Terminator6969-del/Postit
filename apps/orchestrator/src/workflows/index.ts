@@ -18,4 +18,5 @@ export * from './refresh.token.workflow';
 export * from './streak.workflow';
 export * from './process.media.workflow';
 export * from './clipping.workflow';
+export * from './video.effect.workflow';
 export * from './encrypt.tokens.workflow';

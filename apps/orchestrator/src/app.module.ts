@@ -9,6 +9,7 @@ import { IntegrationsActivity } from '@postitza/orchestrator/activities/integrat
 import { MediaActivity } from '@postitza/orchestrator/activities/media.activity';
 import { ClippingActivity } from '@postitza/orchestrator/activities/clipping.activity';
 import { HealthController } from '@postitza/orchestrator/health.controller';
+import { VideoEffectActivity } from '@postitza/orchestrator/activities/video.effect.activity';
 
 const activities = [
   PostActivity,
@@ -17,6 +18,7 @@ const activities = [
   IntegrationsActivity,
   MediaActivity,
   ClippingActivity,
+  VideoEffectActivity,
 ];
 @Module({
   imports: [

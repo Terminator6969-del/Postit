@@ -81,6 +81,17 @@ export const getTemporalModule = (
                   },
                 };
               }),
+            // Renders are CPU-heavy local ffmpeg jobs. One at a time on this
+            // worker keeps a burst of effects from competing with the API and
+            // the ordinary post workflows for the four-core server.
+            {
+              taskQueue: 'video-effects',
+              activityClasses: activityClasses!,
+              autoStart: true,
+              workerOptions: {
+                maxConcurrentActivityTaskExecutions: 1,
+              },
+            },
             // Activity-only Workers for emails, rate limited server side
             // across all workers to stay under the Resend limit
             ...Object.values(emailQueues)

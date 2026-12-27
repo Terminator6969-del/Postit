@@ -62,6 +62,8 @@ import { YoutubeResearchClient } from '@postitza/nestjs-libraries/research/youtu
 import { VideoLibraryService } from '@postitza/nestjs-libraries/research/video.library.service';
 import { ResearchGrowthService } from '@postitza/nestjs-libraries/research/research.growth.service';
 import { InstagramReelService } from '@postitza/nestjs-libraries/research/instagram.reel.service';
+import { VideoEffectsRepository } from '@postitza/nestjs-libraries/database/prisma/video-effects/video.effects.repository';
+import { VideoEffectsService } from '@postitza/nestjs-libraries/database/prisma/video-effects/video.effects.service';
 
 @Global()
 @Module({
@@ -99,6 +101,8 @@ import { InstagramReelService } from '@postitza/nestjs-libraries/research/instag
     SignatureService,
     MediaService,
     MediaRepository,
+    VideoEffectsService,
+    VideoEffectsRepository,
     AgenciesService,
     AgenciesRepository,
     IntegrationManager,

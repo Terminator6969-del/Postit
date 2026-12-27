@@ -24,6 +24,8 @@ import { streamUploadOptions } from '@postitza/nestjs-libraries/upload/multer.st
 import { SubscriptionService } from '@postitza/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { UploadFactory } from '@postitza/nestjs-libraries/upload/upload.factory';
 import { SaveMediaInformationDto } from '@postitza/nestjs-libraries/dtos/media/save.media.information.dto';
+import { CreateVideoEffectDto } from '@postitza/nestjs-libraries/dtos/media/create.video.effect.dto';
+import { VideoEffectsService } from '@postitza/nestjs-libraries/database/prisma/video-effects/video.effects.service';
 
 @ApiTags('Media')
 @Controller('/media')
@@ -31,7 +33,8 @@ export class MediaController {
   private storage = UploadFactory.createStorage();
   constructor(
     private _mediaService: MediaService,
-    private _subscriptionService: SubscriptionService
+    private _subscriptionService: SubscriptionService,
+    private _videoEffectsService: VideoEffectsService
   ) {}
 
   @Delete('/:id')
@@ -181,6 +184,15 @@ export class MediaController {
     );
   }
 
+  @Post('/:id/effects')
+  createVideoEffect(
+    @GetOrgFromRequest() org: Organization,
+    @Param('id') id: string,
+    @Body() body: CreateVideoEffectDto
+  ) {
+    return this._videoEffectsService.startEffect(org, id, body);
+  }
+
   @Post('/:endpoint')
   async uploadFile(
     @GetOrgFromRequest() org: Organization,
@@ -207,6 +219,14 @@ export class MediaController {
     );
 
     res.status(200).json({ ...upload, saved: saveFile });
+  }
+
+  @Get('/effects/:id')
+  getVideoEffect(
+    @GetOrgFromRequest() org: Organization,
+    @Param('id') id: string
+  ) {
+    return this._videoEffectsService.getEffect(org, id);
   }
 
   @Get('/:id/status')
