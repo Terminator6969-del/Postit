@@ -185,6 +185,7 @@ export const QuickEffectsModal: FC<{
   } | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [previewReady, setPreviewReady] = useState(false);
   const [effectId, setEffectId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -214,7 +215,10 @@ export const QuickEffectsModal: FC<{
   }, [job?.id, job?.status, job?.outputMedia, onCompleted]);
 
   useEffect(() => {
-    if (stage !== 'edit') setPlaying(false);
+    if (stage !== 'edit') {
+      setPlaying(false);
+      setPreviewReady(false);
+    }
   }, [stage]);
 
   useEffect(() => {
@@ -651,9 +655,14 @@ export const QuickEffectsModal: FC<{
               playsInline
               preload="metadata"
               onLoadedMetadata={onLoadedMetadata}
+              onLoadedData={() => setPreviewReady(true)}
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
               onEnded={() => setPlaying(false)}
+              onWaiting={() => setPreviewReady(false)}
+              onPlaying={() => setPreviewReady(true)}
+              onSeeking={() => setPreviewReady(false)}
+              onSeeked={() => setPreviewReady(true)}
               onTimeUpdate={(event) =>
                 setCurrentTime(event.currentTarget.currentTime)
               }
@@ -685,7 +694,7 @@ export const QuickEffectsModal: FC<{
                 </div>
               </div>
             )}
-            {!duration && (
+            {(!duration || !previewReady) && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/60">
                 <div className="h-[24px] w-[24px] animate-spin rounded-full border-[3px] border-white border-t-transparent" />
               </div>
