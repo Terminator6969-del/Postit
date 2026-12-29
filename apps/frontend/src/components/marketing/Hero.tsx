@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { HERO_SOCIALS } from "@postitza/frontend/components/marketing/data";
+import { HERO_SOCIALS } from '@postitza/frontend/components/marketing/data';
 
 export default function Hero() {
-  const desktopPoster = "/videos/hero-poster.jpg";
-  const mobilePoster = "/videos/hero-mobile-poster.jpg";
-  const videoSrc = "/videos/hero.mp4";
+  const desktopPoster = '/videos/hero-poster.jpg';
+  const mobilePoster = '/videos/hero-mobile-poster.jpg';
+  const videoSrc = '/videos/hero.mp4';
 
   return (
     <>
@@ -14,8 +14,10 @@ export default function Hero() {
           <div className="min-h-[12px] sm:min-h-[10px]" />
 
           <div className="max-w-[350px] sm:max-w-[1054px] xl:max-w-none">
-            <h1>
-              Plan, schedule and publish<br className="max-sm:hidden" /> social posts
+            <h1 style={{ textWrap: 'balance' }}>
+              Find viral reels. Make them yours.
+              <br />
+              Post everywhere.
             </h1>
           </div>
 
@@ -40,8 +42,9 @@ export default function Hero() {
           <div className="min-h-[24px] sm:min-h-[32px]" />
 
           <p className="max-w-[335px] text-balance sm:max-w-[771px] text-[18px] leading-[23.44px] sm:text-[22px] sm:leading-[28.64px] font-normal text-[#d1d1d1] text-center">
-            Postit is a social media scheduler built in South Africa. Write once, schedule to seven channels,
-            and review everything in one visual calendar.
+            Postit is a social media scheduler built in South Africa. Write
+            once, schedule to seven channels, and review everything in one
+            visual calendar.
           </p>
         </div>
 
@@ -106,7 +109,12 @@ export default function Hero() {
         <div className="w-full bg-cover rounded-[16px] sm:rounded-[32px] overflow-hidden relative">
           <div className="relative">
             <picture>
-              <source media="(min-width: 641px)" srcSet={desktopPoster} width={1920} height={1018} />
+              <source
+                media="(min-width: 641px)"
+                srcSet={desktopPoster}
+                width={1920}
+                height={1018}
+              />
               <img
                 src={mobilePoster}
                 width={1062}
@@ -131,7 +139,6 @@ export default function Hero() {
           </div>
         </div>
       </section>
-
     </>
   );
 }
