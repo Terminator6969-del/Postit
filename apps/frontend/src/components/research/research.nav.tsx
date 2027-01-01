@@ -35,27 +35,6 @@ const IDEAS_TABS: IdeasTab[] = [
       </svg>
     ),
   },
-  {
-    href: '/create',
-    label: 'Create',
-    paths: ['/create'],
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M4.5 19.5l4.2-1.1L19.8 7.3a2.1 2.1 0 0 0-3-3L5.7 15.4 4.5 19.5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-        <path d="M14.6 6.5l3 3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    href: '/projects',
-    label: 'Projects',
-    paths: ['/projects'],
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
 ];
 
 function isActive(pathname: string, tab: IdeasTab) {
