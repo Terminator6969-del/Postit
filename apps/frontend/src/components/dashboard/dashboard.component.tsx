@@ -41,7 +41,9 @@ const cardTitleClass = 'text-[15px] font-[600] text-newTextColor';
 
 const providerLabels: Record<string, string> = {
   instagram: 'Instagram',
+  'instagram-standalone': 'Instagram',
   tiktok: 'TikTok',
+  'tiktok-business': 'TikTok',
   youtube: 'YouTube',
   pinterest: 'Pinterest',
   facebook: 'Facebook',
