@@ -23,5 +23,5 @@ export const destinationAfterAuth = () => {
     /** storage disabled **/
   }
 
-  return '/launches';
+  return '/dashboard';
 };

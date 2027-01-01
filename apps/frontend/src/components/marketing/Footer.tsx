@@ -19,7 +19,7 @@ const PRODUCT = [
 
 const COMPANY = [
   { label: "Get started", href: "/auth" },
-  { label: "Dashboard", href: "/launches" },
+  { label: "Dashboard", href: "/dashboard" },
   { label: "Terms", href: "/auth/terms" },
   { label: "Privacy", href: "/auth/privacy" },
   { label: "Source (AGPL-3.0)", href: process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/postitza/postitza" },

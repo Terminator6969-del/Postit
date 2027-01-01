@@ -129,7 +129,7 @@ export async function proxy(request: NextRequest) {
   // If the url is /auth and the cookie exists, go straight to the app
   // (the root path is now the public landing page, not the dashboard).
   if (nextUrl.pathname.startsWith('/auth') && authCookie) {
-    const appHome = !!process.env.IS_GENERAL ? '/launches' : '/analytics';
+    const appHome = !!process.env.IS_GENERAL ? '/dashboard' : '/analytics';
     return NextResponse.redirect(new URL(appHome, nextUrl.href));
   }
   if (nextUrl.pathname.startsWith('/auth') && !authCookie) {
