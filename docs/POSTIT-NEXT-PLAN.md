@@ -1,5 +1,10 @@
 # Postit next plan — 1 January 2027
 
+> Implementation status and build order are in
+> [POSTIT-BUILD-PLAN.md](POSTIT-BUILD-PLAN.md). In particular, the shareable
+> client approval link is already built; the open work is the handoff around
+> it, not the link itself.
+
 ## The bet
 
 Postit is one workspace for the weekly content loop: **find what works → make it
@@ -79,12 +84,14 @@ sitting; and the result comes back to the same place.
 
 ### Week 2 — fix only the blockers
 
-The expected fixes, in priority order — confirm them on the call first:
+The expected fixes, in priority order — confirm them on the call first. The
+client approval link already exists; it still needs media previews, an internal
+queue and a publish gate (see the build plan):
 
 1. **Idea → draft → scheduled post** must be one continuous path. A saved idea
    or script should be able to become the actual post, not a note beside it.
-2. **A shareable client approval link** with comments, change requests and
-   status. No client login, no screenshot on WhatsApp.
+2. **A complete client approval loop** — keep the existing no-login link and
+   add media previews, an internal “changes requested” queue and a publish gate.
 3. **An agency overview** showing every client’s week: waiting on me, waiting
    on client, approved, scheduled, needs attention.
 4. **A result you can act on**: top content per channel, plus “use this as
