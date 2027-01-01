@@ -1,5 +1,14 @@
 // Modified for Postit (fork of Postiz, AGPL-3.0). See NOTICE.
-import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Organization } from '@prisma/client';
 import { CheckPolicies } from '@postitza/backend/services/auth/permissions/permissions.ability';
@@ -57,7 +66,10 @@ export class ResearchController {
     @GetOrgFromRequest() org: Organization,
     @Query() query: Record<string, string>
   ) {
-    return this._videoLibraryService.listVideos(org.id, query);
+    return this._videoLibraryService.listVideos(org.id, {
+      ...query,
+      platform: 'instagram',
+    });
   }
 
   @Get('/video-scripts')
@@ -98,14 +110,14 @@ export class ResearchController {
     @GetOrgFromRequest() org: Organization,
     @Body() body: AddResearchVideoDto
   ) {
-    if (isInstagramReelUrl(body.url)) {
-      return this._instagramReelService.addReelUrl(
-        org.id,
-        body.url,
-        body.creatorHandle
-      );
+    if (!isInstagramReelUrl(body.url)) {
+      throw new BadRequestException('Only Instagram Reels can be added.');
     }
-    return this._videoLibraryService.addYouTubeUrl(org, body);
+    return this._instagramReelService.addReelUrl(
+      org.id,
+      body.url,
+      body.creatorHandle
+    );
   }
 
   @Post('/videos/:id/vault')

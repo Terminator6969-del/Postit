@@ -52,6 +52,7 @@ function setup(rows = [video(1), video(2), video(3), video(4)]) {
     importedResearchIds: jest.fn().mockResolvedValue(new Set(['run-1'])),
     importVideos: jest.fn(),
     setVault: jest.fn(),
+    listTracked: jest.fn().mockResolvedValue([]),
     listFilters: jest.fn().mockResolvedValue([]),
     createFilter: jest.fn(),
     deleteFilter: jest.fn(),
@@ -119,6 +120,34 @@ describe('VideoLibraryService filters', () => {
     expect((await service.listVideos('org-1', { sort: 'views' })).videos[0].id).toBe('video-4');
     expect((await service.listVideos('org-1', { sort: 'oldest' })).videos[0].id).toBe('video-4');
     expect((await service.listVideos('org-1', { sort: 'newest' })).videos[0].id).toBe('video-1');
+  });
+
+  it('shows only Instagram Reels from tracked creators in the Ideas feed', async () => {
+    const { service, repo } = setup([
+      video(1, {
+        platform: 'instagram',
+        creatorId: 'maya',
+        creatorName: 'maya.moves',
+      }),
+      video(2, {
+        platform: 'youtube',
+        creatorId: 'maya',
+        creatorName: 'maya.moves',
+      }),
+      video(3, {
+        platform: 'instagram',
+        creatorId: 'untracked',
+        creatorName: 'someone.else',
+      }),
+    ]);
+    repo.listTracked = jest.fn().mockResolvedValue([
+      { platform: 'instagram', externalId: 'maya' },
+      { platform: 'youtube', externalId: 'untracked' },
+    ]);
+
+    const result = await service.listTrackedInstagramVideos('org-1', {});
+
+    expect(result.videos.map((v) => v.id)).toEqual(['video-1']);
   });
 
   it('turns a stored report into a video library when needed', async () => {

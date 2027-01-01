@@ -129,12 +129,12 @@ export const useDashboardChannels = () => {
   return useSWR<DashboardChannel[]>('/integrations/list', load, swrOptions);
 };
 
-/** Browsing saved ideas is optional on the overview, so a refusal is empty. */
+/** The overview shows Instagram Reels only; a refusal simply leaves it empty. */
 export const useDashboardIdeas = (enabled: boolean) => {
   const fetch = useFetch();
 
   const load = useCallback(async () => {
-    const response = await fetch('/research/videos?limit=3');
+    const response = await fetch('/research/instagram/videos?limit=3');
     if (!response.ok) {
       return [];
     }

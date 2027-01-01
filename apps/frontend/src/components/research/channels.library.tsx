@@ -283,10 +283,10 @@ export const ChannelsLibrary: FC = () => {
           <div className="rounded-[14px] border border-blockSeparator bg-newBgLineColor p-[22px] text-[13px] text-textItemBlur">
             {trackedOnly
               ? 'No channels tracked yet. Track a channel from the Top channels list.'
-              : 'No successful channels found yet. Run a research scan first so Postit can find the channels winning in your niche.'}
+              : 'No successful channels found yet. Track an Instagram creator above to start finding winning Reels.'}
             {!trackedOnly && (
               <div className="mt-[10px]">
-                <a href="/research" className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white">Open Research</a>
+                <a href="/videos" className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white">Open Discover</a>
               </div>
             )}
           </div>

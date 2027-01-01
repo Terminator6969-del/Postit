@@ -287,7 +287,7 @@ export class ResearchGrowthService {
     const proof = await this.getHooks(organization.id);
     if (!proof.templates.length) {
       throw new BadRequestException(
-        'Run a research scan first so hooks can draw on proven formats.'
+        'Analyze a few Instagram Reels first so hooks can draw on proven formats.'
       );
     }
     const charge = await this._subscriptionService.chargeAction(

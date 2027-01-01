@@ -5,7 +5,35 @@ for this business or niche, and what should we make next?”*
 
 It is a research-and-scripting workflow, not a video editor.
 
-## What a run does
+**Current product:** Discover and Library only show Instagram Reels from
+creators the workspace tracks. The former YouTube Shorts Outlier Lab is
+retired from the product: `/research` redirects to `/videos`, URL imports
+reject anything that is not an Instagram Reel, and the Home dashboard's Saved
+ideas card reads the Instagram feed. The older YouTube pipeline code and
+endpoints remain for historical data but are not a user-facing surface.
+
+## Current Ideas feed
+
+- **Discover** (`/videos`) shows Instagram Reels from tracked creators, ranked
+  against each creator's own median. It has region, outlier score, views,
+  engagement, posting-age and keyword filters, sorting, saved filters and CSV
+  export.
+- **Library** (`/library`) holds the Instagram Reels saved from Discover.
+- The Ideas rail has two destinations: **Discover** and **Library**. Create and
+  Projects are not in the navigation.
+- The old creator-avatar **Channels** filter and the **Analyzed / Unanalyzed**
+  filter buttons are intentionally gone. Each Reel card still shows whether it
+  has been analyzed, and Discover still surfaces the top analyzed Reels.
+- `POST /research/instagram/sync` fetches up to 30 recent Reels per tracked
+  creator and costs 5 credits, refunded when nothing is synced. Discover and
+  Library read `GET /research/instagram/videos`.
+- `POST /research/videos/import` accepts Instagram Reel URLs only; any other
+  URL is rejected with a 400.
+
+## Retired YouTube Outlier Lab (historical)
+
+The pipeline below is kept in the codebase for existing data and tests, but it
+is no longer linked from Ideas and its page redirects to Discover.
 
 1. Accepts a website URL or a plain-language niche.
 2. For a website, safely reads the public visible copy (no private-network
@@ -43,7 +71,7 @@ Views and baselines are measured public YouTube data captured at run time. The
 executive summary, sub-niche descriptions, formats, hooks, angles and scripts
 are AI interpretation of that evidence. Every outlier links to the source short.
 
-## Current scope
+## Retired pipeline scope (YouTube)
 
 - Source: **YouTube Shorts only** (public search; connected-channel official
   YouTube Data API stats when available; public watch pages as fallback; RSS for
@@ -52,8 +80,8 @@ are AI interpretation of that evidence. Every outlier links to the source short.
 - `engagementRate = (likes + comments) / views * 100` when comment counts are
   available from the Data API. The fallback is `likes / views * 100`. The UI
   labels the value engagement and the method note explains which basis was used.
-- Instagram Reels and TikTok are not sources yet. Do not imply otherwise in
-  product copy or sales.
+- This retired pipeline is YouTube-only. The current Ideas feed is
+  Instagram-only, as described above.
 - The first release uses up to 18 detail-enriched Shorts per run, in batches of
   four with one retry, then sends the top 12 signals to the analyst.
 - It does not fetch full video transcripts yet. The evidence is title,
@@ -68,11 +96,12 @@ are AI interpretation of that evidence. Every outlier links to the source short.
 - `GET /research/:id` — one run with its generated scripts.
 - `POST /research/:id/script` — body
   `{ "outlierId": "<videoId>", "tone": "punchy|warm|expert" }`.
-- `GET /research/videos` — the Videos library with query filters
-  (`q`, `platform`, `channels`, `minOutlier`, `maxOutlier`, `minViews`,
-  `maxViews`, `minEngagement`, `maxEngagement`, `months`, `vault`, `sort`,
-  `limit`).
-- `POST /research/videos/import` — body `{ "url": "<YouTube URL>" }`.
+- `GET /research/videos` — the legacy video-library listing, now scoped to
+  Instagram rows only, with query filters (`q`, `minOutlier`, `maxOutlier`,
+  `minViews`, `maxViews`, `minEngagement`, `maxEngagement`, `months`, `vault`,
+  `sort`, `limit`).
+- `POST /research/videos/import` — body `{ "url": "<Instagram Reel URL>" }`;
+  any other URL is rejected.
 - `POST /research/videos/:id/vault` — body `{ "inVault": true|false }`.
 - `GET|POST /research/video-filters` and `DELETE /research/video-filters/:id` —
   named saved filter presets.
@@ -109,17 +138,16 @@ are AI interpretation of that evidence. Every outlier links to the source short.
 
 ## Ideas, Videos and Library
 
-`/videos` is the searchable library built from research reports. It offers a
-Feed/Library toggle, channels, outlier multiple, views, engagement, posting-age
-period, platform and keyword filters, sort, CSV export and Add video URL.
-Selecting a star stores the video in **Library** (`/library`); saved filter
- presets are persisted for the organization. The main sidebar has a single
- **Ideas** entry. Inside it, the inner rail holds Discover, Library, Create
- and Projects.
+`/videos` is Discover: Instagram Reels from tracked creators, with region,
+outlier multiple, views, engagement, posting-age and keyword filters, sort,
+saved filters, CSV export and Add Instagram Reel URL. There is no Channels
+filter and no Analyzed/Unanalyzed filter. Selecting a star stores the Reel in
+**Library** (`/library`). The main sidebar has one **Ideas** entry; its inner
+rail has only **Discover** and **Library**.
 
-The library currently has one connector: YouTube Shorts. Instagram Reels and
-TikTok are not discovery sources yet; only the allowed provider APIs for a
-connected channel can be added to the evidence in a future iteration.
+Ideas discovery is Instagram-only. The former YouTube Shorts connector is
+retired and `/research` redirects to `/videos`. The backend endpoints for
+research runs remain for historical data and are not linked from the product.
 
 ## Channels and Hooks
 
@@ -134,11 +162,11 @@ connected channel can be added to the evidence in a future iteration.
   formula templates and a sample of existing winning hooks. It returns exactly
   20 original, varied hooks with style, source formula and why-it-works. It
   never copies source wording; the prompt forbids invented claims and metrics.
-- **Platform coverage:** channel discovery/tracking is populated from YouTube
-  Shorts evidence and tracked Instagram competitors via Business Discovery.
-  TikTok has no data connector yet; do not market cross-platform tracking.
+- **Platform coverage:** the Ideas feed is Instagram-only (tracked creators via
+  Business Discovery). TikTok has no data connector. The older YouTube
+  Outlier Lab remains only as historical backend data.
 
-## Deliberate limitations
+## Retired pipeline limitations (YouTube)
 
 - YouTube may occasionally rate-limit public page reads; detail fetching prefers
   official OAuth Data API stats when the workspace has YouTube connected and
@@ -158,21 +186,15 @@ connected channel can be added to the evidence in a future iteration.
 ## Ideas workspace navigation
 
 The main sidebar has one **Ideas** entry (pointing at Discover). Inside it, the
-context rail has four destinations:
+context rail has two destinations:
 
-- **Discover** (`/videos`) — the outlier video feed, filters, channel avatar
-  filter and a **Scan a niche** action leading to Outlier Lab (`/research`).
-  A **Manage channels** link opens `/channels`.
-- **Library** (`/library`) — saved reels. The saved hooks and templates page is
-  linked from Library (`/hooks`) rather than taking another sidebar slot.
-- **Create** (`/create`) — saved scripts from research runs, quick starts from
-  Outlier Lab, hook studio and proof reels. Scripts can be copied or downloaded.
-- **Projects** (`/projects`) — each research run is presented as a project,
-  with outlier, format and script counts. Opening a project deep-links to
-  `/research?run=<id>` and selects that run.
+- **Discover** (`/videos`) — Instagram Reels from tracked creators, with the
+  region, metric, age and keyword filters.
+- **Library** (`/library`) — saved Instagram Reels, with Hooks & templates
+  linked from the Library page (`/hooks`).
 
-Old (non-nav) tools remain routable for deep links/history: `/research` and
-`/channels` are in the Discover family, `/hooks` is in the Library family.
+Create and Projects are not in the navigation. `/channels` remains routable as
+the creator-tracking tool. `/research` now redirects to `/videos`.
 
 ## Instagram competitor feed
 
@@ -204,7 +226,7 @@ Refresh from Instagram button runs the sync. Each refresh costs **5 credits** (`
 
 The `research` plan entitlement is Pro/Ultimate only. Standard keeps
 scheduling, AI drafting, images, analytics and its existing data. Creating a
-research run, importing a research video, generating hooks, generating a
+research run, importing an Instagram Reel, generating hooks, generating a
 script and syncing tracked Instagram creators are gated. Reading existing
 research stays available so a downgrade does not hide saved work.
 
@@ -221,8 +243,8 @@ TrackedChannel stores a region bucket: `south_africa`, `africa` (other African
 countries) or `worldwide` (outside Africa). The Discover filter defaults to
 **Worldwide** and offers **Select Region: South Africa, Africa, Worldwide**.
 South Africa shows only the SA bucket; Africa shows SA + other African
-creators; Worldwide shows every tracked creator. Switching region clears
-creator checkbox filters, and Library (saved reels) is not region-limited.
+creators; Worldwide shows every tracked creator. Switching region refetches
+the feed, and Library (saved reels) is not region-limited.
 The Channels manager accepts a region when tracking a new Instagram handle.
 
 The Discover header no longer shows a Manage creators link; `/channels` remains
@@ -268,6 +290,7 @@ The detail page has Idea Analysis / Hook / Storytelling Format / Visual Layout
 a script from an analyzed Reel costs 2 credits (`research_script`) and saves the
 same structured script shape on ResearchVideo.script. Scripts appear in Create
 under "Scripts from analyzed Reels". Analyzed hook formulas also contribute
-templates to Hook Studio. Discover has an analyzed/unanalyzed filter and a
-top-four analyzed Ideas leaderboard. Saved filters are now visible in the
-Instagram-only Discover view too.
+templates to Hook Studio. Discover no longer has an analyzed/unanalyzed filter;
+it still shows a top-four analyzed Ideas leaderboard, and each card marks
+whether that Reel has been analyzed. Saved filters are visible in the
+Instagram-only Discover view.

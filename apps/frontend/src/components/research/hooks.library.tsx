@@ -125,7 +125,7 @@ export const HooksLibrary: FC = () => {
           <div className="mt-[7px] text-[11px] text-[#bfaed8]">
             {data?.context?.brandName || data?.context?.niche
               ? `Using your latest research: ${data.context?.brandName || data.context?.niche}`
-              : 'Run Research first so the writer can use your proven formats.'}
+              : 'Analyze a few Instagram Reels first so the writer can use your proven formats.'}
           </div>
           {error && <div className="mt-[10px] rounded-[8px] border border-red-300/30 bg-red-950/40 p-[10px] text-[12px] text-red-200">{error}</div>}
         </section>
@@ -176,9 +176,9 @@ export const HooksLibrary: FC = () => {
 
         {data && templates.length === 0 && provenHooks.length === 0 && (
           <div className="rounded-[14px] border border-blockSeparator bg-newBgLineColor p-[22px] text-[13px] text-textItemBlur">
-            No hook proof yet. Run a research scan, then come back to generate hooks from proven formats.
+            No hook proof yet. Analyze a few Instagram Reels, then come back to generate hooks from proven formats.
             <div className="mt-[10px]">
-              <a href="/research" className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white">Open Research</a>
+              <a href="/videos" className="rounded-[8px] bg-btnPrimary px-[11px] py-[7px] text-[12px] font-[600] text-white">Open Discover</a>
             </div>
           </div>
         )}
